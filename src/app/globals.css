@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #0d0e12;
+  --color-navy-900: #141519;
+  --color-navy-850: #1c1d22;
+  --color-navy-800: #24252a;
+  --color-navy-750: #2c2d33;
+  --color-navy-700: #35363c;
+}
+
+body {
+  background: #0d0e12;
+  color: #e2e8f0;
+  font-family: system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.01em;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #24252a transparent;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0d0e12; }
+::-webkit-scrollbar-thumb { background: #35363c; border-radius: 3px; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #e2e8f0;
+  -webkit-box-shadow: 0 0 0px 1000px var(--color-navy-800) inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid #5e6ad2;
+  outline-offset: 2px;
+  outline-style: auto;
+}
+
+::selection {
+  background: #5e6ad2;
+  color: white;
+}
+
+td, th { padding: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body, .bg-navy-950, .bg-navy-900, .bg-navy-900\/80, .bg-navy-850\/50 { background: white !important; color: #111 !important; }
+  header, nav, .sticky, [class*="backdrop"] { display: none !important; }
+  .rounded-xl { border: 1px solid #ddd !important; box-shadow: none !important; }
+  .text-white, .text-slate-300, .text-slate-200 { color: #111 !important; }
+  .text-slate-400, .text-slate-500 { color: #555 !important; }
+  .text-amber-400 { color: #d97706 !important; }
+  .text-indigo-400 { color: #4f46e5 !important; }
+  a { color: #4f46e5 !important; text-decoration: underline; }
+}
+
+@media (max-width: 640px) {
+  .sm-grid-1 { grid-template-columns: 1fr !important; }
+}
