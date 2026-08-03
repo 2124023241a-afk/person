@@ -6,7 +6,9 @@ export async function GET() {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const all = db.bigFive.findAll(session.id);
-  const assessments = all.map((a) => ({
+  const hasMore = all.length > 100;
+  const list = all.slice(0, 100);
+  const assessments = list.map((a) => ({
     id: a.id,
     openness: a.openness,
     conscientiousness: a.conscientiousness,
@@ -15,5 +17,5 @@ export async function GET() {
     neuroticism: a.neuroticism,
     createdAt: a.createdAt,
   }));
-  return NextResponse.json({ assessments, count: assessments.length });
+  return NextResponse.json({ assessments, count: all.length, hasMore });
 }

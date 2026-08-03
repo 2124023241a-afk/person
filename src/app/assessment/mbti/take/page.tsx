@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { mbtiQuestions } from "@/lib/mbti";
-import { mbtiDimensionZh, mbtiQuestionsZh } from "@/lib/questions/mbti-zh";
-import { useI18n } from "@/lib/i18n";
+import { mbtiDimensionJa, mbtiDimensionZh, mbtiQuestionsJa, mbtiQuestionsZh } from "@/lib/questions/mbti-zh";
+import { useI18n, useLang } from "@/lib/i18n";
 import { createStorageStore, useStorageValue } from "@/lib/local-storage";
 import AppHeader from "@/components/app-header";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -63,7 +63,9 @@ const en: typeof zh = {
 export default function MBTITake() {
   const router = useRouter();
   const t = useI18n(zh, en);
+  const { lang } = useLang();
   const zhMode = t === zh;
+  const jaMode = lang === "ja";
   const scaleLabels = zhMode ? scaleLabelsZh : scaleLabelsEn;
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
@@ -152,8 +154,8 @@ export default function MBTITake() {
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-2 text-xs text-slate-500"><span>{t.title}</span><span>{current + 1} / {mbtiQuestions.length}</span></div>
         <div className="w-full h-1.5 bg-navy-850/50 rounded-full mb-8"><div className="h-full bg-purple-500 rounded-full transition-all" style={{ width: progress + "%" }} /></div>
-        <div className="mb-2 text-[10px] text-slate-500 uppercase tracking-wider">{zhMode ? mbtiDimensionZh[question.dimension] || question.dimension : question.dimension}</div>
-        <h2 className="text-xl font-medium mb-10 leading-relaxed">{zhMode ? mbtiQuestionsZh[question.id] || question.text : question.text}</h2>
+        <div className="mb-2 text-[10px] text-slate-500 uppercase tracking-wider">{jaMode ? mbtiDimensionJa[question.dimension] || question.dimension : zhMode ? mbtiDimensionZh[question.dimension] || question.dimension : question.dimension}</div>
+        <h2 className="text-xl font-medium mb-10 leading-relaxed">{jaMode ? mbtiQuestionsJa[question.id] || question.text : zhMode ? mbtiQuestionsZh[question.id] || question.text : question.text}</h2>
         <div className="space-y-2 mb-8">
           {[1, 2, 3, 4, 5].map((score) => (
             <button key={score} onClick={() => selectAnswer(score)} className={"w-full text-left px-4 py-3 rounded-lg border transition-colors text-sm " + (answers[question.id] === score ? "border-purple-500 bg-purple-500/10 text-white" : "border-slate-600 bg-navy-900 text-slate-400 hover:border-slate-500")}>

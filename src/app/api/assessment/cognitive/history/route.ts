@@ -6,7 +6,9 @@ export async function GET() {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const all = db.cognitive.findAll(session.id);
-  const assessments = all.map((a) => ({
+  const hasMore = all.length > 100;
+  const list = all.slice(0, 100);
+  const assessments = list.map((a) => ({
     id: a.id,
     logicScore: a.logicScore,
     logicTime: a.logicTime,
@@ -29,5 +31,5 @@ export async function GET() {
     numericalTotal: a.numericalTotal || 0,
     createdAt: a.createdAt,
   }));
-  return NextResponse.json({ assessments, count: assessments.length });
+  return NextResponse.json({ assessments, count: all.length, hasMore });
 }

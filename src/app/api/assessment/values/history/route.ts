@@ -6,7 +6,9 @@ export async function GET() {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const all = db.values.findAll(session.id);
-  const assessments = all.map((a) => ({
+  const hasMore = all.length > 100;
+  const list = all.slice(0, 100);
+  const assessments = list.map((a) => ({
     id: a.id,
     selfDirection: a.selfDirection,
     stimulation: a.stimulation,
@@ -20,5 +22,5 @@ export async function GET() {
     universalism: a.universalism,
     createdAt: a.createdAt,
   }));
-  return NextResponse.json({ assessments, count: assessments.length });
+  return NextResponse.json({ assessments, count: all.length, hasMore });
 }
