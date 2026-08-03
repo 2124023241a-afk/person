@@ -72,9 +72,9 @@ export const bigFiveQuestions: BigFiveQuestion[] = [
 ];
 
 export const bigFiveDimensions = [
-  { key: "openness", label: "Openness to Experience", labelZh: "经验开放性" },
-  { key: "conscientiousness", label: "Conscientiousness", labelZh: "尽责性" },
-  { key: "extraversion", label: "Extraversion", labelZh: "外向性" },
-  { key: "agreeableness", label: "Agreeableness", labelZh: "宜人性" },
-  { key: "neuroticism", label: "Emotional Stability", labelZh: "情绪稳定性" },
+  { key: "openness", label: "Openness to Experience", labelZh: "经验开放性", labelJa: "経験への開放性" },
+  { key: "conscientiousness", label: "Conscientiousness", labelZh: "尽责性", labelJa: "誠実性" },
+  { key: "extraversion", label: "Extraversion", labelZh: "外向性", labelJa: "外向性" },
+  { key: "agreeableness", label: "Agreeableness", labelZh: "宜人性", labelJa: "協調性" },
+  { key: "neuroticism", label: "Emotional Stability", labelZh: "情绪稳定性", labelJa: "感情的安定性" },
 ];

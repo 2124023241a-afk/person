@@ -5,7 +5,7 @@ import AppHeader from "@/components/app-header";
 import AssessmentInfoSection from "@/components/assessment-info-section";
 import { MI_INFO } from "@/lib/assessment-info";
 import { miDimensions } from "@/lib/questions/multiple-intelligence";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useLang } from "@/lib/i18n";
 import { ArrowRight } from "lucide-react";
 
 const zh = {
@@ -31,7 +31,9 @@ const en: typeof zh = {
 export default function MIIntro() {
   const t = useI18n(zh, en);
   const zhMode = t === zh;
-  const dims = miDimensions.map(d => ({ key: d.key, main: zhMode ? d.labelZh : d.label, sub: zhMode ? d.label : d.labelZh }));
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
+  const dims = miDimensions.map(d => ({ key: d.key, main: jaMode ? d.labelJa : zhMode ? d.labelZh : d.label, sub: jaMode ? d.label : zhMode ? d.label : d.labelZh }));
 
   return (
     <div className="min-h-screen bg-navy-950 text-white">

@@ -7,7 +7,7 @@ import { bigFiveDimensions } from "@/lib/questions/big-five";
 import { getRecommendations } from "@/lib/recommendations";
 import { recommendationsZh, recommendationTypeZh } from "@/lib/recommendations-zh";
 import { translateWarning } from "@/lib/quality-zh";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useLang } from "@/lib/i18n";
 import AppHeader from "@/components/app-header";
 import { useAuth } from "@/components/providers";
 import ProLockedPanel from "@/components/pro-locked-panel";
@@ -74,6 +74,8 @@ const en: typeof zh = {
 export default function BigFiveReport() {
   const t = useI18n(zh, en);
   const zhMode = t === zh;
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
   const { user } = useAuth();
   const isPro = user?.plan === "pro";
   const [data, setData] = useState<BigFiveLatestData | { error: string } | null>(null);
@@ -100,7 +102,7 @@ export default function BigFiveReport() {
   const displayScores: Record<string, number> = { ...currentScores, neuroticism: 6 - (currentScores.neuroticism || 3) };
   const previousDisplayScores: Record<string, number> | null = previousScores ? { ...previousScores, neuroticism: 6 - (previousScores.neuroticism || 3) } : null;
 
-  const chartData = bigFiveDimensions.map(d => ({ dimension: zhMode ? d.labelZh : d.label, score: Math.round((displayScores[d.key] || 3) * 20), full: 100, ...(previousDisplayScores ? { previous: Math.round((previousDisplayScores[d.key] || 3) * 20) } : {}) }));
+  const chartData = bigFiveDimensions.map(d => ({ dimension: jaMode ? d.labelJa : zhMode ? d.labelZh : d.label, score: Math.round((displayScores[d.key] || 3) * 20), full: 100, ...(previousDisplayScores ? { previous: Math.round((previousDisplayScores[d.key] || 3) * 20) } : {}) }));
 
   const scores: Record<string,number> = {};
   bigFiveDimensions.forEach(d => { scores[d.key] = currentScores[d.key] || 3; });
@@ -147,7 +149,7 @@ export default function BigFiveReport() {
             return (
               <div key={d.key} className="p-4 rounded-lg bg-navy-900/80 border border-navy-800/50">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2"><span className="text-sm font-medium">{zhMode ? d.labelZh : d.label}</span><span className="text-xs text-slate-500">{zhMode ? d.label : d.labelZh}</span></div>
+                  <div className="flex items-center gap-2"><span className="text-sm font-medium">{jaMode ? d.labelJa : zhMode ? d.labelZh : d.label}</span><span className="text-xs text-slate-500">{jaMode ? d.label : zhMode ? d.label : d.labelZh}</span></div>
                   <div className="flex items-center gap-3">
                     {pctl !== null && <span className="text-[10px] text-slate-500">{t.topPct} {100-pctl}%</span>}
                     {ppct && delta !== 0 && <span className={"text-xs font-mono "+(delta>0?"text-emerald-400":"text-red-400")}>{delta>0?"+":""}{delta}%</span>}

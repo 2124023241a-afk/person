@@ -589,6 +589,7 @@ export const JA_CATALOG: Record<string, string> = {
   "New password (min 6 characters)": "新しいパスワード（6文字以上）",
   "Password updated.": "パスワードを更新しました。",
   "Password change failed. Check your current password.": "パスワード変更に失敗しました。現在のパスワードを確認してください。",
+  "Exit to Dashboard": "ダッシュボードに戻る",
 };
 
 function translateValue(value: unknown): unknown {

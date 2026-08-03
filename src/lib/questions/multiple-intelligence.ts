@@ -63,12 +63,12 @@ export const miQuestions: MIQuestion[] = [
 ];
 
 export const miDimensions = [
-  { key: "linguistic", label: "Linguistic Intelligence", labelZh: "语言智能" },
-  { key: "logicalMathematical", label: "Logical-Mathematical Intelligence", labelZh: "逻辑数学智能" },
-  { key: "spatial", label: "Spatial Intelligence", labelZh: "空间智能" },
-  { key: "musical", label: "Musical Intelligence", labelZh: "音乐智能" },
-  { key: "bodilyKinesthetic", label: "Bodily-Kinesthetic Intelligence", labelZh: "身体运动智能" },
-  { key: "interpersonal", label: "Interpersonal Intelligence", labelZh: "人际智能" },
-  { key: "intrapersonal", label: "Intrapersonal Intelligence", labelZh: "内省智能" },
-  { key: "naturalistic", label: "Naturalistic Intelligence", labelZh: "自然观察智能" },
+  { key: "linguistic", label: "Linguistic Intelligence", labelZh: "语言智能", labelJa: "言語的知能" },
+  { key: "logicalMathematical", label: "Logical-Mathematical Intelligence", labelZh: "逻辑数学智能", labelJa: "論理数学的知能" },
+  { key: "spatial", label: "Spatial Intelligence", labelZh: "空间智能", labelJa: "空間的知能" },
+  { key: "musical", label: "Musical Intelligence", labelZh: "音乐智能", labelJa: "音楽的知能" },
+  { key: "bodilyKinesthetic", label: "Bodily-Kinesthetic Intelligence", labelZh: "身体运动智能", labelJa: "身体運動的知能" },
+  { key: "interpersonal", label: "Interpersonal Intelligence", labelZh: "人际智能", labelJa: "対人的知能" },
+  { key: "intrapersonal", label: "Intrapersonal Intelligence", labelZh: "内省智能", labelJa: "内省的知能" },
+  { key: "naturalistic", label: "Naturalistic Intelligence", labelZh: "自然观察智能", labelJa: "自然観察的知能" },
 ];

@@ -7,7 +7,7 @@ import { miDimensions } from "@/lib/questions/multiple-intelligence";
 import { getRecommendations } from "@/lib/recommendations";
 import { recommendationsZh, recommendationTypeZh } from "@/lib/recommendations-zh";
 import { translateWarning } from "@/lib/quality-zh";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useLang } from "@/lib/i18n";
 import AppHeader from "@/components/app-header";
 import { useAuth } from "@/components/providers";
 import ProLockedPanel from "@/components/pro-locked-panel";
@@ -68,6 +68,8 @@ const en: typeof zh = {
 export default function MIReport() {
   const t = useI18n(zh, en);
   const zhMode = t === zh;
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
   const { user } = useAuth();
   const isPro = user?.plan === "pro";
   const [data, setData] = useState<MILatestData | { error: string } | null>(null);
@@ -92,7 +94,7 @@ export default function MIReport() {
   const currentScores = current as unknown as Record<string, number>;
   const previousScores = previous ? (previous as unknown as Record<string, number>) : null;
 
-  const chartData = miDimensions.map(d => ({ dimension: zhMode ? d.labelZh : d.label, score: Math.round((currentScores[d.key] || 3) * 20), full: 100, ...(previousScores ? { previous: Math.round((previousScores[d.key] || 3) * 20) } : {}) }));
+  const chartData = miDimensions.map(d => ({ dimension: jaMode ? d.labelJa : zhMode ? d.labelZh : d.label, score: Math.round((currentScores[d.key] || 3) * 20), full: 100, ...(previousScores ? { previous: Math.round((previousScores[d.key] || 3) * 20) } : {}) }));
 
   const scores: Record<string,number> = {};
   miDimensions.forEach(d => { scores[d.key] = currentScores[d.key] || 3; });
@@ -139,7 +141,7 @@ export default function MIReport() {
             return (
               <div key={d.key} className="p-3 rounded-lg bg-navy-900/80 border border-navy-800/50">
                 <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-1.5"><span className="text-xs font-medium">{zhMode ? d.labelZh : d.label}</span>{pctl !== null && <span className="text-[10px] text-slate-500">{pctl}{t.pctile}</span>}</div>
+                  <div className="flex items-center gap-1.5"><span className="text-xs font-medium">{jaMode ? d.labelJa : zhMode ? d.labelZh : d.label}</span>{pctl !== null && <span className="text-[10px] text-slate-500">{pctl}{t.pctile}</span>}</div>
                   <div className="flex items-center gap-1.5">{ppct && delta !== 0 && <span className={"text-[10px] font-mono "+(delta>0?"text-emerald-400":"text-red-400")}>{delta>0?"+":""}{delta}%</span>}<span className={"text-[10px] "+lvl.c}>{lvl.l}</span></div>
                 </div>
                 <div className="w-full h-1.5 bg-navy-850/50 rounded-full overflow-hidden relative"><div className="h-full bg-emerald-500 rounded-full" style={{width:pct+"%"}} />{ppct && ppct !== pct && <div className="absolute top-1/2 -translate-y-1/2 w-0.5 h-2.5 bg-slate-400" style={{left:ppct+"%"}} />}</div>

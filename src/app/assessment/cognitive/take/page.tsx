@@ -112,6 +112,8 @@ const zh = {
   resumeDesc: "你有未完成的认知能力测评（{part} 阶段）。是否继续上次进度？",
   resume: "继续",
   startFresh: "重新开始",
+  exit: "退出测评",
+  back: "返回测评",
   logic: "逻辑推理",
   workingMemory: "工作记忆 - 数字广度",
   processingSpeed: "加工速度",
@@ -140,6 +142,8 @@ const en: typeof zh = {
   resumeDesc: "You have an unfinished Cognitive assessment ({part} stage). Continue where you left off?",
   resume: "Resume",
   startFresh: "Start Fresh",
+  exit: "Exit to Dashboard",
+  back: "Back to Assessment",
   logic: "Logical Reasoning",
   workingMemory: "Working Memory - Digit Span",
   processingSpeed: "Processing Speed",
@@ -534,7 +538,12 @@ export default function CognitiveTake() {
     return () => clearTimeout(id);
   }, [phase, symTimer]);
 
-  const langToggle = <LangToggle className="fixed top-4 right-4 z-30" />;
+  const langToggle = (
+    <>
+      <Link href="/assessment/cognitive" className="fixed top-4 left-4 z-30 text-xs text-slate-500 hover:text-slate-300 transition-colors">{t.back}</Link>
+      <LangToggle className="fixed top-4 right-4 z-30" />
+    </>
+  );
 
   if (retakeBlocked) {
     return (
@@ -564,6 +573,7 @@ export default function CognitiveTake() {
             <div className="flex gap-3 justify-center">
               <button onClick={resumeSession} className="px-6 py-2.5 rounded-lg bg-amber-500 text-black text-sm font-semibold hover:bg-amber-400 transition-colors">{t.resume}</button>
               <button onClick={startFresh} className="px-6 py-2.5 rounded-lg border border-slate-600 text-slate-300 text-sm hover:bg-slate-800 transition-colors">{t.startFresh}</button>
+              <button onClick={() => router.push("/dashboard")} className="px-6 py-2.5 rounded-lg border border-slate-700 text-slate-400 text-sm hover:bg-slate-800 transition-colors">{t.exit}</button>
             </div>
           </div>
         </div>

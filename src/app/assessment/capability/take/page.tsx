@@ -52,6 +52,7 @@ const zh = {
   resumeDesc: "你有未完成的综合能力档案（已完成 {n}/{total} 题）。",
   resume: "继续",
   startFresh: "重新开始",
+  exit: "退出测评",
   previous: "上一题",
   next: "下一题",
   submitting: "提交中...",
@@ -75,6 +76,7 @@ const en: typeof zh = {
   resumeDesc: "You have an unfinished Capability Profile ({n}/{total} questions completed).",
   resume: "Resume",
   startFresh: "Start Fresh",
+  exit: "Exit to Dashboard",
   previous: "Previous",
   next: "Next",
   submitting: "Submitting...",
@@ -179,6 +181,7 @@ export default function CapabilityTake() {
           <div className="flex gap-3 justify-center">
             <button onClick={resumeSession} className="px-6 py-2.5 rounded-lg bg-rose-500 text-white text-sm font-semibold hover:bg-rose-400 transition-colors">{t.resume}</button>
             <button onClick={startFresh} className="px-6 py-2.5 rounded-lg border border-slate-600 text-slate-300 text-sm hover:bg-slate-800 transition-colors">{t.startFresh}</button>
+            <button onClick={() => router.push("/dashboard")} className="px-6 py-2.5 rounded-lg border border-slate-700 text-slate-400 text-sm hover:bg-slate-800 transition-colors">{t.exit}</button>
           </div>
         </div>
       </div>

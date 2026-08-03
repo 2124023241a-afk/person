@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { miQuestions } from "@/lib/questions/multiple-intelligence";
-import { miQuestionsZh } from "@/lib/questions/multiple-intelligence-zh";
-import { useI18n } from "@/lib/i18n";
+import { miQuestionsJa, miQuestionsZh } from "@/lib/questions/multiple-intelligence-zh";
+import { useI18n, useLang } from "@/lib/i18n";
 import { createStorageStore, useStorageValue } from "@/lib/local-storage";
 import AppHeader from "@/components/app-header";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -50,6 +50,7 @@ const zh = {
   resumeDesc: "你有未完成的多元智能测评（已完成 {n}/{total} 题）。",
   resume: "继续",
   startFresh: "重新开始",
+  exit: "退出测评",
   previous: "上一题",
   next: "下一题",
   submitting: "提交中...",
@@ -64,6 +65,7 @@ const en: typeof zh = {
   resumeDesc: "You have an unfinished MI assessment ({n}/{total} questions completed).",
   resume: "Resume",
   startFresh: "Start Fresh",
+  exit: "Exit to Dashboard",
   previous: "Previous",
   next: "Next",
   submitting: "Submitting...",
@@ -74,7 +76,9 @@ const en: typeof zh = {
 export default function MITake() {
   const router = useRouter();
   const t = useI18n(zh, en);
+  const { lang } = useLang();
   const zhMode = t === zh;
+  const jaMode = lang === "ja";
   const scaleLabels = zhMode ? scaleLabelsZh : scaleLabelsEn;
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
@@ -120,7 +124,7 @@ export default function MITake() {
         <div className="text-center max-w-sm">
           <h2 className="text-lg font-semibold text-white mb-2">{t.resumeTitle}</h2>
           <p className="text-sm text-slate-400 mb-6">{t.resumeDesc.replace("{n}", String(Object.keys(resumeData?.answers || {}).length)).replace("{total}", String(miQuestions.length))}</p>
-          <div className="flex gap-3 justify-center"><button onClick={resumeSession} className="px-6 py-2.5 rounded-lg bg-indigo-500 text-white text-sm font-semibold hover:bg-indigo-400 transition-colors">{t.resume}</button><button onClick={startFresh} className="px-6 py-2.5 rounded-lg border border-slate-600 text-slate-300 text-sm hover:bg-slate-800 transition-colors">{t.startFresh}</button></div>
+          <div className="flex gap-3 justify-center"><button onClick={resumeSession} className="px-6 py-2.5 rounded-lg bg-indigo-500 text-white text-sm font-semibold hover:bg-indigo-400 transition-colors">{t.resume}</button><button onClick={startFresh} className="px-6 py-2.5 rounded-lg border border-slate-600 text-slate-300 text-sm hover:bg-slate-800 transition-colors">{t.startFresh}</button><button onClick={() => router.push("/dashboard")} className="px-6 py-2.5 rounded-lg border border-slate-700 text-slate-400 text-sm hover:bg-slate-800 transition-colors">{t.exit}</button></div>
         </div>
       </div>
     );
@@ -133,7 +137,7 @@ export default function MITake() {
         <div className="flex items-center justify-between mb-2 text-xs text-slate-500"><span>{t.title}</span><span>{current + 1} / {miQuestions.length}</span></div>
         <div className="w-full h-1.5 bg-navy-850/50 rounded-full mb-8"><div className="h-full bg-emerald-500 rounded-full transition-all" style={{ width: progress + "%" }} /></div>
         <div className="mb-2 text-[10px] text-slate-500 uppercase tracking-wider">{zhMode ? dimZh[question.dimension] || question.dimension : question.dimension}</div>
-        <h2 className="text-xl font-medium mb-10 leading-relaxed">{zhMode ? miQuestionsZh[question.id] || question.text : question.text}</h2>
+        <h2 className="text-xl font-medium mb-10 leading-relaxed">{jaMode ? miQuestionsJa[question.id] || question.text : zhMode ? miQuestionsZh[question.id] || question.text : question.text}</h2>
         <div className="space-y-2 mb-8">
           {[1, 2, 3, 4, 5].map(score => (
             <button key={score} onClick={() => selectAnswer(score)} className={"w-full text-left px-4 py-3 rounded-lg border transition-colors text-sm " + (answers[question.id] === score ? "border-emerald-500 bg-emerald-500/10 text-white" : "border-slate-600 bg-navy-900 text-slate-400 hover:border-slate-500")}>
