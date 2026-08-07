@@ -3,7 +3,7 @@ import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { isModeratorEmail } from "@/lib/moderator";
 
-const ACTIONS = ["hide", "restore", "clear"] as const;
+const ACTIONS = ["hide", "restore", "clear", "feature", "unfeature"] as const;
 
 async function isModeratorSession() {
   const session = await getSession();
@@ -34,6 +34,7 @@ export async function GET(req: Request) {
       contentEn: s.contentEn,
       reported: s.reported,
       hidden: s.hidden,
+      featured: s.featured,
       createdAt: s.createdAt,
       user: user ? { name: user.name, email: user.email } : null,
       lastEvent: s.lastEvent,
@@ -64,6 +65,8 @@ export async function PATCH(req: Request) {
   const story =
     action === "hide" ? db.growthStories.setHidden(id, true, actor) :
     action === "restore" ? db.growthStories.setHidden(id, false, actor) :
+    action === "feature" ? db.growthStories.setFeatured(id, true) :
+    action === "unfeature" ? db.growthStories.setFeatured(id, false) :
     db.growthStories.resetReports(id, actor);
   if (!story) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
@@ -72,6 +75,7 @@ export async function PATCH(req: Request) {
     story: {
       id: story.id,
       hidden: story.hidden,
+      featured: story.featured,
       reported: story.reported,
       lastEvent: events[0] ?? null,
       eventCount: events.length,

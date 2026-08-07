@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { trackEvent } from "@/lib/analytics";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getStripe, stripeConfigured } from "@/lib/stripe";
@@ -33,5 +34,6 @@ export async function POST(req: Request) {
   };
 
   const checkout = await stripe.checkout.sessions.create(sessionConfig);
+  trackEvent("checkout_started", { userId: user?.id, meta: { trial: trialActive } });
   return NextResponse.json({ url: checkout.url });
 }

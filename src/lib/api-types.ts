@@ -249,6 +249,99 @@ export interface LearningStyleAssessment {
   createdAt: string;
 }
 
+export interface CharacterStrengthsAssessment {
+  id: string;
+  creativity: number;
+  curiosity: number;
+  judgment: number;
+  loveOfLearning: number;
+  perspective: number;
+  bravery: number;
+  perseverance: number;
+  honesty: number;
+  zest: number;
+  love: number;
+  kindness: number;
+  socialIntelligence: number;
+  teamwork: number;
+  fairness: number;
+  leadership: number;
+  forgiveness: number;
+  humility: number;
+  prudence: number;
+  selfRegulation: number;
+  appreciationOfBeauty: number;
+  gratitude: number;
+  hope: number;
+  humor: number;
+  spirituality: number;
+  createdAt: string;
+}
+
+export interface NBackAssessment {
+  id: string;
+  correct: number;
+  total: number;
+  accuracy: number;
+  hitRate: number;
+  falseAlarmRate: number;
+  dPrime: number;
+  avgResponseTime: number;
+  score: number;
+  createdAt: string;
+}
+
+export interface ProcessingSpeedAssessment {
+  id: string;
+  correct: number;
+  total: number;
+  accuracy: number;
+  avgResponseTime: number;
+  rtSd: number;
+  speedScore: number;
+  consistencyScore: number;
+  score: number;
+  createdAt: string;
+}
+
+export interface TaskSwitchingAssessment {
+  id: string;
+  correct: number;
+  total: number;
+  accuracy: number;
+  avgResponseTime: number;
+  switchTrials: number;
+  repeatTrials: number;
+  switchAccuracy: number;
+  repeatAccuracy: number;
+  switchCost: number;
+  speedScore: number;
+  efficiencyScore: number;
+  score: number;
+  createdAt: string;
+}
+
+export interface JungianCognitiveAssessment {
+  id: string;
+  ni: number;
+  ne: number;
+  si: number;
+  se: number;
+  ti: number;
+  te: number;
+  fi: number;
+  fe: number;
+  dominant: string;
+  secondary: string;
+  blindSpot: string;
+  functionOrder: string;
+  introvertedScore: number;
+  extravertedScore: number;
+  perceivingScore: number;
+  judgingScore: number;
+  createdAt: string;
+}
+
 export interface CognitiveLabAssessment {
   id: string;
   stroopAccuracy: number;

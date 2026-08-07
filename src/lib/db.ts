@@ -1,13 +1,260 @@
-import { createHash, randomBytes } from "node:crypto";
 import { SCHEMA_SQL } from "./schema.ts";
 import { sqlite } from "./sqlite.ts";
 import { runMigrations, type Migration } from "./migrations.ts";
-import type { BigFiveAssessment, BrainDominanceAssessment, CapabilityAssessment, ChronotypeAssessment, CognitiveAssessment, CognitiveLabAssessment, CriticalThinkingAssessment, DecisionAssessment, DiscAssessment, EQAssessment, FinancialAssessment, InterpersonalAssessment, LearningStyleAssessment, LifestyleAssessment, MIAssessment, MBTIAssessment, QualityReport, ResilienceAssessment, RiskAssessment, SjtAssessment, ValuesAssessment, WellbeingAssessment } from "./api-types.ts";
-import { computeStreak, dateKey } from "./growth.ts";
+import { createRepo, createSimpleRepo, type AssessmentRecordBase } from "./assessment-repo.ts";
+import { validationRepo } from "./db/validation.ts";
+import { createPasswordResetRepo, createUserRepo } from "./db/users.ts";
+import { createShareRepo } from "./db/share.ts";
+import { createGrowthRepo } from "./db/growth.ts";
+import type { BigFiveAssessment, BrainDominanceAssessment, CapabilityAssessment, CharacterStrengthsAssessment, ChronotypeAssessment, CognitiveAssessment, CognitiveLabAssessment, CriticalThinkingAssessment, DecisionAssessment, DiscAssessment, EQAssessment, FinancialAssessment, InterpersonalAssessment, JungianCognitiveAssessment, LearningStyleAssessment, LifestyleAssessment, MIAssessment, MBTIAssessment, NBackAssessment, ProcessingSpeedAssessment, QualityReport, ResilienceAssessment, RiskAssessment, SjtAssessment, TaskSwitchingAssessment, ValuesAssessment, WellbeingAssessment } from "./api-types.ts";
+
+export { generateId } from "./id.ts";
+export type { AnswerRow, SavedAssessment, AssessmentRepo, AssessmentSimpleRepo } from "./assessment-repo.ts";
+export type { PortfolioEvidenceRecord } from "./db/portfolio.ts";
+import { createPortfolioRepo } from "./db/portfolio.ts";
 
 // SQLite storage uses the shared node:sqlite connection in src/lib/sqlite.ts.
-const MIGRATIONS: Migration[] = [{ id: "001-baseline", up: applyBaseline }];
+function applyValidationAndAnalytics() {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS "ValidationReview" (
+      id TEXT PRIMARY KEY,
+      assessmentKey TEXT NOT NULL UNIQUE,
+      status TEXT NOT NULL DEFAULT 'draft',
+      reliability REAL,
+      sampleSize INTEGER,
+      reviewer TEXT NOT NULL DEFAULT '',
+      notes TEXT NOT NULL DEFAULT '',
+      updatedAt TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS "AnalyticsEvent" (
+      id TEXT PRIMARY KEY,
+      userId TEXT,
+      event TEXT NOT NULL,
+      path TEXT,
+      meta TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS "idx_analytics_event_created" ON "AnalyticsEvent"("event", "createdAt");
+    CREATE INDEX IF NOT EXISTS "idx_analytics_event_user" ON "AnalyticsEvent"("userId", "createdAt");
+  `);
+}
+
+function applyRetestColumns() {
+  ensureColumn("ValidationReview", "retestReliability", "retestReliability REAL");
+  ensureColumn("ValidationReview", "retestPairs", "retestPairs INTEGER");
+  ensureColumn("ValidationReview", "sampleComposition", "sampleComposition TEXT NOT NULL DEFAULT ''");
+}
+
+function applyFeaturedStories() {
+  ensureColumn("GrowthStory", "featured", "featured INTEGER NOT NULL DEFAULT 0");
+}
+
+function applyCharacterStrengths() {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS "CharacterStrengthsAssessment" (
+      id TEXT PRIMARY KEY,
+      userId TEXT NOT NULL,
+      createdAt TEXT NOT NULL,
+      completed INTEGER NOT NULL DEFAULT 0,
+      quality TEXT,
+      creativity REAL,
+      curiosity REAL,
+      judgment REAL,
+      loveOfLearning REAL,
+      perspective REAL,
+      bravery REAL,
+      perseverance REAL,
+      honesty REAL,
+      zest REAL,
+      love REAL,
+      kindness REAL,
+      socialIntelligence REAL,
+      teamwork REAL,
+      fairness REAL,
+      leadership REAL,
+      forgiveness REAL,
+      humility REAL,
+      prudence REAL,
+      selfRegulation REAL,
+      appreciationOfBeauty REAL,
+      gratitude REAL,
+      hope REAL,
+      humor REAL,
+      spirituality REAL,
+      FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS "idx_character_strengths_user" ON "CharacterStrengthsAssessment"("userId");
+    CREATE TABLE IF NOT EXISTS "CharacterStrengthsAnswer" (
+      id TEXT PRIMARY KEY,
+      assessmentId TEXT NOT NULL,
+      questionId INTEGER NOT NULL,
+      dimension TEXT NOT NULL,
+      score INTEGER NOT NULL,
+      FOREIGN KEY ("assessmentId") REFERENCES "CharacterStrengthsAssessment"("id") ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS "idx_character_strengths_answer" ON "CharacterStrengthsAnswer"("assessmentId");
+  `);
+}
+
+function applyEnterpriseReady() {
+  ensureColumn("ValidationReview", "enterpriseReady", "enterpriseReady INTEGER NOT NULL DEFAULT 0");
+}
+
+function applyNBack() {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS "NBackAssessment" (
+      id TEXT PRIMARY KEY,
+      userId TEXT NOT NULL,
+      createdAt TEXT NOT NULL,
+      completed INTEGER NOT NULL DEFAULT 0,
+      quality TEXT,
+      correct INTEGER,
+      total INTEGER,
+      accuracy REAL,
+      hitRate REAL,
+      falseAlarmRate REAL,
+      dPrime REAL,
+      avgResponseTime REAL,
+      score REAL,
+      FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS "idx_nback_user" ON "NBackAssessment"("userId");
+  `);
+}
+
+function applyProcessingSpeed() {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS "ProcessingSpeedAssessment" (
+      id TEXT PRIMARY KEY,
+      userId TEXT NOT NULL,
+      createdAt TEXT NOT NULL,
+      completed INTEGER NOT NULL DEFAULT 0,
+      quality TEXT,
+      correct INTEGER,
+      total INTEGER,
+      accuracy REAL,
+      avgResponseTime REAL,
+      rtSd REAL,
+      speedScore REAL,
+      consistencyScore REAL,
+      score REAL,
+      FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS "idx_processing_speed_user" ON "ProcessingSpeedAssessment"("userId");
+  `);
+}
+
+function applyTaskSwitching() {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS "TaskSwitchingAssessment" (
+      id TEXT PRIMARY KEY,
+      userId TEXT NOT NULL,
+      createdAt TEXT NOT NULL,
+      completed INTEGER NOT NULL DEFAULT 0,
+      quality TEXT,
+      correct INTEGER,
+      total INTEGER,
+      accuracy REAL,
+      avgResponseTime REAL,
+      switchTrials INTEGER,
+      repeatTrials INTEGER,
+      switchAccuracy REAL,
+      repeatAccuracy REAL,
+      switchCost REAL,
+      speedScore REAL,
+      efficiencyScore REAL,
+      score REAL,
+      FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS "idx_task_switching_user" ON "TaskSwitchingAssessment"("userId");
+  `);
+}
+
+function applyPortfolio() {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS "PortfolioEvidence" (
+      id TEXT PRIMARY KEY,
+      userId TEXT NOT NULL,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      evidenceType TEXT NOT NULL DEFAULT 'project',
+      evidenceUrl TEXT NOT NULL DEFAULT '',
+      roleKey TEXT NOT NULL DEFAULT '',
+      abilityTags TEXT NOT NULL DEFAULT '',
+      monthsActive REAL NOT NULL DEFAULT 0,
+      outcome TEXT NOT NULL DEFAULT '',
+      sourceNote TEXT NOT NULL DEFAULT '',
+      createdAt TEXT NOT NULL,
+      updatedAt TEXT NOT NULL,
+      FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS "idx_portfolio_evidence_user" ON "PortfolioEvidence"("userId");
+  `);
+}
+
+function applyJungian() {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS "JungianCognitiveAssessment" (
+      id TEXT PRIMARY KEY,
+      userId TEXT NOT NULL,
+      createdAt TEXT NOT NULL,
+      completed INTEGER NOT NULL DEFAULT 0,
+      quality TEXT,
+      ni REAL,
+      ne REAL,
+      si REAL,
+      se REAL,
+      ti REAL,
+      te REAL,
+      fi REAL,
+      fe REAL,
+      dominant TEXT,
+      secondary TEXT,
+      blindSpot TEXT,
+      functionOrder TEXT,
+      introvertedScore REAL,
+      extravertedScore REAL,
+      perceivingScore REAL,
+      judgingScore REAL,
+      FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS "idx_jungian_user" ON "JungianCognitiveAssessment"("userId");
+    CREATE TABLE IF NOT EXISTS "JungianCognitiveAnswer" (
+      id TEXT PRIMARY KEY,
+      assessmentId TEXT NOT NULL,
+      questionId INTEGER NOT NULL,
+      dimension TEXT NOT NULL,
+      score INTEGER NOT NULL,
+      FOREIGN KEY ("assessmentId") REFERENCES "JungianCognitiveAssessment"("id") ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS "idx_jungian_answer" ON "JungianCognitiveAnswer"("assessmentId");
+  `);
+}
+
+const MIGRATIONS: Migration[] = [
+  { id: "001-baseline", up: applyBaseline },
+  { id: "002-validation-and-analytics", up: applyValidationAndAnalytics },
+  { id: "003-validation-retest", up: applyRetestColumns },
+  { id: "004-featured-stories", up: applyFeaturedStories },
+  { id: "005-character-strengths", up: applyCharacterStrengths },
+  { id: "006-validation-enterprise", up: applyEnterpriseReady },
+  { id: "007-n-back", up: applyNBack },
+  { id: "008-processing-speed", up: applyProcessingSpeed },
+  { id: "009-task-switching", up: applyTaskSwitching },
+  { id: "010-portfolio-evidence", up: applyPortfolio },
+  { id: "011-user-goal", up: (sqlite) => {
+    const cols = sqlite.prepare(`PRAGMA table_info("User")`).all() as { name: string }[];
+    if (!cols.some((c) => c.name === "goalRoleKey")) sqlite.exec(`ALTER TABLE "User" ADD COLUMN goalRoleKey TEXT`);
+  } },
+  { id: "012-jungian-cognitive", up: applyJungian },
+];
 const appliedMigrations = runMigrations(sqlite, MIGRATIONS);
+
+const userRepo = createUserRepo();
+const passwordResetRepo = createPasswordResetRepo();
+const shareRepo = createShareRepo();
+const growthRepo = createGrowthRepo();
+const portfolioRepo = createPortfolioRepo();
 
 // Older databases may predate the quality column.
 function ensureColumn(table: string, column: string, ddl: string) {
@@ -82,6 +329,7 @@ function applyBaseline() {
   ensureColumn("User", "referralCode", "referralCode TEXT");
   ensureColumn("User", "referredBy", "referredBy TEXT");
   ensureColumn("User", "normsOptIn", "normsOptIn INTEGER NOT NULL DEFAULT 0");
+  ensureColumn("User", "goalRoleKey", "goalRoleKey TEXT");
   ensureColumn("User", "sessionVersion", "sessionVersion INTEGER NOT NULL DEFAULT 0");
   ensureColumn("GrowthStory", "titleEn", "titleEn TEXT");
   ensureColumn("GrowthStory", "contentEn", "contentEn TEXT");
@@ -122,12 +370,6 @@ function applyBaseline() {
   sqlite.exec(SCHEMA_SQL);
 }
 
-export function generateId(): string {
-  return crypto.randomUUID();
-}
-
-type Row = Record<string, unknown>;
-
 export interface UserRecord {
   id: string;
   name: string;
@@ -144,37 +386,15 @@ export interface UserRecord {
   referredBy: string | null;
   normsOptIn: boolean;
   sessionVersion: number;
+  goalRoleKey: string | null;
 }
 
-interface NewUser {
+export interface NewUser {
   name: string;
   email: string;
   password: string;
   createdAt?: string;
   referredBy?: string;
-}
-
-export interface AnswerRow {
-  id?: string;
-  questionId: number;
-  dimension: string;
-  score: number;
-  time?: number;
-  [key: string]: unknown;
-}
-
-export interface SavedAssessment {
-  id: string;
-  createdAt: string;
-  [key: string]: unknown;
-}
-
-interface AssessmentRecordBase {
-  id: string;
-  userId: string;
-  createdAt: string;
-  completed: boolean;
-  quality: unknown;
 }
 
 export interface BigFiveRecord extends AssessmentRecordBase, BigFiveAssessment {
@@ -261,6 +481,26 @@ export interface LearningStyleRecord extends AssessmentRecordBase, LearningStyle
   quality: QualityReport | null;
 }
 
+export interface CharacterStrengthsRecord extends AssessmentRecordBase, CharacterStrengthsAssessment {
+  quality: QualityReport | null;
+}
+
+export interface NBackRecord extends AssessmentRecordBase, NBackAssessment {
+  quality: QualityReport | null;
+}
+
+export interface ProcessingSpeedRecord extends AssessmentRecordBase, ProcessingSpeedAssessment {
+  quality: QualityReport | null;
+}
+
+export interface TaskSwitchingRecord extends AssessmentRecordBase, TaskSwitchingAssessment {
+  quality: QualityReport | null;
+}
+
+export interface JungianRecord extends AssessmentRecordBase, JungianCognitiveAssessment {
+  quality: QualityReport | null;
+}
+
 export interface ShareRecord {
   id: string;
   userId: string;
@@ -312,6 +552,7 @@ export interface GrowthStoryRecord {
   tagsEn: string | null;
   reported: number;
   hidden: boolean;
+  featured: boolean;
   roleKey: string | null;
   createdAt: string;
 }
@@ -367,358 +608,6 @@ export interface CoachMessageRecord {
   createdAt: string;
 }
 
-interface AssessmentRepo<T extends AssessmentRecordBase> {
-  findLatest(userId: string): T | null;
-  findAll(userId: string): T[];
-  save(assessment: Record<string, unknown>, answers: AnswerRow[]): SavedAssessment;
-  update(id: string, changes: Record<string, unknown>): void;
-  countAll(): number;
-  percentileOf(col: string, value: number): number | null;
-}
-
-interface AssessmentSimpleRepo<T extends AssessmentRecordBase> {
-  findLatest(userId: string): T | null;
-  findAll(userId: string): T[];
-  save(input: Record<string, unknown>): T;
-}
-
-function bool(v: unknown): boolean {
-  return v === 1 || v === true;
-}
-
-function toDb(v: unknown): unknown {
-  return typeof v === "boolean" ? (v ? 1 : 0) : v;
-}
-
-function transaction<T>(fn: () => T): T {
-  sqlite.exec("BEGIN IMMEDIATE");
-  try {
-    const result = fn();
-    sqlite.exec("COMMIT");
-    return result;
-  } catch (err) {
-    sqlite.exec("ROLLBACK");
-    throw err;
-  }
-}
-
-function mapAssessment<T extends AssessmentRecordBase>(r: Row | undefined): T | null {
-  if (!r) return null;
-  const out = { ...r, completed: bool(r.completed) } as unknown as T;
-  const base = out as unknown as AssessmentRecordBase;
-  if (typeof base.quality === "string" && base.quality) {
-    try { base.quality = JSON.parse(base.quality); } catch { base.quality = null; }
-  } else if (base.quality === undefined) {
-    base.quality = null;
-  }
-  return out;
-}
-
-function createRepo<T extends AssessmentRecordBase>(
-  table: string,
-  answerTable: string,
-  cols: string[],
-  answerCols: string[] = []
-): AssessmentRepo<T> {
-  const insertCols = ["id", "userId", "createdAt", "completed", "quality", ...cols];
-  const insert = sqlite.prepare(
-    `INSERT INTO "${table}" (${insertCols.map((c) => `"${c}"`).join(", ")}) VALUES (${insertCols.map(() => "?").join(", ")})`
-  );
-  const answerInsertCols = ["id", "assessmentId", "questionId", "dimension", "score", ...answerCols];
-  const insertAnswer = sqlite.prepare(
-    `INSERT INTO "${answerTable}" (${answerInsertCols.map((c) => `"${c}"`).join(", ")}) VALUES (${answerInsertCols.map(() => "?").join(", ")})`
-  );
-  const findLatest = sqlite.prepare(
-    `SELECT * FROM "${table}" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC LIMIT 1`
-  );
-  const findAll = sqlite.prepare(
-    `SELECT * FROM "${table}" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC`
-  );
-
-  return {
-    findLatest(userId: string) {
-      return mapAssessment<T>(findLatest.get(userId) as Row | undefined);
-    },
-    findAll(userId: string) {
-      return (findAll.all(userId) as Row[]).map((r) => mapAssessment<T>(r) as T);
-    },
-    save(assessment: Record<string, unknown>, answers: AnswerRow[]) {
-      const id = typeof assessment.id === "string" ? assessment.id : generateId();
-      const createdAt = typeof assessment.createdAt === "string" ? assessment.createdAt : new Date().toISOString();
-      const row = [
-        id,
-        assessment.userId,
-        createdAt,
-        toDb(assessment.completed ?? false),
-        assessment.quality != null ? JSON.stringify(assessment.quality) : null,
-        ...cols.map((c) => assessment[c] ?? null),
-      ];
-      transaction(() => {
-        insert.run(...row);
-        for (const a of answers) {
-          insertAnswer.run(a.id || generateId(), id, a.questionId, a.dimension, a.score, ...answerCols.map((c) => a[c] ?? null));
-        }
-      });
-      if (assessment.completed) touchGrowthActivity(String(assessment.userId), new Date(createdAt));
-      return { ...assessment, id, createdAt };
-    },
-    update(id: string, changes: Record<string, unknown>) {
-      const keys = Object.keys(changes).filter((k) => k !== "id");
-      if (!keys.length) return;
-      const sets = keys.map((k) => `"${k}" = ?`).join(", ");
-      const stmt = sqlite.prepare(`UPDATE "${table}" SET ${sets} WHERE id = ?`);
-      transaction(() => stmt.run(...keys.map((k) => (k === "quality" ? JSON.stringify(changes[k]) : toDb(changes[k]))), id));
-    },
-    countAll() {
-      return (sqlite.prepare(`SELECT COUNT(*) AS c FROM "${table}" WHERE completed = 1`).get() as Row).c as number;
-    },
-    percentileOf(col: string, value: number) {
-      const total = this.countAll();
-      if (total < 2) return null;
-      const below = (sqlite.prepare(`SELECT COUNT(*) AS c FROM "${table}" WHERE completed = 1 AND "${col}" < ?`).get(value) as Row).c as number;
-      return Math.round((below / total) * 100);
-    },
-  };
-}
-
-function createSimpleRepo<T extends AssessmentRecordBase>(table: string, cols: string[]): AssessmentSimpleRepo<T> {
-  const insertCols = ["id", "userId", "createdAt", "completed", "quality", ...cols];
-  const insert = sqlite.prepare(
-    `INSERT INTO "${table}" (${insertCols.map((c) => `"${c}"`).join(", ")}) VALUES (${insertCols.map(() => "?").join(", ")})`
-  );
-  const findLatest = sqlite.prepare(
-    `SELECT * FROM "${table}" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC LIMIT 1`
-  );
-  const findAll = sqlite.prepare(
-    `SELECT * FROM "${table}" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC`
-  );
-
-  function serializeQuality(quality: unknown): string | null {
-    if (quality == null) return null;
-    return typeof quality === "string" ? quality : JSON.stringify(quality);
-  }
-
-  return {
-    findLatest(userId: string) {
-      return mapAssessment<T>(findLatest.get(userId) as Row | undefined);
-    },
-    findAll(userId: string) {
-      return (findAll.all(userId) as Row[]).map((r) => mapAssessment<T>(r) as T);
-    },
-    save(input: Record<string, unknown>) {
-      const id = typeof input.id === "string" ? input.id : generateId();
-      const createdAt = typeof input.createdAt === "string" ? input.createdAt : new Date().toISOString();
-      const row = [
-        id,
-        input.userId,
-        createdAt,
-        toDb(input.completed ?? true),
-        serializeQuality(input.quality),
-        ...cols.map((c) => input[c] ?? null),
-      ];
-      transaction(() => insert.run(...row));
-      touchGrowthActivity(String(input.userId), new Date(createdAt));
-      return { ...input, id, createdAt } as T;
-    },
-  };
-}
-
-const userInsert = sqlite.prepare(
-  `INSERT INTO "User" (id, name, email, password, createdAt, updatedAt, referralCode, referredBy) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-);
-const userByEmail = sqlite.prepare(`SELECT * FROM "User" WHERE email = ?`);
-const userById = sqlite.prepare(`SELECT * FROM "User" WHERE id = ?`);
-const userByReferralCode = sqlite.prepare(`SELECT * FROM "User" WHERE referralCode = ?`);
-const userByStripeCustomer = sqlite.prepare(`SELECT * FROM "User" WHERE stripeCustomerId = ?`);
-const userSetReferralCode = sqlite.prepare(`UPDATE "User" SET referralCode = ?, updatedAt = ? WHERE id = ?`);
-const userReferralCount = sqlite.prepare(`SELECT COUNT(*) AS c FROM "User" WHERE referredBy = ?`);
-const userSetNormsOptIn = sqlite.prepare(`UPDATE "User" SET normsOptIn = ?, updatedAt = ? WHERE id = ?`);
-const userNormsOptInCount = sqlite.prepare(`SELECT COUNT(*) AS c FROM "User" WHERE normsOptIn = 1`);
-const userList = sqlite.prepare(`SELECT * FROM "User" ORDER BY createdAt DESC LIMIT 500`);
-const userUpdatePassword = sqlite.prepare(`UPDATE "User" SET password = ?, updatedAt = ? WHERE id = ?`);
-const userBumpSessionVersion = sqlite.prepare(
-  `UPDATE "User" SET sessionVersion = sessionVersion + 1, updatedAt = ? WHERE id = ?`
-);
-const userUpdatePlan = sqlite.prepare(`UPDATE "User" SET plan = ?, updatedAt = ? WHERE id = ?`);
-const userStartTrial = sqlite.prepare(`UPDATE "User" SET plan = 'pro', trialEndsAt = ?, updatedAt = ? WHERE id = ?`);
-const userSetStripe = sqlite.prepare(
-  `UPDATE "User" SET stripeCustomerId = ?, stripeSubscriptionId = ?, stripeStatus = ?, updatedAt = ? WHERE id = ?`
-);
-const userSetSubscription = sqlite.prepare(
-  `UPDATE "User" SET plan = ?, stripeSubscriptionId = ?, stripeStatus = ?, trialEndsAt = NULL, updatedAt = ? WHERE id = ?`
-);
-const resetTokenInsert = sqlite.prepare(
-  `INSERT INTO "PasswordResetToken" (id, userId, tokenHash, expiresAt, used, createdAt) VALUES (?, ?, ?, ?, 0, ?)`
-);
-const resetTokenByHash = sqlite.prepare(
-  `SELECT * FROM "PasswordResetToken" WHERE tokenHash = ? AND used = 0 ORDER BY createdAt DESC LIMIT 1`
-);
-const resetTokenMarkUsed = sqlite.prepare(
-  `UPDATE "PasswordResetToken" SET used = 1 WHERE id = ?`
-);
-const planActionByPair = sqlite.prepare(
-  `SELECT * FROM "PlanActionProgress" WHERE userId = ? AND phase = ? AND actionId = ?`
-);
-const planActionByUser = sqlite.prepare(
-  `SELECT * FROM "PlanActionProgress" WHERE userId = ? ORDER BY updatedAt DESC`
-);
-const planActionInsert = sqlite.prepare(
-  `INSERT INTO "PlanActionProgress" (id, userId, phase, actionId, done, doneAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?)`
-);
-const planActionUpdate = sqlite.prepare(
-  `UPDATE "PlanActionProgress" SET done = ?, doneAt = ?, updatedAt = ? WHERE id = ?`
-);
-const shareByToken = sqlite.prepare(`SELECT * FROM "ShareProfile" WHERE token = ?`);
-const shareByUser = sqlite.prepare(`SELECT * FROM "ShareProfile" WHERE userId = ? ORDER BY createdAt DESC LIMIT 1`);
-const shareInsert = sqlite.prepare(
-  `INSERT INTO "ShareProfile" (id, userId, token, createdAt, expiresAt) VALUES (?, ?, ?, ?, ?)`
-);
-const shareDeleteByUser = sqlite.prepare(`DELETE FROM "ShareProfile" WHERE userId = ?`);
-const courseProgressByUser = sqlite.prepare(
-  `SELECT * FROM "CourseProgress" WHERE userId = ? ORDER BY updatedAt DESC`
-);
-const courseProgressByPair = sqlite.prepare(
-  `SELECT * FROM "CourseProgress" WHERE userId = ? AND courseId = ?`
-);
-const courseProgressInsert = sqlite.prepare(
-  `INSERT INTO "CourseProgress" (id, userId, courseId, status, createdAt, updatedAt, completedAt) VALUES (?, ?, ?, ?, ?, ?, ?)`
-);
-const courseProgressUpdate = sqlite.prepare(
-  `UPDATE "CourseProgress" SET status = ?, updatedAt = ?, completedAt = ? WHERE id = ?`
-);
-const courseLessonByTriple = sqlite.prepare(
-  `SELECT * FROM "CourseLessonProgress" WHERE userId = ? AND courseId = ? AND lessonId = ?`
-);
-const courseLessonByUserCourse = sqlite.prepare(
-  `SELECT * FROM "CourseLessonProgress" WHERE userId = ? AND courseId = ? ORDER BY updatedAt DESC`
-);
-const courseLessonByUser = sqlite.prepare(
-  `SELECT * FROM "CourseLessonProgress" WHERE userId = ? ORDER BY updatedAt DESC`
-);
-const courseLessonInsert = sqlite.prepare(
-  `INSERT INTO "CourseLessonProgress" (id, userId, courseId, lessonId, completed, completedAt, updatedAt, notes, xp) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)`
-);
-const courseLessonUpdate = sqlite.prepare(
-  `UPDATE "CourseLessonProgress" SET completed = ?, completedAt = ?, updatedAt = ?, xp = ? WHERE id = ?`
-);
-const courseLessonNotesUpdate = sqlite.prepare(
-  `UPDATE "CourseLessonProgress" SET notes = ?, updatedAt = ? WHERE id = ?`
-);
-const growthStoryList = sqlite.prepare(`SELECT * FROM "GrowthStory" WHERE hidden = 0 ORDER BY createdAt DESC LIMIT ? OFFSET ?`);
-const growthStoryListByUser = sqlite.prepare(
-  `SELECT * FROM "GrowthStory" WHERE userId = ? ORDER BY createdAt DESC`
-);
-const growthStoryCount = sqlite.prepare(`SELECT COUNT(*) AS c FROM "GrowthStory" WHERE hidden = 0`);
-const growthStoryById = sqlite.prepare(`SELECT * FROM "GrowthStory" WHERE id = ?`);
-const growthStoryReport = sqlite.prepare(`UPDATE "GrowthStory" SET reported = reported + 1 WHERE id = ?`);
-const growthStoryHide = sqlite.prepare(`UPDATE "GrowthStory" SET hidden = 1 WHERE id = ?`);
-const storyReportByPair = sqlite.prepare(`SELECT id FROM "StoryReport" WHERE storyId = ? AND userId = ?`);
-const storyReportInsert = sqlite.prepare(`INSERT INTO "StoryReport" (id, storyId, userId, createdAt) VALUES (?, ?, ?, ?)`);
-const growthStoryInsert = sqlite.prepare(
-  `INSERT INTO "GrowthStory" (id, userId, title, content, tags, titleEn, contentEn, tagsEn, roleKey, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-);
-const moderationEventInsert = sqlite.prepare(
-  `INSERT INTO "ModerationEvent" (id, storyId, action, actor, createdAt) VALUES (?, ?, ?, ?, ?)`
-);
-const moderationEventsByStory = sqlite.prepare(
-  `SELECT * FROM "ModerationEvent" WHERE storyId = ? ORDER BY createdAt DESC, rowid DESC`
-);
-const growthStoryAdminSelect = `
-  SELECT g.*,
-    (SELECT e.action FROM "ModerationEvent" e WHERE e.storyId = g.id ORDER BY e.createdAt DESC LIMIT 1) AS lastAction,
-    (SELECT e.actor FROM "ModerationEvent" e WHERE e.storyId = g.id ORDER BY e.createdAt DESC LIMIT 1) AS lastActor,
-    (SELECT e.createdAt FROM "ModerationEvent" e WHERE e.storyId = g.id ORDER BY e.createdAt DESC LIMIT 1) AS lastEventAt,
-    (SELECT COUNT(*) FROM "ModerationEvent" e WHERE e.storyId = g.id) AS eventCount
-  FROM "GrowthStory" g
-`;
-const growthStoryAdminListAll = sqlite.prepare(`${growthStoryAdminSelect} ORDER BY g.createdAt DESC LIMIT ? OFFSET ?`);
-const growthStoryAdminListReported = sqlite.prepare(`${growthStoryAdminSelect} WHERE g.reported > 0 ORDER BY g.createdAt DESC LIMIT ? OFFSET ?`);
-const growthStoryAdminListHidden = sqlite.prepare(`${growthStoryAdminSelect} WHERE g.hidden = 1 ORDER BY g.createdAt DESC LIMIT ? OFFSET ?`);
-const growthStoryCountAll = sqlite.prepare(`SELECT COUNT(*) AS c FROM "GrowthStory"`);
-const growthStoryCountReported = sqlite.prepare(`SELECT COUNT(*) AS c FROM "GrowthStory" WHERE reported > 0`);
-const growthStoryCountHidden = sqlite.prepare(`SELECT COUNT(*) AS c FROM "GrowthStory" WHERE hidden = 1`);
-const growthStorySetHidden = sqlite.prepare(
-  `UPDATE "GrowthStory" SET hidden = ? WHERE id = ?`
-);
-const growthStoryResetReports = sqlite.prepare(
-  `UPDATE "GrowthStory" SET reported = 0, hidden = 0 WHERE id = ?`
-);
-const growthGoalList = sqlite.prepare(
-  `SELECT * FROM "GrowthGoal" WHERE userId = ? ORDER BY CASE status WHEN 'active' THEN 0 ELSE 1 END, createdAt DESC`
-);
-const growthGoalById = sqlite.prepare(
-  `SELECT * FROM "GrowthGoal" WHERE id = ? AND userId = ?`
-);
-const growthGoalInsert = sqlite.prepare(
-  `INSERT INTO "GrowthGoal" (id, userId, title, status, targetDate, createdAt, updatedAt, completedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-);
-const growthGoalUpdate = sqlite.prepare(
-  `UPDATE "GrowthGoal" SET status = ?, targetDate = ?, updatedAt = ?, completedAt = ? WHERE id = ? AND userId = ?`
-);
-const growthGoalDelete = sqlite.prepare(
-  `DELETE FROM "GrowthGoal" WHERE id = ? AND userId = ?`
-);
-const growthActivityByPair = sqlite.prepare(
-  `SELECT id FROM "GrowthActivity" WHERE userId = ? AND day = ?`
-);
-const growthActivityInsert = sqlite.prepare(
-  `INSERT OR IGNORE INTO "GrowthActivity" (id, userId, day, kind, createdAt) VALUES (?, ?, ?, ?, ?)`
-);
-const growthActivityByUser = sqlite.prepare(
-  `SELECT * FROM "GrowthActivity" WHERE userId = ? ORDER BY day DESC`
-);
-const growthActivityDaysByUser = sqlite.prepare(
-  `SELECT day FROM "GrowthActivity" WHERE userId = ?`
-);
-const growthReviewByUser = sqlite.prepare(
-  `SELECT * FROM "GrowthReview" WHERE userId = ? ORDER BY weekStart DESC LIMIT 12`
-);
-const growthReviewByWeek = sqlite.prepare(
-  `SELECT * FROM "GrowthReview" WHERE userId = ? AND weekStart = ?`
-);
-const growthReviewInsert = sqlite.prepare(
-  `INSERT INTO "GrowthReview" (id, userId, weekStart, wentWell, blockers, nextFocus, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?)`
-);
-const growthReviewUpdate = sqlite.prepare(
-  `UPDATE "GrowthReview" SET wentWell = ?, blockers = ?, nextFocus = ? WHERE id = ?`
-);
-const coachMessageList = sqlite.prepare(
-  `SELECT * FROM "CoachMessage" WHERE userId = ? ORDER BY createdAt DESC, rowid DESC LIMIT ?`
-);
-const coachMessageInsert = sqlite.prepare(
-  `INSERT INTO "CoachMessage" (id, userId, role, content, lang, createdAt) VALUES (?, ?, ?, ?, ?, ?)`
-);
-const coachMessageClear = sqlite.prepare(
-  `DELETE FROM "CoachMessage" WHERE userId = ?`
-);
-function touchGrowthActivity(userId: string, at = new Date()): void {
-  const day = dateKey(at);
-  const existing = growthActivityByPair.get(userId, day) as Row | undefined;
-  if (existing) return;
-  growthActivityInsert.run(generateId(), userId, day, "growth", at.toISOString());
-}
-
-function mapUser(r: Row | undefined): UserRecord | null {
-  if (!r) return null;
-  return {
-    id: String(r.id),
-    name: String(r.name),
-    email: String(r.email),
-    plan: String(r.plan || "free") === "pro" ? "pro" : "free",
-    password: String(r.password),
-    createdAt: String(r.createdAt),
-    updatedAt: String(r.updatedAt),
-    trialEndsAt: r.trialEndsAt ? String(r.trialEndsAt) : null,
-    stripeCustomerId: r.stripeCustomerId ? String(r.stripeCustomerId) : null,
-    stripeSubscriptionId: r.stripeSubscriptionId ? String(r.stripeSubscriptionId) : null,
-    stripeStatus: r.stripeStatus ? String(r.stripeStatus) : null,
-    referralCode: r.referralCode ? String(r.referralCode) : null,
-    referredBy: r.referredBy ? String(r.referredBy) : null,
-    normsOptIn: Boolean(r.normsOptIn) || r.normsOptIn === 1,
-    sessionVersion: Number(r.sessionVersion) || 0,
-  };
-}
-
 export function effectivePlan(user: UserRecord | null): { plan: "free" | "pro"; trial: boolean } {
   if (!user || user.plan !== "pro") return { plan: "free", trial: false };
   if (user.trialEndsAt && new Date(user.trialEndsAt).getTime() <= Date.now()) {
@@ -730,557 +619,12 @@ export function effectivePlan(user: UserRecord | null): { plan: "free" | "pro"; 
   return { plan: "pro", trial: Boolean(user.trialEndsAt) };
 }
 
-function mapShare(r: Row | undefined): ShareRecord | null {
-  if (!r) return null;
-  return {
-    id: String(r.id),
-    userId: String(r.userId),
-    token: String(r.token),
-    createdAt: String(r.createdAt),
-    expiresAt: r.expiresAt ? String(r.expiresAt) : null,
-  };
-}
-
-function mapCourseProgress(r: Row | undefined): CourseProgressRecord | null {
-  if (!r) return null;
-  return {
-    id: String(r.id),
-    userId: String(r.userId),
-    courseId: String(r.courseId),
-    status: String(r.status) as CourseProgressRecord["status"],
-    createdAt: String(r.createdAt),
-    updatedAt: String(r.updatedAt),
-    completedAt: r.completedAt ? String(r.completedAt) : null,
-  };
-}
-
-function mapCourseLessonProgress(r: Row | undefined): CourseLessonProgressRecord | null {
-  if (!r) return null;
-  return {
-    id: String(r.id),
-    userId: String(r.userId),
-    courseId: String(r.courseId),
-    lessonId: String(r.lessonId),
-    completed: Boolean(r.completed),
-    completedAt: r.completedAt ? String(r.completedAt) : null,
-    updatedAt: String(r.updatedAt),
-    notes: r.notes ? String(r.notes) : null,
-    xp: Number(r.xp || 0),
-  };
-}
-
-function mapPlanActionProgress(r: Row | undefined): PlanActionProgressRecord | null {
-  if (!r) return null;
-  return {
-    id: String(r.id),
-    userId: String(r.userId),
-    phase: String(r.phase),
-    actionId: String(r.actionId),
-    done: Boolean(r.done),
-    doneAt: r.doneAt ? String(r.doneAt) : null,
-    updatedAt: String(r.updatedAt),
-  };
-}
-
-function mapGrowthStory(r: Row | undefined): GrowthStoryRecord | null {
-  if (!r) return null;
-  return {
-    id: String(r.id),
-    userId: String(r.userId),
-    title: String(r.title),
-    content: String(r.content),
-    tags: String(r.tags || ""),
-    titleEn: r.titleEn ? String(r.titleEn) : null,
-    contentEn: r.contentEn ? String(r.contentEn) : null,
-    tagsEn: r.tagsEn ? String(r.tagsEn) : null,
-    reported: Number(r.reported || 0),
-    hidden: Boolean(r.hidden) || r.hidden === 1,
-    roleKey: r.roleKey ? String(r.roleKey) : null,
-    createdAt: String(r.createdAt),
-  };
-}
-
-function mapAdminGrowthStory(r: Row | undefined): AdminGrowthStoryRecord | null {
-  if (!r) return null;
-  const base = mapGrowthStory(r);
-  if (!base) return null;
-  return {
-    ...base,
-    lastEvent:
-      r.lastAction && r.lastActor && r.lastEventAt
-        ? { action: String(r.lastAction) as "hide" | "restore" | "clear", actor: String(r.lastActor), createdAt: String(r.lastEventAt) }
-        : null,
-    eventCount: Number(r.eventCount || 0),
-  };
-}
-
-function mapModerationEvent(r: Row | undefined): ModerationEventRecord | null {
-  if (!r) return null;
-  return {
-    id: String(r.id),
-    storyId: String(r.storyId),
-    action: String(r.action) as "hide" | "restore" | "clear",
-    actor: String(r.actor),
-    createdAt: String(r.createdAt),
-  };
-}
-
-function recordModerationEvent(storyId: string, action: "hide" | "restore" | "clear", actor: string): ModerationEventRecord {
-  const id = generateId();
-  const createdAt = new Date().toISOString();
-  moderationEventInsert.run(id, storyId, action, actor, createdAt);
-  return { id, storyId, action, actor, createdAt };
-}
-
-function mapGrowthGoal(r: Row | undefined): GrowthGoalRecord | null {
-  if (!r) return null;
-  return {
-    id: String(r.id),
-    userId: String(r.userId),
-    title: String(r.title),
-    status: String(r.status) === "done" ? "done" : "active",
-    targetDate: r.targetDate ? String(r.targetDate) : null,
-    createdAt: String(r.createdAt),
-    updatedAt: String(r.updatedAt),
-    completedAt: r.completedAt ? String(r.completedAt) : null,
-  };
-}
-
-function mapGrowthActivity(r: Row | undefined): GrowthActivityRecord | null {
-  if (!r) return null;
-  return {
-    id: String(r.id),
-    userId: String(r.userId),
-    day: String(r.day),
-    kind: String(r.kind || "growth"),
-    createdAt: String(r.createdAt),
-  };
-}
-
-function mapGrowthReview(r: Row | undefined): GrowthReviewRecord | null {
-  if (!r) return null;
-  return {
-    id: String(r.id),
-    userId: String(r.userId),
-    weekStart: String(r.weekStart),
-    wentWell: String(r.wentWell),
-    blockers: String(r.blockers || ""),
-    nextFocus: String(r.nextFocus || ""),
-    createdAt: String(r.createdAt),
-  };
-}
-
-function mapCoachMessage(r: Row | undefined): CoachMessageRecord | null {
-  if (!r) return null;
-  return {
-    id: String(r.id),
-    userId: String(r.userId),
-    role: String(r.role) === "assistant" ? "assistant" : "user",
-    content: String(r.content),
-    lang: String(r.lang) === "ja" ? "ja" : String(r.lang) === "en" ? "en" : "zh",
-    createdAt: String(r.createdAt),
-  };
-}
-
 export const db = {
-  users: {
-    findById(id: string) {
-      return mapUser(userById.get(id) as Row | undefined);
-    },
-    findByEmail(email: string) {
-      return mapUser(userByEmail.get(email) as Row | undefined);
-    },
-    findByReferralCode(code: string) {
-      return mapUser(userByReferralCode.get(code) as Row | undefined);
-    },
-    referralCount(userId: string) {
-      return (userReferralCount.get(userId) as Row).c as number;
-    },
-    ensureReferralCode(userId: string): string {
-      const user = mapUser(userById.get(userId) as Row | undefined);
-      if (user?.referralCode) return user.referralCode;
-      const code = generateId().slice(0, 8).toUpperCase();
-      userSetReferralCode.run(code, new Date().toISOString(), userId);
-      return code;
-    },
-    findByStripeCustomer(customerId: string) {
-      return mapUser(userByStripeCustomer.get(customerId) as Row | undefined);
-    },
-    list() {
-      return (userList.all() as Row[]).map((row) => mapUser(row)).filter((u): u is UserRecord => Boolean(u));
-    },
-    create(user: NewUser): UserRecord {
-      const id = generateId();
-      const now = new Date().toISOString();
-      const referralCode = generateId().slice(0, 8).toUpperCase();
-      userInsert.run(id, user.name, user.email, user.password, user.createdAt || now, now, referralCode, user.referredBy || null);
-      return {
-        ...user,
-        id,
-        plan: "free",
-        createdAt: user.createdAt || now,
-        updatedAt: now,
-        trialEndsAt: null,
-        stripeCustomerId: null,
-        stripeSubscriptionId: null,
-        stripeStatus: null,
-        referralCode,
-        referredBy: user.referredBy || null,
-        normsOptIn: false,
-        sessionVersion: 0,
-      };
-    },
-    setNormsOptIn(userId: string, optIn: boolean) {
-      userSetNormsOptIn.run(optIn ? 1 : 0, new Date().toISOString(), userId);
-    },
-    countNormsOptIn() {
-      return (userNormsOptInCount.get() as Row).c as number;
-    },
-    updatePassword(userId: string, password: string) {
-      userUpdatePassword.run(password, new Date().toISOString(), userId);
-    },
-    bumpSessionVersion(userId: string) {
-      userBumpSessionVersion.run(new Date().toISOString(), userId);
-    },
-    updatePlan(userId: string, plan: "free" | "pro") {
-      userUpdatePlan.run(plan, new Date().toISOString(), userId);
-    },
-    startTrial(userId: string, days = 7) {
-      const endsAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
-      userStartTrial.run(endsAt, new Date().toISOString(), userId);
-      return endsAt;
-    },
-    setStripe(userId: string, customerId: string | null, subscriptionId: string | null, status: string | null) {
-      userSetStripe.run(customerId, subscriptionId, status, new Date().toISOString(), userId);
-    },
-    setSubscription(userId: string, plan: "free" | "pro", subscriptionId: string | null, status: string | null) {
-      userSetSubscription.run(plan, subscriptionId, status, new Date().toISOString(), userId);
-    },
-    remove(userId: string) {
-      transaction(() => {
-        const pairs = [
-          ["BigFiveAnswer", "BigFiveAssessment"],
-          ["MIAnswer", "MIAssessment"],
-          ["CognitiveAnswer", "CognitiveAssessment"],
-          ["ValuesAnswer", "ValuesAssessment"],
-          ["EQAnswer", "EQAssessment"],
-          ["CapabilityAnswer", "CapabilityAssessment"],
-          ["MBTIAnswer", "MBTIAssessment"],
-          ["ResilienceAnswer", "ResilienceAssessment"],
-        ] as const;
-        for (const [answerTable, assessmentTable] of pairs) {
-          sqlite
-            .prepare(`DELETE FROM "${answerTable}" WHERE assessmentId IN (SELECT id FROM "${assessmentTable}" WHERE userId = ?)`)
-            .run(userId);
-          sqlite.prepare(`DELETE FROM "${assessmentTable}" WHERE userId = ?`).run(userId);
-        }
-        sqlite.prepare(`DELETE FROM "CourseProgress" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "CourseLessonProgress" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "GrowthGoal" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "GrowthActivity" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "LifestyleAssessment" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "DecisionAssessment" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "CriticalThinkingAssessment" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "DiscAssessment" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "SjtAssessment" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "WellbeingAssessment" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "InterpersonalAssessment" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "RiskAssessment" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "CognitiveLabAssessment" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "ChronotypeAssessment" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "BrainDominanceAssessment" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "LearningStyleAssessment" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "FinancialAssessment" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "CoachMessage" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "GrowthStory" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "StoryReport" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "GrowthReview" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "ShareProfile" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "PasswordResetToken" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "PlanActionProgress" WHERE userId = ?`).run(userId);
-        sqlite.prepare(`DELETE FROM "User" WHERE id = ?`).run(userId);
-      });
-    },
-  },
-  passwordReset: {
-    create(userId: string) {
-      const token = randomBytes(32).toString("hex");
-      const tokenHash = createHash("sha256").update(token).digest("hex");
-      const now = new Date().toISOString();
-      const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
-      resetTokenInsert.run(generateId(), userId, tokenHash, expiresAt, now);
-      return { token, expiresAt };
-    },
-    findValid(token: string) {
-      const tokenHash = createHash("sha256").update(token).digest("hex");
-      const row = resetTokenByHash.get(tokenHash) as Row | undefined;
-      if (!row) return null;
-      if (new Date(String(row.expiresAt)).getTime() <= Date.now()) return null;
-      return { id: String(row.id), userId: String(row.userId) };
-    },
-    markUsed(id: string) {
-      resetTokenMarkUsed.run(id);
-    },
-  },
-  shareProfiles: {
-    findByToken(token: string) {
-      return mapShare(shareByToken.get(token) as Row | undefined);
-    },
-    findByUser(userId: string) {
-      return mapShare(shareByUser.get(userId) as Row | undefined);
-    },
-    upsert(userId: string, token: string, expiresAt: string) {
-      const id = generateId();
-      const now = new Date().toISOString();
-      transaction(() => {
-        shareDeleteByUser.run(userId);
-        shareInsert.run(id, userId, token, now, expiresAt);
-      });
-      return { id, userId, token, createdAt: now, expiresAt };
-    },
-    deleteByUser(userId: string) {
-      shareDeleteByUser.run(userId);
-    },
-  },
-  courseProgress: {
-    list(userId: string) {
-      return (courseProgressByUser.all(userId) as Row[]).map((r) => mapCourseProgress(r) as CourseProgressRecord);
-    },
-    upsert(userId: string, courseId: string, status: CourseProgressRecord["status"]) {
-      const existing = mapCourseProgress(courseProgressByPair.get(userId, courseId) as Row | undefined);
-      const now = new Date().toISOString();
-      const completedAt = status === "done" ? now : null;
-      if (existing) {
-        const changed = existing.status !== status;
-        courseProgressUpdate.run(status, now, completedAt, existing.id);
-        if (changed) touchGrowthActivity(userId, new Date(now));
-        return { ...existing, status, updatedAt: now, completedAt };
-      }
-      const id = generateId();
-      courseProgressInsert.run(id, userId, courseId, status, now, now, completedAt);
-      touchGrowthActivity(userId, new Date(now));
-      return { id, userId, courseId, status, createdAt: now, updatedAt: now, completedAt };
-    },
-  },
-  courseLessonProgress: {
-    list(userId: string, courseId: string) {
-      return (courseLessonByUserCourse.all(userId, courseId) as Row[])
-        .map((r) => mapCourseLessonProgress(r) as CourseLessonProgressRecord)
-        .filter((p) => p.courseId === courseId);
-    },
-    listAll(userId: string) {
-      return (courseLessonByUser.all(userId) as Row[]).map((r) => mapCourseLessonProgress(r) as CourseLessonProgressRecord);
-    },
-    set(userId: string, courseId: string, lessonId: string, completed: boolean, xp = 0) {
-      const existing = mapCourseLessonProgress(courseLessonByTriple.get(userId, courseId, lessonId) as Row | undefined);
-      const now = new Date().toISOString();
-      const completedAt = completed ? now : null;
-      if (existing) {
-        courseLessonUpdate.run(completed ? 1 : 0, completedAt, now, xp, existing.id);
-        return { ...existing, completed, completedAt, updatedAt: now, xp: completed ? xp : 0 };
-      }
-      const id = generateId();
-      courseLessonInsert.run(id, userId, courseId, lessonId, completed ? 1 : 0, completedAt, now, completed ? xp : 0);
-      return { id, userId, courseId, lessonId, completed, completedAt, updatedAt: now, notes: null, xp: completed ? xp : 0 };
-    },
-    setNotes(userId: string, courseId: string, lessonId: string, notes: string) {
-      const existing = mapCourseLessonProgress(courseLessonByTriple.get(userId, courseId, lessonId) as Row | undefined);
-      const now = new Date().toISOString();
-      if (existing) {
-        courseLessonNotesUpdate.run(notes, now, existing.id);
-        return { ...existing, notes, updatedAt: now };
-      }
-      const id = generateId();
-      courseLessonInsert.run(id, userId, courseId, lessonId, 0, null, now);
-      courseLessonNotesUpdate.run(notes, now, id);
-      return { id, userId, courseId, lessonId, completed: false, completedAt: null, updatedAt: now, notes, xp: 0 };
-    },
-  },
-  growthGoals: {
-    list(userId: string) {
-      return (growthGoalList.all(userId) as Row[]).map((r) => mapGrowthGoal(r) as GrowthGoalRecord);
-    },
-    create(userId: string, title: string, targetDate: string | null) {
-      const id = generateId();
-      const now = new Date().toISOString();
-      growthGoalInsert.run(id, userId, title, "active", targetDate, now, now, null);
-      touchGrowthActivity(userId, new Date(now));
-      return { id, userId, title, status: "active" as const, targetDate, createdAt: now, updatedAt: now, completedAt: null };
-    },
-    setStatus(userId: string, id: string, status: "active" | "done") {
-      const existing = mapGrowthGoal(growthGoalById.get(id, userId) as Row | undefined);
-      if (!existing) return null;
-      const now = new Date().toISOString();
-      const completedAt = status === "done" ? now : null;
-      growthGoalUpdate.run(status, existing.targetDate, now, completedAt, id, userId);
-      if (status !== existing.status) touchGrowthActivity(userId, new Date(now));
-      return { ...existing, status, updatedAt: now, completedAt };
-    },
-    remove(userId: string, id: string) {
-      const result = growthGoalDelete.run(id, userId);
-      return result.changes > 0;
-    },
-  },
-  growthActivities: {
-    list(userId: string) {
-      return (growthActivityByUser.all(userId) as Row[]).map((r) => mapGrowthActivity(r) as GrowthActivityRecord);
-    },
-    days(userId: string) {
-      return (growthActivityDaysByUser.all(userId) as Row[]).map((r) => String(r.day));
-    },
-    streak(userId: string, now = new Date()) {
-      return computeStreak(this.days(userId), now);
-    },
-    touch(userId: string, at = new Date()) {
-      touchGrowthActivity(userId, at);
-    },
-  },
-  growthReviews: {
-    list(userId: string) {
-      return (growthReviewByUser.all(userId) as Row[]).map((r) => mapGrowthReview(r) as GrowthReviewRecord);
-    },
-    save(userId: string, weekStart: string, wentWell: string, blockers: string, nextFocus: string) {
-      const existing = mapGrowthReview(growthReviewByWeek.get(userId, weekStart) as Row | undefined);
-      const now = new Date().toISOString();
-      if (existing) {
-        growthReviewUpdate.run(wentWell, blockers, nextFocus, existing.id);
-        touchGrowthActivity(userId, new Date(now));
-        return { ...existing, wentWell, blockers, nextFocus };
-      }
-      const id = generateId();
-      growthReviewInsert.run(id, userId, weekStart, wentWell, blockers, nextFocus, now);
-      touchGrowthActivity(userId, new Date(now));
-      return { id, userId, weekStart, wentWell, blockers, nextFocus, createdAt: now };
-    },
-  },
-  coachMessages: {
-    list(userId: string, limit = 20) {
-      const rows = (coachMessageList.all(userId, limit) as Row[]).reverse();
-      return rows.map((r) => mapCoachMessage(r) as CoachMessageRecord);
-    },
-    add(userId: string, role: "user" | "assistant", content: string, lang: "zh" | "en" | "ja") {
-      const id = generateId();
-      const createdAt = new Date().toISOString();
-      coachMessageInsert.run(id, userId, role, content, lang, createdAt);
-      return { id, userId, role, content, lang, createdAt };
-    },
-    clear(userId: string) {
-      coachMessageClear.run(userId);
-    },
-  },
-  planActions: {
-    list(userId: string) {
-      return (planActionByUser.all(userId) as Row[]).map((r) => mapPlanActionProgress(r) as PlanActionProgressRecord);
-    },
-    set(userId: string, phase: string, actionId: string, done: boolean) {
-      const existing = mapPlanActionProgress(planActionByPair.get(userId, phase, actionId) as Row | undefined);
-      const now = new Date().toISOString();
-      const doneAt = done ? now : null;
-      if (existing) {
-        planActionUpdate.run(done ? 1 : 0, doneAt, now, existing.id);
-        return { ...existing, done, doneAt, updatedAt: now };
-      }
-      const id = generateId();
-      planActionInsert.run(id, userId, phase, actionId, done ? 1 : 0, doneAt, now);
-      return { id, userId, phase, actionId, done, doneAt, updatedAt: now };
-    },
-  },
-  growthStories: {
-    list(limit = 50, offset = 0) {
-      return (growthStoryList.all(limit, offset) as Row[]).map((r) => mapGrowthStory(r) as GrowthStoryRecord);
-    },
-    listByUser(userId: string) {
-      return (growthStoryListByUser.all(userId) as Row[]).map((r) => mapGrowthStory(r) as GrowthStoryRecord);
-    },
-    count() {
-      return (growthStoryCount.get() as Row).c as number;
-    },
-    adminList(limit = 50, offset = 0, view: "all" | "reported" | "hidden" = "all") {
-      const rows =
-        view === "reported" ? growthStoryAdminListReported.all(limit, offset) :
-        view === "hidden" ? growthStoryAdminListHidden.all(limit, offset) :
-        growthStoryAdminListAll.all(limit, offset);
-      return (rows as Row[]).map((r) => mapAdminGrowthStory(r) as AdminGrowthStoryRecord);
-    },
-    countAll() {
-      return (growthStoryCountAll.get() as Row).c as number;
-    },
-    counts() {
-      return {
-        all: (growthStoryCountAll.get() as Row).c as number,
-        reported: (growthStoryCountReported.get() as Row).c as number,
-        hidden: (growthStoryCountHidden.get() as Row).c as number,
-      };
-    },
-    setHidden(id: string, hidden: boolean, actor?: string) {
-      const story = mapGrowthStory(growthStoryById.get(id) as Row | undefined);
-      if (!story) return null;
-      transaction(() => {
-        growthStorySetHidden.run(hidden ? 1 : 0, id);
-        if (actor) recordModerationEvent(id, hidden ? "hide" : "restore", actor);
-      });
-      return { ...story, hidden };
-    },
-    resetReports(id: string, actor?: string) {
-      const story = mapGrowthStory(growthStoryById.get(id) as Row | undefined);
-      if (!story) return null;
-      transaction(() => {
-        growthStoryResetReports.run(id);
-        if (actor) recordModerationEvent(id, "clear", actor);
-      });
-      return { ...story, reported: 0, hidden: false };
-    },
-    report(id: string, userId: string) {
-      const story = mapGrowthStory(growthStoryById.get(id) as Row | undefined);
-      if (!story) return null;
-      const existing = storyReportByPair.get(id, userId) as Row | undefined;
-      if (existing) return { ...story, reported: story.reported, hidden: story.hidden, alreadyReported: true };
-      const next = story.reported + 1;
-      growthStoryReport.run(id);
-      if (next >= 3) growthStoryHide.run(id);
-      storyReportInsert.run(generateId(), id, userId, new Date().toISOString());
-      return { ...story, reported: next, hidden: next >= 3, alreadyReported: false };
-    },
-    create(input: { userId: string; title: string; content: string; tags: string; titleEn?: string; contentEn?: string; tagsEn?: string; roleKey?: string }) {
-      const id = generateId();
-      const now = new Date().toISOString();
-      growthStoryInsert.run(
-        id,
-        input.userId,
-        input.title,
-        input.content,
-        input.tags,
-        input.titleEn || null,
-        input.contentEn || null,
-        input.tagsEn || null,
-        input.roleKey || null,
-        now
-      );
-      touchGrowthActivity(input.userId, new Date(now));
-      return {
-        id,
-        userId: input.userId,
-        title: input.title,
-        content: input.content,
-        tags: input.tags,
-        titleEn: input.titleEn || null,
-        contentEn: input.contentEn || null,
-        tagsEn: input.tagsEn || null,
-        reported: 0,
-        hidden: false,
-        roleKey: input.roleKey || null,
-        createdAt: now,
-      };
-    },
-  },
-  moderationEvents: {
-    listByStory(storyId: string) {
-      return (moderationEventsByStory.all(storyId) as Row[]).map((r) => mapModerationEvent(r) as ModerationEventRecord);
-    },
-    record(storyId: string, action: "hide" | "restore" | "clear", actor: string) {
-      return recordModerationEvent(storyId, action, actor);
-    },
-  },
+  validation: validationRepo,
+  users: userRepo,
+  passwordReset: passwordResetRepo,
+  shareProfiles: shareRepo,
+  ...growthRepo,
   bigFive: createRepo<BigFiveRecord>("BigFiveAssessment", "BigFiveAnswer", [
     "openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism",
   ]),
@@ -1355,6 +699,27 @@ export const db = {
   learningStyle: createSimpleRepo<LearningStyleRecord>("LearningStyleAssessment", [
     "visualScore", "auditoryScore", "kinestheticScore", "type",
   ]),
+  characterStrengths: createRepo<CharacterStrengthsRecord>("CharacterStrengthsAssessment", "CharacterStrengthsAnswer", [
+    "creativity", "curiosity", "judgment", "loveOfLearning", "perspective",
+    "bravery", "perseverance", "honesty", "zest", "love",
+    "kindness", "socialIntelligence", "teamwork", "fairness", "leadership",
+    "forgiveness", "humility", "prudence", "selfRegulation", "appreciationOfBeauty",
+    "gratitude", "hope", "humor", "spirituality",
+  ]),
+  nBack: createSimpleRepo<NBackRecord>("NBackAssessment", [
+    "correct", "total", "accuracy", "hitRate", "falseAlarmRate", "dPrime", "avgResponseTime", "score",
+  ]),
+  processingSpeed: createSimpleRepo<ProcessingSpeedRecord>("ProcessingSpeedAssessment", [
+    "correct", "total", "accuracy", "avgResponseTime", "rtSd", "speedScore", "consistencyScore", "score",
+  ]),
+  taskSwitching: createSimpleRepo<TaskSwitchingRecord>("TaskSwitchingAssessment", [
+    "correct", "total", "accuracy", "avgResponseTime", "switchTrials", "repeatTrials", "switchAccuracy", "repeatAccuracy", "switchCost", "speedScore", "efficiencyScore", "score",
+  ]),
+  jungianCognitive: createRepo<JungianRecord>("JungianCognitiveAssessment", "JungianCognitiveAnswer", [
+    "ni", "ne", "si", "se", "ti", "te", "fi", "fe",
+    "dominant", "secondary", "blindSpot", "functionOrder", "introvertedScore", "extravertedScore", "perceivingScore", "judgingScore",
+  ]),
+  portfolio: portfolioRepo,
   migrations: {
     applied() {
       return [...appliedMigrations];

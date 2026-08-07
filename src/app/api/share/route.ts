@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
+import { trackEvent } from "@/lib/analytics";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { resolveShareExpiry } from "@/lib/share";
@@ -28,6 +29,7 @@ export async function POST() {
   const token = crypto.randomBytes(24).toString("base64url");
   const expiresAt = new Date(Date.now() + EXPIRES_MS).toISOString();
   const share = db.shareProfiles.upsert(session.id, token, expiresAt);
+  trackEvent("share_created", { userId: session.id });
   return NextResponse.json({ share: publicShare(share) });
 }
 

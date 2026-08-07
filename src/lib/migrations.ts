@@ -14,7 +14,7 @@ export function runMigrations(sqlite: DatabaseSync, migrations: Migration[]): st
   `);
   const appliedRows = sqlite.prepare(`SELECT id FROM "SchemaMigration"`).all() as { id: string }[];
   const applied = new Set(appliedRows.map((row) => String(row.id)));
-  const insert = sqlite.prepare(`INSERT INTO "SchemaMigration" (id, appliedAt) VALUES (?, ?)`);
+  const insert = sqlite.prepare(`INSERT OR IGNORE INTO "SchemaMigration" (id, appliedAt) VALUES (?, ?)`);
   const ran: string[] = [];
 
   for (const migration of migrations) {

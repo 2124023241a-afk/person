@@ -7,7 +7,8 @@ process.env.DB_PATH = ":memory:";
 const { validatePassword } = await import("../src/lib/password.ts");
 const { isShareExpired, resolveShareExpiry, SHARE_MAX_AGE_MS } = await import("../src/lib/share.ts");
 const { base64url, createToken, verifyToken } = await import("../src/lib/session-token.ts");
-const { checkRateLimit } = await import("../src/lib/rate-limit.ts");
+const { checkRateLimit, clientIp } = await import("../src/lib/rate-limit.ts");
+const { assertStorageProviderSupported } = await import("../src/lib/db/storage.ts");
 
 test("security: password policy enforces length bounds", () => {
   assert.equal(validatePassword("short"), "Password must be at least 8 characters");
@@ -67,4 +68,37 @@ test("security: database-backed rate limit blocks after the limit", () => {
   const blocked = checkRateLimit(key, 2, 60 * 1000);
   assert.equal(blocked.allowed, false);
   assert.ok(blocked.retryAfter > 0);
+});
+
+test("security: clientIp only trusts proxy headers when TRUST_PROXY is enabled", () => {
+  const original = process.env.TRUST_PROXY;
+  const forwarded = new Request("http://localhost/api/login", {
+    headers: { "x-forwarded-for": "203.0.113.7, 10.0.0.1", "x-real-ip": "198.51.100.9" },
+  });
+  const realIpOnly = new Request("http://localhost/api/login", {
+    headers: { "x-real-ip": "198.51.100.9" },
+  });
+  try {
+    delete process.env.TRUST_PROXY;
+    assert.equal(clientIp(forwarded), "local");
+    process.env.TRUST_PROXY = "1";
+    assert.equal(clientIp(forwarded), "203.0.113.7");
+    assert.equal(clientIp(realIpOnly), "198.51.100.9");
+  } finally {
+    if (original === undefined) delete process.env.TRUST_PROXY;
+    else process.env.TRUST_PROXY = original;
+  }
+});
+
+test("security: PostgreSQL config fails loudly instead of silently using SQLite", () => {
+  const original = process.env.DATABASE_URL;
+  try {
+    process.env.DATABASE_URL = "postgres://localhost/mindquest";
+    assert.throws(() => assertStorageProviderSupported(), /PostgreSQL adapter is not implemented/);
+    process.env.DATABASE_URL = "file:./dev.db";
+    assert.doesNotThrow(() => assertStorageProviderSupported());
+  } finally {
+    if (original === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = original;
+  }
 });

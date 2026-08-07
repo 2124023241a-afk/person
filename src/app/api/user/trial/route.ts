@@ -1,4 +1,5 @@
 import { getSession } from "@/lib/auth";
+import { trackEvent } from "@/lib/analytics";
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 
@@ -12,5 +13,6 @@ export async function POST() {
   }
 
   const endsAt = db.users.startTrial(session.id);
+  trackEvent("trial_started", { userId: session.id });
   return NextResponse.json({ endsAt });
 }

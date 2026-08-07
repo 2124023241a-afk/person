@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useLang, LangToggle } from "@/lib/i18n";
 import ThemeToggle from "@/components/theme-toggle";
 import { useAuth } from "@/components/providers";
-import { ArrowLeft, ArrowRight, Briefcase, LayoutGrid, LogOut, Menu, Sparkles, TrendingUp, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Briefcase, FolderKanban, LayoutGrid, LogOut, Menu, Sparkles, TrendingUp, UserRound, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 interface Props {
@@ -59,9 +59,9 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
           )}
         </div>
         {effectiveShowUser && (
-          <nav className="hidden xl:flex items-center gap-1.5" aria-label="Primary navigation">
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Primary navigation">
             {nav.map((item) => (
-              <Link key={item.href} href={item.href} className={"mq-nav-link whitespace-nowrap " + (pathname === item.href || pathname.startsWith(item.href + "/") ? "bg-white/[0.06] text-slate-100" : "")}>
+              <Link key={item.href} href={item.href} className={"mq-nav-link whitespace-nowrap " + (pathname === item.href || pathname.startsWith(item.href + "/") ? "mq-nav-link-active" : "")}>
                 {item.icon}
                 {item.label}
               </Link>
@@ -69,7 +69,7 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
           </nav>
         )}
         <div className="flex items-center gap-2 sm:gap-5">
-          <span className="xl:hidden">
+          <span className="lg:hidden">
             <button
               onClick={() => setMenuOpen((v) => !v)}
               className="mq-nav-link"
@@ -96,7 +96,7 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
               </button>
             </span>
           ) : (
-            <div className="hidden xl:flex items-center gap-2 sm:gap-3">
+            <div className="hidden lg:flex items-center gap-2 sm:gap-3">
               <Link href="/methodology" className="mq-nav-link">{lang === "ja" ? "方法論と検証" : zh ? "方法论" : "Methodology"}</Link>
               <Link href="/pricing" className="mq-nav-link">{lang === "ja" ? "プラン" : zh ? "定价" : "Pricing"}</Link>
               <Link href="/login" className="mq-nav-link">{lang === "ja" ? "ログイン" : zh ? "登录" : "Sign In"}</Link>
@@ -116,16 +116,20 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
           animate={{ opacity: 1, height: "auto" }}
           exit={{ opacity: 0, height: 0 }}
           transition={{ duration: 0.22, ease: "easeOut" }}
-          className="xl:hidden overflow-hidden border-t border-white/10 bg-navy-950/95 backdrop-blur-xl px-4 py-4"
+          className="lg:hidden overflow-hidden border-t border-white/10 bg-navy-950/95 backdrop-blur-xl px-4 py-4"
         >
           {effectiveShowUser ? (
             <nav className="grid gap-1.5" aria-label="Mobile navigation">
               {nav.map((item) => (
-                <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className={"mq-nav-link " + (pathname === item.href || pathname.startsWith(item.href + "/") ? "bg-white/[0.06] text-slate-100" : "")}>
+                <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className={"mq-nav-link " + (pathname === item.href || pathname.startsWith(item.href + "/") ? "mq-nav-link-active" : "")}>
                   {item.icon}
                   {item.label}
                 </Link>
               ))}
+              <Link href="/portfolio" onClick={() => setMenuOpen(false)} className="mq-nav-link">
+                <FolderKanban className="w-3.5 h-3.5" />
+                {lang === "ja" ? "ポートフォリオ" : zh ? "作品集" : "Portfolio"}
+              </Link>
               <button
                 onClick={() => {
                   setMenuOpen(false);

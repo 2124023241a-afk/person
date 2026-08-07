@@ -2,14 +2,17 @@ import { getSession } from "@/lib/auth";
 import { db, effectivePlan } from "@/lib/db";
 import { buildIntegratedInput } from "@/lib/report-input";
 import { buildIntegratedReport } from "@/lib/integrated";
-import { computeJobFit } from "@/lib/job-fit";
+import { CAREER_ROLES, computeJobFit } from "@/lib/job-fit";
 import { avgPct, summarizeScore } from "@/lib/overview";
 import { computeStreak } from "@/lib/growth";
 import { getCourseContent } from "@/lib/course-content";
 import { COURSE_LIBRARY } from "@/lib/courses";
+import { getCharacterStrengthsInsights } from "@/lib/character-strengths-report";
+import { buildBadges } from "@/lib/badges";
 import { NextResponse } from "next/server";
 
 export async function GET() {
+  // Goal journey payload refresh
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const user = db.users.findById(session.id);
@@ -37,14 +40,43 @@ export async function GET() {
   const interpersonalLatest = db.interpersonal.findLatest(session.id);
   const riskLatest = db.risk.findLatest(session.id);
   const cognitiveLabLatest = db.cognitiveLab.findLatest(session.id);
+  const nBackLatest = db.nBack.findLatest(session.id);
+  const processingSpeedLatest = db.processingSpeed.findLatest(session.id);
+  const taskSwitchingLatest = db.taskSwitching.findLatest(session.id);
+  const jungianLatest = db.jungianCognitive.findLatest(session.id);
   const chronotypeLatest = db.chronotype.findLatest(session.id);
   const brainDominanceLatest = db.brainDominance.findLatest(session.id);
   const learningStyleLatest = db.learningStyle.findLatest(session.id);
+  const characterStrengthsLatest = db.characterStrengths.findLatest(session.id);
   const progress = db.courseProgress.list(session.id);
   const reviews = db.growthReviews.list(session.id);
   const activityDays = db.growthActivities.days(session.id);
   const streak = computeStreak(activityDays);
   const share = db.shareProfiles.findByUser(session.id);
+  const goalRoleKey = user?.goalRoleKey ?? null;
+  const goal = goalRoleKey
+    ? (() => {
+        const fit = jobFit.roles.find((r) => r.role.key === goalRoleKey);
+        const role = CAREER_ROLES.find((r) => r.key === goalRoleKey);
+        if (!role) return null;
+        return {
+          roleKey: role.key,
+          nameEn: role.nameEn,
+          nameZh: role.nameZh,
+          fitScore: fit ? fit.fitScore : null,
+          coverage: fit ? fit.coverage : 0,
+        };
+      })()
+    : null;
+  const badgeResult = buildBadges({
+    nBackScore: nBackLatest?.score ?? null,
+    processingSpeedScore: processingSpeedLatest?.score ?? null,
+    taskSwitchingScore: taskSwitchingLatest?.score ?? null,
+    cognitiveLabScore: cognitiveLabLatest?.overallScore ?? null,
+    criticalThinkingScore: criticalThinkingLatest?.overallScore ?? null,
+    decisionScore: decisionLatest?.decisionIndex ?? null,
+    coreDone: integrated.completion,
+  });
 
   const bfScore = (r: Record<string, number>) => avgPct([r.openness, r.conscientiousness, r.extraversion, r.agreeableness, r.neuroticism]);
   const miScore = (r: Record<string, number>) => avgPct([r.linguistic, r.logicalMathematical, r.spatial, r.musical, r.bodilyKinesthetic, r.interpersonal, r.intrapersonal, r.naturalistic]);
@@ -53,19 +85,19 @@ export async function GET() {
   const capScore = (r: Record<string, number>) => avgPct([r.strength, r.endurance, r.flexibility, r.coordination, r.vocabulary, r.expression, r.comprehension, r.planning, r.focus, r.collaboration, r.adaptability]);
 
   const rows = [
-    { key: "bigFive", labelEn: "Big Five Personality", labelZh: "大五人格", current: bfAll[0] ? bfScore(bfAll[0] as unknown as Record<string, number>) : null, previous: bfAll[1] ? bfScore(bfAll[1] as unknown as Record<string, number>) : null, href: "/report/big-five/latest" },
-    { key: "multipleIntelligence", labelEn: "Multiple Intelligences", labelZh: "多元智能", current: miAll[0] ? miScore(miAll[0] as unknown as Record<string, number>) : null, previous: miAll[1] ? miScore(miAll[1] as unknown as Record<string, number>) : null, href: "/report/multiple-intelligence/latest" },
-    { key: "values", labelEn: "Values & Motivation", labelZh: "价值观与动机", current: valuesAll[0] ? valuesScore(valuesAll[0] as unknown as Record<string, number>) : null, previous: valuesAll[1] ? valuesScore(valuesAll[1] as unknown as Record<string, number>) : null, href: "/report/values/latest" },
-    { key: "eq", labelEn: "Emotional & Social", labelZh: "情绪与社交", current: eqAll[0] ? eqScore(eqAll[0] as unknown as Record<string, number>) : null, previous: eqAll[1] ? eqScore(eqAll[1] as unknown as Record<string, number>) : null, href: "/report/eq/latest" },
-    { key: "capability", labelEn: "Capability Profile", labelZh: "综合能力档案", current: capAll[0] ? capScore(capAll[0] as unknown as Record<string, number>) : null, previous: capAll[1] ? capScore(capAll[1] as unknown as Record<string, number>) : null, href: "/report/capability/latest" },
-    { key: "cognitive", labelEn: "Cognitive Ability", labelZh: "认知能力", current: cogAll[0] ? (cogAll[0].overallScore || 0) : null, previous: cogAll[1] ? (cogAll[1].overallScore || 0) : null, href: "/report/cognitive/latest" },
+    { key: "bigFive", labelEn: "Big Five Personality", labelZh: "大五人格", labelJa: "ビッグファイブ", current: bfAll[0] ? bfScore(bfAll[0] as unknown as Record<string, number>) : null, previous: bfAll[1] ? bfScore(bfAll[1] as unknown as Record<string, number>) : null, href: "/report/big-five/latest" },
+    { key: "multipleIntelligence", labelEn: "Multiple Intelligences", labelZh: "多元智能", labelJa: "多元知能", current: miAll[0] ? miScore(miAll[0] as unknown as Record<string, number>) : null, previous: miAll[1] ? miScore(miAll[1] as unknown as Record<string, number>) : null, href: "/report/multiple-intelligence/latest" },
+    { key: "values", labelEn: "Values & Motivation", labelZh: "价值观与动机", labelJa: "価値観と動機", current: valuesAll[0] ? valuesScore(valuesAll[0] as unknown as Record<string, number>) : null, previous: valuesAll[1] ? valuesScore(valuesAll[1] as unknown as Record<string, number>) : null, href: "/report/values/latest" },
+    { key: "eq", labelEn: "Emotional & Social", labelZh: "情绪与社交", labelJa: "感情と社会性", current: eqAll[0] ? eqScore(eqAll[0] as unknown as Record<string, number>) : null, previous: eqAll[1] ? eqScore(eqAll[1] as unknown as Record<string, number>) : null, href: "/report/eq/latest" },
+    { key: "capability", labelEn: "Capability Profile", labelZh: "综合能力档案", labelJa: "総合能力プロフィール", current: capAll[0] ? capScore(capAll[0] as unknown as Record<string, number>) : null, previous: capAll[1] ? capScore(capAll[1] as unknown as Record<string, number>) : null, href: "/report/capability/latest" },
+    { key: "cognitive", labelEn: "Cognitive Ability", labelZh: "认知能力", labelJa: "認知能力", current: cogAll[0] ? (cogAll[0].overallScore || 0) : null, previous: cogAll[1] ? (cogAll[1].overallScore || 0) : null, href: "/report/cognitive/latest" },
   ];
 
   const assessments = rows.map((row) => {
     if (row.current === null) {
-      return { key: row.key, labelEn: row.labelEn, labelZh: row.labelZh, done: false, score: 0, trend: null, level: "low" as const, href: row.href };
+      return { key: row.key, labelEn: row.labelEn, labelZh: row.labelZh, labelJa: row.labelJa, done: false, score: 0, trend: null, level: "low" as const, href: row.href };
     }
-    return { key: row.key, labelEn: row.labelEn, labelZh: row.labelZh, done: true, ...summarizeScore(row.current, row.previous), href: row.href };
+    return { key: row.key, labelEn: row.labelEn, labelZh: row.labelZh, labelJa: row.labelJa, done: true, ...summarizeScore(row.current, row.previous), href: row.href };
   });
 
   const nextMissingAssessment = assessments.find((a) => !a.done);
@@ -95,6 +127,10 @@ export async function GET() {
 
   return NextResponse.json({
     user: { name: user?.name || session.name, email: session.email, plan: effective.plan, isTrial: effective.trial, trialEndsAt: user?.trialEndsAt ?? null, stripeStatus: user?.stripeStatus ?? null },
+    goal,
+    badges: badgeResult,
+    normsOptIn: Boolean(user?.normsOptIn),
+    normsContributors: db.users.countNormsOptIn(),
     completion: { sixDone: integrated.completion, mbtiDone: Boolean(mbti) },
     overallScore: integrated.overallScore,
     pillars: integrated.pillars.map((p) => ({ key: p.key, score: p.available ? p.score : 0, available: p.available })),
@@ -177,6 +213,18 @@ export async function GET() {
     cognitiveLab: cognitiveLabLatest
       ? { done: true, overallScore: cognitiveLabLatest.overallScore }
       : { done: false, overallScore: 0 },
+    nBack: nBackLatest
+      ? { done: true, score: nBackLatest.score, accuracy: nBackLatest.accuracy, dPrime: nBackLatest.dPrime }
+      : { done: false, score: 0, accuracy: 0, dPrime: 0 },
+    processingSpeed: processingSpeedLatest
+      ? { done: true, score: processingSpeedLatest.score, accuracy: processingSpeedLatest.accuracy, consistencyScore: processingSpeedLatest.consistencyScore }
+      : { done: false, score: 0, accuracy: 0, consistencyScore: 0 },
+    taskSwitching: taskSwitchingLatest
+      ? { done: true, score: taskSwitchingLatest.score, accuracy: taskSwitchingLatest.accuracy, switchCost: taskSwitchingLatest.switchCost, efficiencyScore: taskSwitchingLatest.efficiencyScore }
+      : { done: false, score: 0, accuracy: 0, switchCost: 0, efficiencyScore: 0 },
+    jungian: jungianLatest
+      ? { done: true, dominant: jungianLatest.dominant, secondary: jungianLatest.secondary, blindSpot: jungianLatest.blindSpot, functionOrder: jungianLatest.functionOrder }
+      : { done: false, dominant: "", secondary: "", blindSpot: "", functionOrder: "" },
     chronotype: chronotypeLatest
       ? { done: true, score: chronotypeLatest.score, type: chronotypeLatest.type }
       : { done: false, score: 0, type: "" },
@@ -186,12 +234,26 @@ export async function GET() {
     learningStyle: learningStyleLatest
       ? { done: true, visualScore: learningStyleLatest.visualScore, auditoryScore: learningStyleLatest.auditoryScore, kinestheticScore: learningStyleLatest.kinestheticScore, type: learningStyleLatest.type }
       : { done: false, visualScore: 0, auditoryScore: 0, kinestheticScore: 0, type: "" },
+    characterStrengths: characterStrengthsLatest
+      ? {
+          done: true,
+          top: getCharacterStrengthsInsights(characterStrengthsLatest as unknown as Record<string, number>, 5).map((s) => ({
+            key: s.key,
+            labelEn: s.labelEn,
+            labelZh: s.labelZh,
+            labelJa: s.labelJa,
+            score: s.score,
+          })),
+        }
+      : { done: false, top: [] },
     decisionDone: !!decisionLatest,
     sjtDone: !!sjtLatest,
     wellbeingDone: !!wellbeingLatest,
     interpersonalDone: !!interpersonalLatest,
     riskDone: !!riskLatest,
     cognitiveLabDone: !!cognitiveLabLatest,
+    processingSpeedDone: !!processingSpeedLatest,
+    taskSwitchingDone: !!taskSwitchingLatest,
     chronotypeDone: !!chronotypeLatest,
     brainDominanceDone: !!brainDominanceLatest,
     learningStyleDone: !!learningStyleLatest,
@@ -207,7 +269,7 @@ export async function GET() {
       reviewDaysAgo: Math.max(0, reviewDays),
       nextLesson,
       nextAssessment: nextMissingAssessment
-        ? { key: nextMissingAssessment.key, labelEn: nextMissingAssessment.labelEn, labelZh: nextMissingAssessment.labelZh }
+        ? { key: nextMissingAssessment.key, labelEn: nextMissingAssessment.labelEn, labelZh: nextMissingAssessment.labelZh, labelJa: nextMissingAssessment.labelJa }
         : null,
       allCoreDone: integrated.completion === 6,
     },

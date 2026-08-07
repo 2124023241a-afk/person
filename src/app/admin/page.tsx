@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppHeader from "@/components/app-header";
 import { useI18n } from "@/lib/i18n";
-import { CreditCard, Crown, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { BarChart3, CreditCard, Crown, FlaskConical, ShieldCheck, Sparkles, Users } from "lucide-react";
 
 interface AdminUser {
   id: string;
@@ -22,6 +22,8 @@ const zh = {
   title: "运营概览",
   desc: "查看用户、订阅和试用分布，帮助跟踪产品商业化状态。",
   moderation: "故事审核",
+  analytics: "增长分析",
+  validation: "测评验证",
   loadError: "无法加载运营数据",
   retry: "重试",
   total: "总用户",
@@ -44,6 +46,8 @@ const en: typeof zh = {
   title: "Operations Overview",
   desc: "Track users, subscriptions, and trials to keep an eye on commercialization.",
   moderation: "Story Moderation",
+  analytics: "Growth Analytics",
+  validation: "Validation",
   loadError: "Unable to load operations data",
   retry: "Retry",
   total: "Total users",
@@ -136,6 +140,8 @@ export default function AdminOverviewPage() {
             </div>
           </div>
           <Link href="/admin/stories" className="mq-ghost-btn px-3 py-1.5">{t.moderation}</Link>
+          <Link href="/admin/analytics" className="mq-ghost-btn px-3 py-1.5 flex items-center gap-1.5"><BarChart3 className="w-3.5 h-3.5" />{t.analytics}</Link>
+          <Link href="/admin/validation" className="mq-ghost-btn px-3 py-1.5 flex items-center gap-1.5"><FlaskConical className="w-3.5 h-3.5" />{t.validation}</Link>
         </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-8">

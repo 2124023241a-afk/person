@@ -6,6 +6,10 @@ Psychological assessments (Big Five personality, Multiple Intelligences, Cogniti
 
 MindQuest's long-term goal and current roadmap live in [VISION.md](./VISION.md). Keep developing with that direction in mind: credible methodology, a complete six-assessment journey, a clear Free -> Pro upgrade path, and a stable local-first experience.
 
+For PostgreSQL migration, cloud deployment, and backup/recovery guidance, see [docs/SCALING.md](./docs/SCALING.md).
+
+产品定位、功能范围、用户旅程、指标与路线图见 [docs/PRD.md](./docs/PRD.md)。
+
 ## Quick start (Windows)
 
 - **Manual start:** double-click `start-server.bat` - it starts the dev server on port 3005, waits until it is ready, and opens the browser automatically.
@@ -28,7 +32,8 @@ A complementary Energy & Lifestyle Profile adds 15 numeric inputs and benchmark-
 ## Data layer
 
 - Storage is a local SQLite database (`dev.db`) via Node's built-in `node:sqlite` driver - no extra dependencies.
-- The canonical schema lives in `src/lib/schema.ts`; `src/lib/db.ts` applies it on startup and exposes a small repo API used by the route handlers.
+- The canonical schema lives in `src/lib/schema.ts`; `src/lib/db.ts` applies it on startup and exposes a small repo API used by the route handlers. Assessment repos are built from `src/lib/assessment-repo.ts`, user/share/growth domain repos live under `src/lib/db/`, and the duplicated history/latest/submit route logic is centralized in `src/lib/assessment-route.ts` with pure shaping helpers in `src/lib/route-shaping.ts`.
+- PostgreSQL is not wired up yet: pointing `DATABASE_URL` at an external provider makes the app fail fast instead of silently using SQLite. SQLite file URLs are ignored. The migration path and current status live in [docs/SCALING.md](./docs/SCALING.md).
 - `data.json` is the legacy seed/backup store. To (re)build `dev.db` from it:
 
 ```bash
@@ -103,6 +108,26 @@ npm run test:ui
 - **Growth reminders:** the dashboard can ask the browser to remind users at 20:00 for Daily Reset, weekly review, or course continuation.
 - **Platform norms & consent:** users can opt in to contribute anonymized scores; the methodology page shows the contributor count and explains how percentiles become platform-owned.
 - **Product polish:** PWA install prompt on the dashboard, a skip-to-content link, and localized install/skip labels.
+- **Assessment validation:** `/admin/validation` tracks sample size, reliability, review status, and reviewer notes per assessment; `/methodology` publishes that status publicly.
+- **Retest reliability:** repeated assessments at least 7 days apart are paired automatically; reliability and pair counts appear in the validation admin and methodology pages.
+- **Growth analytics:** `/admin/analytics` shows the signup-to-subscription funnel, 1/7/30-day active retention, and recent product events captured by the analytics tracker.
+- **Decision analytics:** the analytics admin adds assessment starts/abandonment, 7-day activation, weekly signup cohorts, and course completion rankings.
+- **Proactive coach:** the dashboard surfaces prioritized localized insights from assessments, goals, courses, reviews, and streak data via `/api/growth/coach/insight`.
+- **Featured stories & monthly trends:** moderators can feature growth stories, and the monthly report compares the current 30 days against the previous period.
+- **Character Strengths:** a VIA-inspired 24-strength self-report profile with signature strengths, growth areas, and weekly practice actions, fully integrated into Assessment Center, methodology, validation, and export.
+- **Cross-feature integration:** character strengths now appear in the personal profile, Growth Coach answers, proactive Coach Insights, and a central assessment registry that powers status, export, and monthly reporting.
+- **Objective ability evidence:** enterprise share reports now separate objective/expert-scored evidence from self-report, show a credibility index, and include N-Back working memory, Processing Speed & Consistency, and Task Switching tasks with accuracy, response time, consistency, and switch-cost scoring.
+- **Portfolio evidence:** `/portfolio` manages verifiable projects, certificates, publications, artefacts, and work samples with public links, ability tags, target roles, duration, outcome keywords, and authority notes; items appear in the enterprise share profile with clear source labeling.
+- **Goal-driven journey:** users choose a career goal and the dashboard organizes fit, evidence coverage, and next steps around it; `/goal` offers the full role catalog.
+- **Cognitive Profile:** `/report/cognition` combines six objective modules into six cognitive dimensions with radar visualization, trends, percentiles, confidence ranges, and next actions.
+- **Evidence chain:** enterprise share pages link objective tasks, portfolio, completed courses, lessons, reviews, and streak into a traceable evidence chain.
+- **Actionable reports:** core reports now include a reusable action panel with level interpretation, work meaning, and one-click add-to-goal actions.
+- **Playful growth layer:** the dashboard surfaces ability titles and earned badges, a daily brain fact, and a one-minute retake challenge to keep growth feeling rewarding.
+- **Jungian Cognitive Functions:** a 40-item trilingual assessment measures eight Jungian functions and reports dominant, auxiliary, and blind-spot functions with radar visualization and next actions.
+- **Growth Timeline:** `/timeline` turns assessments, goals, courses, reviews, and portfolio items into one accumulated personal history, raising the cost of switching away.
+- **Norm contribution loop:** the dashboard and timeline show contributor status and platform sample size, making the data flywheel visible to users.
+- **Unified Pro depth:** cognitive and Jungian reports show free conclusions while keeping deep interpretation, trends, and next actions behind the Pro plan.
+- **Growth export and trial nudge:** the timeline exports a personal growth report, and active trial users see a dashboard summary of what they achieved before the trial ends.
 - **Career gap analysis:** the talent profile shows what the best-fit role still needs, links gap dimensions to courses, and compares the top two role matches side by side.
 - **Decision Calibration & Time Preference:** an objective module measures accuracy, confidence calibration, overconfidence, and delay-discounting patience for realistic estimates and long-term planning.
 - **Workplace SJT:** a situational judgment module scores how users choose to act across communication, conflict, execution, collaboration, customer handling, and delegation.

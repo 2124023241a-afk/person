@@ -1,0 +1,40 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+process.env.DB_PATH = ":memory:";
+
+const { db } = await import("../src/lib/db.ts");
+const { analyticsSummary, recentAnalyticsEvents, trackEvent } = await import("../src/lib/analytics.ts");
+
+test("analytics: trackEvent stores a row and summary exposes it", () => {
+  const user = db.users.create({
+    name: "Analytics Probe",
+    email: "analytics-" + Date.now() + "@example.com",
+    password: "password123",
+  });
+  trackEvent("register", { userId: user.id, meta: { source: "test" } });
+  trackEvent("page_view", { path: "/dashboard" });
+
+  const summary = analyticsSummary();
+  assert.ok(summary.totals.events >= 2);
+  assert.ok(summary.totals.users >= 1);
+  assert.ok("activation7" in summary.totals);
+  assert.ok(Array.isArray(summary.cohortRetention));
+  assert.ok(summary.funnel.length === 4);
+  const recent = recentAnalyticsEvents(10);
+  assert.ok(recent.some((row) => row.event === "register"));
+  assert.ok(recent.some((row) => row.event === "page_view" && row.path === "/dashboard"));
+});
+
+test("analytics: summary counts active users from growth activity", () => {
+  const user = db.users.create({
+    name: "Activity Probe",
+    email: "activity-" + Date.now() + "@example.com",
+    password: "password123",
+  });
+  db.growthActivities.touch(user.id, new Date());
+  const summary = analyticsSummary();
+  assert.ok(summary.totals.activeToday >= 1);
+  assert.ok(summary.totals.active7 >= 1);
+  assert.ok(summary.totals.active30 >= 1);
+});

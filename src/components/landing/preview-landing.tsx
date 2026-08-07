@@ -4,6 +4,7 @@ import Link from "next/link";
 import AppHeader from "@/components/app-header";
 import SampleRadar from "@/components/sample-radar";
 import LandingFooter from "@/components/landing/landing-footer";
+import { CheckCircle2 } from "lucide-react";
 import { useI18n, useLang } from "@/lib/i18n";
 import { sampleRadarData, assessmentsFor, trustPointsFor } from "@/components/landing/landing-data";
 
@@ -114,7 +115,7 @@ export default function PreviewLanding() {
                 <span className="mq-pulse-dot w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 {t.badge}
               </div>
-              <h1 className="text-4xl sm:text-5xl font-bold leading-[1.12] tracking-tight mb-6">
+              <h1 className="text-4xl sm:text-6xl font-bold leading-[1.08] mb-6">
                 {t.heroTitleA} <span className="mq-gradient-text">{t.heroTitleB}</span> {t.heroTitleC}
               </h1>
               <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl mb-8">{t.heroSub}</p>
@@ -144,8 +145,8 @@ export default function PreviewLanding() {
         <section className="border-y border-navy-800/60 bg-navy-900/40">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-24">
             <div className="flex items-center gap-3 mb-3">
-              <span className="mq-index">01</span>
-              <h2 className="text-2xl font-bold">{t.featureTitle}</h2>
+              <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
+              <h2 className="text-2xl md:text-3xl font-bold">{t.featureTitle}</h2>
             </div>
             <p className="text-sm text-slate-400 mb-12">{t.featureSub}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mq-stagger">
@@ -161,8 +162,8 @@ export default function PreviewLanding() {
 
         <section className="max-w-6xl mx-auto px-4 sm:px-6 py-24">
           <div className="flex items-center gap-3 mb-3">
-            <span className="mq-index">02</span>
-            <h2 className="text-2xl font-bold">{t.matrixTitle}</h2>
+            <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
+            <h2 className="text-2xl md:text-3xl font-bold">{t.matrixTitle}</h2>
           </div>
           <p className="text-sm text-slate-400 mb-12">{t.matrixSub}</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mq-stagger">
@@ -183,13 +184,13 @@ export default function PreviewLanding() {
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-24">
           <div className="mq-surface rounded-xl p-8">
             <div className="flex items-center gap-3 mb-6">
-              <span className="mq-index">03</span>
-              <h2 className="text-lg font-bold">{t.trustTitle}</h2>
+              <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
+              <h2 className="text-lg md:text-xl font-bold">{t.trustTitle}</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {trustPoints.map(tp => (
                 <div key={tp.title}>
-                  <h3 className="text-sm font-semibold text-emerald-400 mb-2">✓ {tp.title}</h3>
+                  <h3 className="text-sm font-semibold text-teal-400 mb-2 flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5" />{tp.title}</h3>
                   <p className="text-xs text-slate-400 leading-relaxed">{tp.desc}</p>
                 </div>
               ))}
@@ -198,7 +199,7 @@ export default function PreviewLanding() {
         </section>
 
         <section className="max-w-3xl mx-auto px-4 pb-28 text-center">
-          <h2 className="text-3xl font-bold mb-4">{t.finalTitle}</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">{t.finalTitle}</h2>
           <p className="text-sm text-slate-400 mb-10">{t.finalSub}</p>
           <div className="flex gap-4 justify-center">
             <Link href="/register" className="mq-primary-btn px-5 sm:px-8 py-3.5">{t.ctaPrimary}</Link>

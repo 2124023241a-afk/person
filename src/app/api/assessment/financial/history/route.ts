@@ -1,23 +1,20 @@
-import { getSession } from "@/lib/auth";
+import { asNumber, asString, historyHandler } from "@/lib/assessment-route";
 import { db } from "@/lib/db";
-import { NextResponse } from "next/server";
 
-export async function GET() {
-  const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const all = db.financial.findAll(session.id);
-  const assessments = all.slice(0, 100).map((a) => ({
-    id: a.id,
-    bufferScore: Number(a.bufferScore),
-    cashflowScore: Number(a.cashflowScore),
-    protectionScore: Number(a.protectionScore),
-    progressScore: Number(a.progressScore),
-    financialHealthIndex: Number(a.financialHealthIndex),
-    emergencyFundMonths: Number(a.emergencyFundMonths),
-    savingsRatePercent: Number(a.savingsRatePercent),
-    debtToIncomePercent: Number(a.debtToIncomePercent),
-    monthlySurplusPercent: Number(a.monthlySurplusPercent),
-    createdAt: String(a.createdAt),
-  }));
-  return NextResponse.json({ assessments, count: all.length, hasMore: all.length > 100 });
-}
+export const GET = historyHandler({
+  repo: db.financial,
+  fields: [
+    "id",
+    { key: "bufferScore", normalize: asNumber },
+    { key: "cashflowScore", normalize: asNumber },
+    { key: "protectionScore", normalize: asNumber },
+    { key: "progressScore", normalize: asNumber },
+    { key: "financialHealthIndex", normalize: asNumber },
+    { key: "emergencyFundMonths", normalize: asNumber },
+    { key: "savingsRatePercent", normalize: asNumber },
+    { key: "debtToIncomePercent", normalize: asNumber },
+    { key: "monthlySurplusPercent", normalize: asNumber },
+    { key: "createdAt", normalize: asString },
+  ],
+  limit: 100,
+});

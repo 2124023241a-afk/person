@@ -1,6 +1,9 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
+await import("../src/lib/rate-limit.ts");
+const { sqlite } = await import("../src/lib/sqlite.ts");
+sqlite.exec('DELETE FROM "RateLimitBucket"');
 
 const base = process.env.E2E_BASE_URL || "http://localhost:3005";
 const email = `ui-${Date.now()}@example.com`;
@@ -59,6 +62,19 @@ try {
   const cookieStillValid = await page.evaluate(() => document.cookie.includes("auth-token="));
   const meStatus = await page.evaluate(async () => (await fetch("/api/me")).status);
   assert(cookieStillValid && meStatus === 200, "session survives membership navigation");
+
+  const hydrationErrors = [];
+  page.on("pageerror", (err) => {
+    if (/hydrat/i.test(String(err))) hydrationErrors.push(String(err));
+  });
+  page.on("console", (msg) => {
+    if (msg.type() === "error" && /hydrat/i.test(msg.text())) hydrationErrors.push(msg.text());
+  });
+  for (const path of ["/assessment/n-back/take", "/assessment/processing-speed/take", "/assessment/task-switching/take", "/assessment/cognitive-lab/take"]) {
+    await page.goto(`${base}${path}`);
+    await page.waitForLoadState("networkidle");
+  }
+  assert(hydrationErrors.length === 0, "objective task pages render without hydration errors: " + hydrationErrors.join(" | "));
 
   await fetch(`${base}/api/user`, { method: "DELETE", headers: { Cookie: `auth-token=${token}` } });
   console.log("\nUI smoke passed:", base);

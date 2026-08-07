@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS "User" (
   referralCode TEXT,
   referredBy TEXT,
   normsOptIn INTEGER NOT NULL DEFAULT 0,
-  sessionVersion INTEGER NOT NULL DEFAULT 0
+  sessionVersion INTEGER NOT NULL DEFAULT 0,
+  goalRoleKey TEXT
 );
 
 CREATE TABLE IF NOT EXISTS "BigFiveAssessment" (
@@ -498,6 +499,162 @@ CREATE TABLE IF NOT EXISTS "LearningStyleAssessment" (
 );
 CREATE INDEX IF NOT EXISTS "idx_learning_style_user" ON "LearningStyleAssessment"("userId");
 
+CREATE TABLE IF NOT EXISTS "CharacterStrengthsAssessment" (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  completed INTEGER NOT NULL DEFAULT 0,
+  quality TEXT,
+  creativity REAL,
+  curiosity REAL,
+  judgment REAL,
+  loveOfLearning REAL,
+  perspective REAL,
+  bravery REAL,
+  perseverance REAL,
+  honesty REAL,
+  zest REAL,
+  love REAL,
+  kindness REAL,
+  socialIntelligence REAL,
+  teamwork REAL,
+  fairness REAL,
+  leadership REAL,
+  forgiveness REAL,
+  humility REAL,
+  prudence REAL,
+  selfRegulation REAL,
+  appreciationOfBeauty REAL,
+  gratitude REAL,
+  hope REAL,
+  humor REAL,
+  spirituality REAL,
+  FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS "idx_character_strengths_user" ON "CharacterStrengthsAssessment"("userId");
+
+CREATE TABLE IF NOT EXISTS "CharacterStrengthsAnswer" (
+  id TEXT PRIMARY KEY,
+  assessmentId TEXT NOT NULL,
+  questionId INTEGER NOT NULL,
+  dimension TEXT NOT NULL,
+  score INTEGER NOT NULL,
+  FOREIGN KEY ("assessmentId") REFERENCES "CharacterStrengthsAssessment"("id") ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS "idx_character_strengths_answer" ON "CharacterStrengthsAnswer"("assessmentId");
+
+CREATE TABLE IF NOT EXISTS "NBackAssessment" (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  completed INTEGER NOT NULL DEFAULT 0,
+  quality TEXT,
+  correct INTEGER,
+  total INTEGER,
+  accuracy REAL,
+  hitRate REAL,
+  falseAlarmRate REAL,
+  dPrime REAL,
+  avgResponseTime REAL,
+  score REAL,
+  FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS "idx_nback_user" ON "NBackAssessment"("userId");
+
+CREATE TABLE IF NOT EXISTS "ProcessingSpeedAssessment" (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  completed INTEGER NOT NULL DEFAULT 0,
+  quality TEXT,
+  correct INTEGER,
+  total INTEGER,
+  accuracy REAL,
+  avgResponseTime REAL,
+  rtSd REAL,
+  speedScore REAL,
+  consistencyScore REAL,
+  score REAL,
+  FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS "idx_processing_speed_user" ON "ProcessingSpeedAssessment"("userId");
+
+CREATE TABLE IF NOT EXISTS "TaskSwitchingAssessment" (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  completed INTEGER NOT NULL DEFAULT 0,
+  quality TEXT,
+  correct INTEGER,
+  total INTEGER,
+  accuracy REAL,
+  avgResponseTime REAL,
+  switchTrials INTEGER,
+  repeatTrials INTEGER,
+  switchAccuracy REAL,
+  repeatAccuracy REAL,
+  switchCost REAL,
+  speedScore REAL,
+  efficiencyScore REAL,
+  score REAL,
+  FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS "idx_task_switching_user" ON "TaskSwitchingAssessment"("userId");
+
+CREATE TABLE IF NOT EXISTS "PortfolioEvidence" (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  evidenceType TEXT NOT NULL DEFAULT 'project',
+  evidenceUrl TEXT NOT NULL DEFAULT '',
+  roleKey TEXT NOT NULL DEFAULT '',
+  abilityTags TEXT NOT NULL DEFAULT '',
+  monthsActive REAL NOT NULL DEFAULT 0,
+  outcome TEXT NOT NULL DEFAULT '',
+  sourceNote TEXT NOT NULL DEFAULT '',
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL,
+  FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS "idx_portfolio_evidence_user" ON "PortfolioEvidence"("userId");
+
+CREATE TABLE IF NOT EXISTS "JungianCognitiveAssessment" (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  completed INTEGER NOT NULL DEFAULT 0,
+  quality TEXT,
+  ni REAL,
+  ne REAL,
+  si REAL,
+  se REAL,
+  ti REAL,
+  te REAL,
+  fi REAL,
+  fe REAL,
+  dominant TEXT,
+  secondary TEXT,
+  blindSpot TEXT,
+  functionOrder TEXT,
+  introvertedScore REAL,
+  extravertedScore REAL,
+  perceivingScore REAL,
+  judgingScore REAL,
+  FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS "idx_jungian_user" ON "JungianCognitiveAssessment"("userId");
+
+CREATE TABLE IF NOT EXISTS "JungianCognitiveAnswer" (
+  id TEXT PRIMARY KEY,
+  assessmentId TEXT NOT NULL,
+  questionId INTEGER NOT NULL,
+  dimension TEXT NOT NULL,
+  score INTEGER NOT NULL,
+  FOREIGN KEY ("assessmentId") REFERENCES "JungianCognitiveAssessment"("id") ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS "idx_jungian_answer" ON "JungianCognitiveAnswer"("assessmentId");
+
 CREATE TABLE IF NOT EXISTS "CognitiveLabAssessment" (
   id TEXT PRIMARY KEY,
   userId TEXT NOT NULL,
@@ -589,6 +746,7 @@ CREATE TABLE IF NOT EXISTS "GrowthStory" (
   tagsEn TEXT,
   reported INTEGER NOT NULL DEFAULT 0,
   hidden INTEGER NOT NULL DEFAULT 0,
+  featured INTEGER NOT NULL DEFAULT 0,
   roleKey TEXT,
   createdAt TEXT NOT NULL,
   FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
@@ -650,6 +808,32 @@ CREATE TABLE IF NOT EXISTS "CoachMessage" (
   FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS "idx_coach_message_user" ON "CoachMessage"("userId", "createdAt");
+
+CREATE TABLE IF NOT EXISTS "ValidationReview" (
+  id TEXT PRIMARY KEY,
+  assessmentKey TEXT NOT NULL UNIQUE,
+  status TEXT NOT NULL DEFAULT 'draft',
+  reliability REAL,
+  sampleSize INTEGER,
+  retestReliability REAL,
+  retestPairs INTEGER,
+  sampleComposition TEXT NOT NULL DEFAULT '',
+  enterpriseReady INTEGER NOT NULL DEFAULT 0,
+  reviewer TEXT NOT NULL DEFAULT '',
+  notes TEXT NOT NULL DEFAULT '',
+  updatedAt TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS "AnalyticsEvent" (
+  id TEXT PRIMARY KEY,
+  userId TEXT,
+  event TEXT NOT NULL,
+  path TEXT,
+  meta TEXT,
+  createdAt TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS "idx_analytics_event_created" ON "AnalyticsEvent"("event", "createdAt");
+CREATE INDEX IF NOT EXISTS "idx_analytics_event_user" ON "AnalyticsEvent"("userId", "createdAt");
 
 CREATE TABLE IF NOT EXISTS "RateLimitBucket" (
   key TEXT PRIMARY KEY,

@@ -444,6 +444,106 @@ export const LEARNING_STYLE_INFO: AssessmentInfo = {
   disclaimer: DISCLAIMER,
 };
 
+export const CHARACTER_STRENGTHS_INFO: AssessmentInfo = {
+  key: "character-strengths",
+  name: "Character Strengths",
+  subtitle: "VIA-inspired 24 Strengths",
+  framework: "VIA Classification of Character Strengths (24 strengths across wisdom, courage, humanity, justice, temperance, and transcendence)",
+  items: "50 original self-report statements: 2 per strength across 24 strengths, plus 2 embedded attention checks, rated on a 5-point agreement scale.",
+  scoring: "Each strength is the average of its two items, converted to 0-100. The report highlights your top signature strengths and lower-scoring growth areas for deliberate practice.",
+  validity: "Inspired by the VIA classification and the broader positive-psychology research on character strengths. Items are original MindQuest adaptations, not the commercial VIA Inventory; results reflect current self-perception and are best used for reflection and goal setting, not hiring or diagnosis.",
+  limitations: [
+    "Self-report strengths can be influenced by social desirability and self-awareness.",
+    "The 2-item scales are brief screens, not the full validated VIA inventory.",
+    "Strengths are developable; results describe current tendencies, not fixed traits.",
+  ],
+  references: [
+    "Peterson, C., & Seligman, M. E. P. (2004). Character Strengths and Virtues: A Handbook and Classification.",
+    "Niemiec, R. M. (2018). Character Strengths Interventions: A Field Guide for Practitioners.",
+  ],
+  disclaimer: DISCLAIMER,
+};
+
+export const N_BACK_INFO: AssessmentInfo = {
+  key: "n-back",
+  name: "Working Memory N-Back",
+  subtitle: "2-Back Objective Task",
+  framework: "N-back working-memory updating paradigm (Kirchner, 1958; Jaeggi et al., 2008)",
+  items: "3 practice trials plus 24 scored trials: a letter is shown one at a time, and the participant decides whether it matches the letter two positions back.",
+  scoring: "Score combines accuracy, signal-detection d-prime, and average response time. Higher scores indicate more efficient working-memory updating.",
+  validity: "N-back is a widely used experimental paradigm for working memory and executive updating. This is a brief screening version; results are performance-based estimates, not a clinical cognitive assessment.",
+  limitations: [
+    "Short task length limits reliability.",
+    "Performance is influenced by attention, fatigue, and strategy.",
+    "Not suitable for clinical or formal employment decisions on its own.",
+  ],
+  references: [
+    "Kirchner, W. K. (1958). Age differences in short-term retention of rapidly changing information.",
+    "Jaeggi, S. M., Buschkuehl, M., Jonides, J., & Perrig, W. J. (2008). Improving fluid intelligence with training on working memory.",
+  ],
+  disclaimer: DISCLAIMER,
+};
+
+export const PROCESSING_SPEED_INFO: AssessmentInfo = {
+  key: "processing-speed",
+  name: "Processing Speed & Consistency",
+  subtitle: "Perceptual Speed 路 Response Stability",
+  framework: "Perceptual speed and response-consistency paradigms from cognitive-speed research, including digit/symbol cancellation and reaction-time variability methods",
+  items: "3 practice trials plus 24 scored trials: a target symbol is shown first, then six symbols appear and the participant decides as fast as possible whether the target is present. Response time is captured for every trial.",
+  scoring: "Score combines accuracy (50%), a speed score based on average response time (30%), and consistency based on within-task response-time variability (20%).",
+  validity: "Processing speed and intra-individual response-time variability are established cognitive performance constructs. This is a brief screening task; results reflect one session and can be affected by fatigue, attention, strategy, and device.",
+  limitations: [
+    "Short task length limits reliability.",
+    "Device, network, and practice effects influence reaction-time measurements.",
+    "Not suitable for clinical or formal employment decisions on its own.",
+  ],
+  references: [
+    "Jensen, A. R. (2006). Clocking the Mind: Mental Chronometry and Individual Differences.",
+    "MacDonald, S. W. S., Nyberg, L., & Bäckman, L. (2006). Intra-individual variability in behavior: Links to brain structure, cognition, and aging.",
+  ],
+  disclaimer: DISCLAIMER,
+};
+
+export const TASK_SWITCHING_INFO: AssessmentInfo = {
+  key: "task-switching",
+  name: "Task Switching",
+  subtitle: "Cognitive Flexibility 路 Switch Cost",
+  framework: "Cued task-switching paradigms (Monsell, 2003; Rogers & Monsell, 1995) that measure the cost of switching between two judgment rules",
+  items: "3 practice trials plus 40 scored trials alternating between color-coded parity (odd/even) and magnitude (below/above 5) judgments on single digits, with response time captured for every trial.",
+  scoring: "Score combines accuracy (60%), a speed score based on average response time (20%), and switching efficiency based on switch cost (20%). Lower switch cost means more flexible rule shifting.",
+  validity: "Task switching is a core measure of cognitive flexibility and executive control. This brief version estimates how efficiently you shift between rules; practice, fatigue, and strategy influence results.",
+  limitations: [
+    "Switch cost is a noisy estimate from a short task.",
+    "Performance depends on attention, reading speed, and strategy.",
+    "Not suitable for clinical or formal employment decisions on its own.",
+  ],
+  references: [
+    "Rogers, R. D., & Monsell, S. (1995). Costs of a predictible switch between simple cognitive tasks.",
+    "Monsell, S. (2003). Task switching.",
+  ],
+  disclaimer: DISCLAIMER,
+};
+
+export const JUNGIAN_INFO: AssessmentInfo = {
+  key: "jungian",
+  name: "Jungian Cognitive Functions",
+  subtitle: "Eight functions 路 dominant and blind spot",
+  framework: "Jung's model of eight cognitive functions (Ni, Ne, Si, Se, Ti, Te, Fi, Fe) and the introverted/extraverted and perceiving/judging attitude axes",
+  items: "40 original self-report items, 5 per function, on a 5-point agreement scale.",
+  scoring: "Each function is the average of its items mapped to 0-100. The dominant, auxiliary, and blind-spot functions come from ranking the eight scores; attitude scores average the introverted/extraverted and perceiving/judging groups.",
+  validity: "Inspired by Jung's Psychological Types and modern cognitive-function frameworks (including Beebe's model). This is an original self-report adaptation for reflection; scores describe current preferences and habits, not clinical categories or a certified type instrument.",
+  limitations: [
+    "Self-report can be shaped by current mood, context, and self-concept.",
+    "The item set is an original adaptation, not a validated commercial type inventory.",
+    "Cognitive-function labels are maps, not fixed identities.",
+  ],
+  references: [
+    "Jung, C. G. (1921). Psychological Types.",
+    "Beebe, J. (2006). Evolving the eight-function model.",
+  ],
+  disclaimer: DISCLAIMER,
+};
+
 const DISCLAIMER_ZH =
   "MindQuest 的结果仅用于个人发展与自我反思，不是临床、诊断或招聘筛选用工具，不应被用来做重大人生决策。";
 
@@ -833,6 +933,106 @@ export const LEARNING_STYLE_INFO_ZH: AssessmentInfo = {
   disclaimer: DISCLAIMER_ZH,
 };
 
+export const CHARACTER_STRENGTHS_INFO_ZH: AssessmentInfo = {
+  key: "character-strengths",
+  name: "品格优势测评",
+  subtitle: "VIA 启发的 24 项品格优势",
+  framework: "VIA 品格优势分类：智慧、勇气、仁爱、公正、节制与超越六大美德下的 24 项优势",
+  items: "50 道原创自评题：24 项优势各 2 题，另含 2 道注意力校验，采用 5 点同意度量表。",
+  scoring: "每项优势取两题平均分并换算为 0-100；报告会突出你的核心优势，并给出得分较低、适合刻意练习的成长项。",
+  validity: "灵感来自 VIA 分类和积极心理学品格优势研究。题目为 MindQuest 原创改编，并非商业版 VIA 量表；结果反映当前自我认知，适合反思与目标设定，不用于招聘或诊断。",
+  limitations: [
+    "自评可能受到社会赞许倾向和自我认知深度影响。",
+    "每题 2 项的简版量表只是快速筛查，不是完整版 VIA 量表。",
+    "优势可以通过练习发展；结果描述当前倾向，不是固定特质。",
+  ],
+  references: [
+    "Peterson, C., & Seligman, M. E. P. (2004). Character Strengths and Virtues: A Handbook and Classification.",
+    "Niemiec, R. M. (2018). Character Strengths Interventions: A Field Guide for Practitioners.",
+  ],
+  disclaimer: DISCLAIMER_ZH,
+};
+
+export const N_BACK_INFO_ZH: AssessmentInfo = {
+  key: "n-back",
+  name: "工作记忆 N-Back",
+  subtitle: "2-Back 客观任务",
+  framework: "N-back 工作记忆更新范式（Kirchner, 1958；Jaeggi et al., 2008）",
+  items: "3 轮练习加 24 轮正式：逐轮显示一个字母，判断当前字母是否与两个位置之前的字母相同。",
+  scoring: "综合准确率、信号检测 d-prime 和平均反应时间计算得分，越高表示工作记忆更新越高效。",
+  validity: "N-back 是工作记忆和执行更新领域广泛使用的实验范式。这是一个简版筛查任务，结果是基于表现的能力估计，不是临床认知评估。",
+  limitations: [
+    "任务较短，信度有限。",
+    "注意力、疲劳和策略会影响表现。",
+    "不能单独用于临床或正式招聘决策。",
+  ],
+  references: [
+    "Kirchner, W. K. (1958). Age differences in short-term retention of rapidly changing information.",
+    "Jaeggi, S. M., et al. (2008). Improving fluid intelligence with training on working memory.",
+  ],
+  disclaimer: DISCLAIMER_ZH,
+};
+
+export const PROCESSING_SPEED_INFO_ZH: AssessmentInfo = {
+  key: "processing-speed",
+  name: "处理速度与一致性",
+  subtitle: "知觉速度 路 反应稳定性",
+  framework: "认知速度研究中的知觉速度与反应一致性范式，包括数字/符号划消与反应时间变异性方法",
+  items: "3 轮练习加 24 轮正式：先显示目标符号，再显示六个符号，参与者需要尽快判断目标是否出现；每轮都记录反应时间。",
+  scoring: "综合准确率（50%）、基于平均反应时间的速度分（30%）和任务内反应时间一致性的稳定性分（20%）。",
+  validity: "处理速度与个体内反应时间变异性是公认的认知表现构念。这是简版筛查任务，结果反映单次表现，会受疲劳、注意力、策略和设备影响。",
+  limitations: [
+    "任务较短，信度有限。",
+    "设备、网络和练习效应会影响反应时间测量。",
+    "不能单独用于临床或正式招聘决策。",
+  ],
+  references: [
+    "Jensen, A. R. (2006). Clocking the Mind: Mental Chronometry and Individual Differences.",
+    "MacDonald, S. W. S., Nyberg, L., & Bäckman, L. (2006). Intra-individual variability in behavior: Links to brain structure, cognition, and aging.",
+  ],
+  disclaimer: DISCLAIMER_ZH,
+};
+
+export const TASK_SWITCHING_INFO_ZH: AssessmentInfo = {
+  key: "task-switching",
+  name: "任务切换",
+  subtitle: "认知灵活性 路 切换成本",
+  framework: "提示式任务切换范式（Monsell, 2003；Rogers & Monsell, 1995），测量两种判断规则之间切换的成本",
+  items: "3 轮练习加 40 轮正式：在颜色编码的“奇偶”和“大小”两种规则之间切换判断单个数字，每轮都记录反应时间。",
+  scoring: "综合准确率（60%）、基于平均反应时间的速度分（20%）和基于切换成本的切换效率分（20%）。切换成本越低，规则切换越灵活。",
+  validity: "任务切换是认知灵活性与执行控制的核心测量。这个简版任务估计你在规则之间切换的效率；练习、疲劳和策略会影响结果。",
+  limitations: [
+    "短任务中的切换成本估计存在噪声。",
+    "表现受注意力、阅读速度和策略影响。",
+    "不能单独用于临床或正式招聘决策。",
+  ],
+  references: [
+    "Rogers, R. D., & Monsell, S. (1995). Costs of a predictible switch between simple cognitive tasks.",
+    "Monsell, S. (2003). Task switching.",
+  ],
+  disclaimer: DISCLAIMER_ZH,
+};
+
+export const JUNGIAN_INFO_ZH: AssessmentInfo = {
+  key: "jungian",
+  name: "荣格认知功能测试",
+  subtitle: "八种认知功能 路 主导功能与盲点",
+  framework: "荣格心理类型中的八种认知功能（Ni、Ne、Si、Se、Ti、Te、Fi、Fe）以及内倾/外倾、感知/判断态度轴",
+  items: "40 道原创自评题，每个功能 5 题，采用 5 点同意度量表。",
+  scoring: "每个功能取题目平均分并映射为 0-100；主导、辅助和盲点功能来自八个分数的排序；态度分数来自内倾/外倾与感知/判断两组功能平均。",
+  validity: "受荣格《心理类型》和现代认知功能框架（包括 Beebe 模型）启发。这是原创自评改编，结果描述当前偏好与习惯，不是临床分类或经过认证的类型量表。",
+  limitations: [
+    "自评结果会受到当下情绪、情境和自我认知影响。",
+    "题目是原创改编，不是经过验证的商业类型量表。",
+    "认知功能标签是地图，不是固定身份。",
+  ],
+  references: [
+    "Jung, C. G. (1921). Psychological Types.",
+    "Beebe, J. (2006). Evolving the eight-function model.",
+  ],
+  disclaimer: DISCLAIMER_ZH,
+};
+
 export const CRITICAL_THINKING_INFO_ZH: AssessmentInfo = {
   key: "critical-thinking",
   name: "批判性思维测评",
@@ -895,4 +1095,9 @@ export const assessmentInfoZh: Record<string, AssessmentInfo> = {
   chronotype: CHRONOTYPE_INFO_ZH,
   "brain-dominance": BRAIN_DOMINANCE_INFO_ZH,
   "learning-style": LEARNING_STYLE_INFO_ZH,
+  "character-strengths": CHARACTER_STRENGTHS_INFO_ZH,
+  "n-back": N_BACK_INFO_ZH,
+  "processing-speed": PROCESSING_SPEED_INFO_ZH,
+  "task-switching": TASK_SWITCHING_INFO_ZH,
+  "jungian": JUNGIAN_INFO_ZH,
 };

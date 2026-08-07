@@ -10,6 +10,17 @@ const { sqlite } = await import("../src/lib/sqlite.ts");
 test("migrations: baseline is recorded exactly once", () => {
   const applied = db.migrations.applied();
   assert.ok(applied.includes("001-baseline"));
+  assert.ok(applied.includes("002-validation-and-analytics"));
+  assert.ok(applied.includes("003-validation-retest"));
+  assert.ok(applied.includes("004-featured-stories"));
+  assert.ok(applied.includes("005-character-strengths"));
+  assert.ok(applied.includes("006-validation-enterprise"));
+  assert.ok(applied.includes("007-n-back"));
+  assert.ok(applied.includes("008-processing-speed"));
+  assert.ok(applied.includes("009-task-switching"));
+  assert.ok(applied.includes("010-portfolio-evidence"));
+  assert.ok(applied.includes("011-user-goal"));
+  assert.ok(applied.includes("012-jungian-cognitive"));
   assert.deepEqual(db.migrations.applied(), applied);
 });
 

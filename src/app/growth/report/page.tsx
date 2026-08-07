@@ -19,6 +19,13 @@ interface MonthlyData {
   goalsTotal: number;
   reviewsInPeriod: number;
   reviewsTotal: number;
+  previous: {
+    assessmentsInPeriod: number;
+    lessonsInPeriod: number;
+    goalsDoneInPeriod: number;
+    reviewsInPeriod: number;
+    activeDays: number;
+  } | null;
 }
 
 const zh = {
@@ -43,6 +50,8 @@ const zh = {
   milestoneFirstLesson: "完成第一门课程",
   milestoneFirstReview: "完成第一次周复盘",
   milestoneFirstGoal: "完成第一个目标",
+  vsPrevious: "较上期 {n}",
+  same: "与上期持平",
 };
 
 const en: typeof zh = {
@@ -67,6 +76,8 @@ const en: typeof zh = {
   milestoneFirstLesson: "First course completed",
   milestoneFirstReview: "First weekly review",
   milestoneFirstGoal: "First goal completed",
+  vsPrevious: "{n} vs last period",
+  same: "Same as last period",
 };
 
 const ja: typeof zh = {
@@ -91,6 +102,8 @@ const ja: typeof zh = {
   milestoneFirstLesson: "最初のコース完了",
   milestoneFirstReview: "最初の週間レビュー",
   milestoneFirstGoal: "最初の目標達成",
+  vsPrevious: "前回比 {n}",
+  same: "前回と同じ",
 };
 
 export default function MonthlyGrowthReport() {
@@ -137,6 +150,17 @@ export default function MonthlyGrowthReport() {
     { label: t.streak, value: String(data.streak), icon: <Flame className="w-4 h-4" />, accent: "text-orange-400 bg-orange-500/15" },
   ];
 
+  const deltas: Array<number | null> = data.previous
+    ? [
+        data.assessmentsInPeriod - data.previous.assessmentsInPeriod,
+        data.lessonsInPeriod - data.previous.lessonsInPeriod,
+        data.goalsDoneInPeriod - data.previous.goalsDoneInPeriod,
+        data.reviewsInPeriod - data.previous.reviewsInPeriod,
+        data.activeDays - data.previous.activeDays,
+        null,
+      ]
+    : [null, null, null, null, null, null];
+
   return (
     <div className="min-h-screen bg-navy-950 text-white">
       <AppHeader showUser backTo="/growth" backLabel={t.back} />
@@ -148,11 +172,16 @@ export default function MonthlyGrowthReport() {
         <p className="text-sm text-slate-400 mb-8">{t.subtitle}</p>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
-          {cards.map((c) => (
+          {cards.map((c, index) => (
             <div key={c.label} className="mq-surface rounded-xl p-4">
               <div className={"w-8 h-8 rounded-lg flex items-center justify-center mb-3 " + c.accent}>{c.icon}</div>
               <p className="text-[10px] text-slate-500 mb-1">{c.label}</p>
               <p className="text-xl font-semibold mq-numeral">{c.value}</p>
+              {deltas[index] != null && (
+                <p className={"text-[10px] mt-1 mq-numeral " + (deltas[index] > 0 ? "text-emerald-400" : deltas[index] < 0 ? "text-rose-400" : "text-slate-500")}>
+                  {deltas[index] === 0 ? t.same : t.vsPrevious.replace("{n}", String(deltas[index] > 0 ? "+" + deltas[index] : deltas[index]))}
+                </p>
+              )}
             </div>
           ))}
         </div>

@@ -14,6 +14,7 @@ import {
   History,
   RotateCcw,
   ShieldCheck,
+  Star,
 } from "lucide-react";
 
 interface AdminStory {
@@ -24,6 +25,7 @@ interface AdminStory {
   contentEn: string | null;
   reported: number;
   hidden: boolean;
+  featured: boolean;
   createdAt: string;
   user: { name: string; email: string } | null;
   lastEvent: { action: "hide" | "restore" | "clear"; actor: string; createdAt: string } | null;
@@ -44,6 +46,7 @@ const zh = {
   restore: "恢复",
   clearReports: "清除举报",
   hiddenBadge: "已隐藏",
+  featuredBadge: "精选",
   reports: "举报 {n} 次",
   author: "作者",
   empty: "暂无故事",
@@ -60,6 +63,8 @@ const zh = {
   actionHide: "隐藏",
   actionRestore: "恢复",
   actionClear: "清除举报",
+  feature: "设为精选",
+  unfeature: "取消精选",
 };
 
 const en: typeof zh = {
@@ -73,6 +78,7 @@ const en: typeof zh = {
   restore: "Restore",
   clearReports: "Clear reports",
   hiddenBadge: "Hidden",
+  featuredBadge: "Featured",
   reports: "Reported {n} times",
   author: "Author",
   empty: "No stories yet",
@@ -89,6 +95,8 @@ const en: typeof zh = {
   actionHide: "Hide",
   actionRestore: "Restore",
   actionClear: "Clear reports",
+  feature: "Feature",
+  unfeature: "Unfeature",
 };
 
 const ja: typeof zh = {
@@ -102,6 +110,7 @@ const ja: typeof zh = {
   restore: "復元",
   clearReports: "報告を解除",
   hiddenBadge: "非表示",
+  featuredBadge: "特集",
   reports: "報告 {n} 回",
   author: "投稿者",
   empty: "ストーリーはまだありません",
@@ -118,6 +127,8 @@ const ja: typeof zh = {
   actionHide: "非表示",
   actionRestore: "復元",
   actionClear: "報告を解除",
+  feature: "特集にする",
+  unfeature: "特集を外す",
 };
 
 function Skeleton({ backLabel = zh.back }: { backLabel?: string }) {
@@ -171,7 +182,7 @@ export default function AdminStoriesPage() {
     load(view, page);
   }, [view, page, load]);
 
-  async function act(id: string, action: "hide" | "restore" | "clear") {
+  async function act(id: string, action: "hide" | "restore" | "clear" | "feature" | "unfeature") {
     const res = await fetch("/api/admin/stories", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -209,8 +220,11 @@ export default function AdminStoriesPage() {
     { key: "hidden", label: t.hidden },
   ];
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const actionLabel = (action: "hide" | "restore" | "clear") =>
-    action === "hide" ? t.actionHide : action === "restore" ? t.actionRestore : t.actionClear;
+  const actionLabel = (action: "hide" | "restore" | "clear" | "feature" | "unfeature") =>
+    action === "hide" ? t.actionHide :
+    action === "restore" ? t.actionRestore :
+    action === "feature" ? t.feature :
+    action === "unfeature" ? t.unfeature : t.actionClear;
 
   function pageNumbers(current: number, count: number): (number | "...")[] {
     if (count <= 7) return Array.from({ length: count }, (_, i) => i);
@@ -265,6 +279,7 @@ export default function AdminStoriesPage() {
                 <h2 className="text-sm font-semibold">{zhMode ? s.title : (s.titleEn || s.title)}</h2>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {s.hidden && <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-700/60 text-slate-300 border border-slate-600 whitespace-nowrap">{t.hiddenBadge}</span>}
+                  {s.featured && <span className="text-[10px] px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-400 border border-violet-500/20 whitespace-nowrap">{t.featuredBadge}</span>}
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/20 whitespace-nowrap">{t.reports.replace("{n}", String(s.reported))}</span>
                 </div>
               </div>
@@ -298,6 +313,9 @@ export default function AdminStoriesPage() {
                     <RotateCcw className="w-3 h-3" />{t.clearReports}
                   </button>
                 )}
+                <button onClick={() => act(s.id, s.featured ? "unfeature" : "feature")} className="inline-flex items-center gap-1.5 text-[10px] px-3 py-1.5 rounded-lg bg-violet-500/10 text-violet-400 border border-violet-500/20 hover:bg-violet-500/20 transition-colors">
+                  <Star className="w-3 h-3" />{s.featured ? t.unfeature : t.feature}
+                </button>
               </div>
             </article>
           ))}

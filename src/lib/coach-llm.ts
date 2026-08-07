@@ -135,6 +135,10 @@ export interface CoachContext {
     auditoryScore: number;
     kinestheticScore: number;
   } | null;
+  characterStrengths: {
+    top: Array<{ labelEn: string; labelZh: string; labelJa: string; score: number }>;
+    growth: Array<{ labelEn: string; labelZh: string; labelJa: string; score: number }>;
+  } | null;
 }
 
 export function getCoachLLMConfig(
@@ -175,6 +179,7 @@ export function buildCoachPrompt(context: CoachContext): { system: string; user:
     chronotype,
     brainDominance,
     learningStyle,
+    characterStrengths,
     history,
     plan,
     lastReview,
@@ -211,6 +216,7 @@ export function buildCoachPrompt(context: CoachContext): { system: string; user:
     chronotype,
     brainDominance,
     learningStyle,
+    characterStrengths,
     conversationHistory: history.slice(-8),
     personalPlan: plan
       ? {

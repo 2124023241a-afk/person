@@ -7,6 +7,7 @@ import { useAuth } from "@/components/providers";
 import ProLockedPanel from "@/components/pro-locked-panel";
 import ReportToc from "@/components/report-toc";
 import AssessmentInfoSection from "@/components/assessment-info-section";
+import ReportActionPanel from "@/components/report-action-panel";
 import { COGNITIVE_INFO } from "@/lib/assessment-info";
 import { showToast } from "@/lib/toast";
 import { useI18n, useLang } from "@/lib/i18n";
@@ -373,6 +374,7 @@ export default function CognitiveReport() {
         </div>}
         {!isPro && <ProLockedPanel title={t.proLockedTitle} desc={t.proLockedDesc} cta={t.proLockedCta} />}
 
+        <ReportActionPanel score={current.overallScore} />
         <AssessmentInfoSection info={COGNITIVE_INFO} />
       </main>
     </div>

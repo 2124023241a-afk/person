@@ -7,25 +7,32 @@ import AppHeader from "@/components/app-header";
 import Onboarding from "@/components/onboarding";
 import PwaInstallButton from "@/components/pwa-install-button";
 import RemindersPanel from "@/components/reminders-panel";
+import ProactiveCoachPanel from "@/components/proactive-coach-panel";
 import { useI18n, useLang } from "@/lib/i18n";
 import { funTypeLabel } from "@/lib/fun-labels";
+import { FUN_FACTS } from "@/lib/badges";
 import {
   ArrowRight,
   Brain,
   Briefcase,
+  CalendarDays,
   CheckCircle2,
   Compass,
   Crown,
   Focus,
+  FolderKanban,
   Footprints,
+  Gauge,
   GraduationCap,
   HandHeart,
   Heart,
   HeartHandshake,
   PenLine,
   Ruler,
+  ShieldCheck,
   Sparkles,
   Sunrise,
+  Target,
   TrendingUp,
   UserRound,
   Users,
@@ -36,6 +43,7 @@ interface AssessmentRow {
   key: string;
   labelEn: string;
   labelZh: string;
+  labelJa: string;
   done: boolean;
   score: number;
   href: string;
@@ -43,6 +51,13 @@ interface AssessmentRow {
 
 interface OverviewData {
   user: { name: string; email: string; plan: "free" | "pro"; isTrial?: boolean; trialEndsAt?: string | null; stripeStatus?: string | null };
+  goal: { roleKey: string; nameEn: string; nameZh: string; fitScore: number | null; coverage: number } | null;
+  badges: {
+    badges: Array<{ key: string; labelEn: string; labelZh: string; labelJa: string; icon: string; earned: boolean }>;
+    main: { key: string; labelEn: string; labelZh: string; labelJa: string; icon: string; earned: boolean } | null;
+  };
+  normsOptIn: boolean;
+  normsContributors: number;
   completion: { sixDone: number; mbtiDone: boolean };
   overallScore: number | null;
   assessments: AssessmentRow[];
@@ -51,6 +66,9 @@ interface OverviewData {
   lifestyle: { done: boolean; energyIndex: number; sleepScore: number; activityScore: number; recoveryScore: number; loadScore: number };
   financial: { done: boolean; financialHealthIndex: number; bufferScore: number; cashflowScore: number; protectionScore: number; progressScore: number };
   cognitiveLab: { done: boolean; overallScore: number };
+  nBack: { done: boolean; score: number };
+  processingSpeed: { done: boolean; score: number };
+  taskSwitching: { done: boolean; score: number };
   decision: { done: boolean; decisionIndex: number; accuracy: number; calibrationScore: number; timePreferenceScore: number };
   sjt: { done: boolean; overallScore: number };
   criticalThinking: { done: boolean; overallScore: number };
@@ -67,7 +85,7 @@ interface OverviewData {
     reviewDue: boolean;
     reviewDaysAgo: number;
     nextLesson: { courseId: string; courseTitleEn: string; courseTitleZh: string; lessonTitleEn: string; lessonTitleZh: string } | null;
-    nextAssessment: { key: string; labelEn: string; labelZh: string } | null;
+    nextAssessment: { key: string; labelEn: string; labelZh: string; labelJa: string } | null;
     allCoreDone: boolean;
   };
   shareActive: boolean;
@@ -77,6 +95,26 @@ const zh = {
   loadError: "无法加载你的档案",
   retry: "重试",
   greeting: "欢迎回来，{name}",
+  goalTitle: "目标旅程",
+  goalSub: "围绕「{role}」组织你的测评、证据与下一步",
+  goalFit: "当前匹配度",
+  goalCoverage: "证据覆盖",
+  goalCta: "换一个目标",
+  chooseGoal: "选择职业目标",
+  chooseGoalDesc: "选一个目标后，Dashboard 会围绕它组织测评、作品集和成长计划。",
+  chooseGoalCta: "开始选择",
+  badgeTitle: "能力称号",
+  normsContributorLabel: "常模贡献者",
+  brainFactTitle: "今日认知彩蛋",
+  brainFactDesc: "每天一条关于大脑的小知识，换一种方式认识自己。",
+  brainFactChallenge: "来一次 1 分钟挑战：重测 N-Back，看看能不能更高分。",
+  brainFactChallengeLocked: "完成一个客观任务后，这里会解锁每日再挑战。",
+  brainFactChallengeCta: "去挑战",
+  trialProgressTitle: "你的 Pro 试用",
+  trialProgressDesc: "还剩 {n} 天。你已经完成 {core}/6 项核心测评、{courses} 门课程，连续成长 {streak} 天。",
+  trialProgressCta: "看看 Pro 能继续追踪什么",
+  moreToolsTitle: "更多今日工具",
+  moreToolsHint: "每日五项、提醒与邀请",
   freePlan: "免费方案",
   proPlan: "PRO",
   trialBadge: "试用中",
@@ -118,6 +156,10 @@ const zh = {
   nextIntegrated: "查看综合报告",
   nextGrowth: "去成长页制定计划",
   overviewTitle: "能力速览",
+  statOverall: "综合画像",
+  statStreak: "连续成长",
+  statCore: "主线完成",
+  statModules: "补充档案",
   overviewNote: "六大主线加上补充档案，点击即可进入对应报告。",
   viewCore: "推荐路径",
   viewAll: "全部测评",
@@ -141,6 +183,9 @@ const zh = {
   notDone: "未完成",
   quickTitle: "快速入口",
   talent: "人才档案",
+  portfolio: "作品集",
+  cognition: "认知档案",
+  timeline: "成长轨迹",
   growth: "成长页",
   integrated: "综合报告",
   profile: "个人档案",
@@ -162,6 +207,26 @@ const en: typeof zh = {
   loadError: "Unable to load your profile",
   retry: "Retry",
   greeting: "Welcome back, {name}",
+  goalTitle: "Goal Journey",
+  goalSub: "Organize assessments, evidence, and next steps around {role}",
+  goalFit: "Current Fit",
+  goalCoverage: "Evidence Coverage",
+  goalCta: "Change Goal",
+  chooseGoal: "Choose a Career Goal",
+  chooseGoalDesc: "Pick a goal and your dashboard will organize assessments, portfolio, and growth around it.",
+  chooseGoalCta: "Start Choosing",
+  badgeTitle: "Ability Titles",
+  normsContributorLabel: "Norm Contributor",
+  brainFactTitle: "Brain Fact of the Day",
+  brainFactDesc: "One small fact about your brain every day, a playful way to know yourself.",
+  brainFactChallenge: "Try a 1-minute challenge: retake N-Back and aim for a higher score.",
+  brainFactChallengeLocked: "Complete one objective task to unlock the daily challenge.",
+  brainFactChallengeCta: "Take the Challenge",
+  trialProgressTitle: "Your Pro Trial",
+  trialProgressDesc: "{n} days left. You have completed {core}/6 core assessments, {courses} courses, and {streak} days of growth.",
+  trialProgressCta: "See what Pro keeps tracking",
+  moreToolsTitle: "More Daily Tools",
+  moreToolsHint: "Daily reset, reminders, and invites",
   freePlan: "Free plan",
   proPlan: "PRO",
   trialBadge: "Trial",
@@ -202,6 +267,10 @@ const en: typeof zh = {
   nextIntegrated: "View your integrated report",
   nextGrowth: "Open Growth to plan your 30 days",
   overviewTitle: "Ability Overview",
+  statOverall: "Overall Profile",
+  statStreak: "Growth Streak",
+  statCore: "Core Done",
+  statModules: "Extra Profiles",
   overviewNote: "Six core pillars plus complementary profiles. Click any bar to open its report.",
   viewCore: "Recommended",
   viewAll: "All Assessments",
@@ -226,6 +295,9 @@ const en: typeof zh = {
   notDone: "Not taken",
   quickTitle: "Quick Links",
   talent: "Talent Profile",
+  portfolio: "Portfolio",
+  cognition: "Cognitive Profile",
+  timeline: "Growth Timeline",
   growth: "Growth",
   integrated: "Integrated Report",
   profile: "My Profile",
@@ -247,6 +319,26 @@ const ja: typeof zh = {
   loadError: "プロフィールを読み込めませんでした",
   retry: "再試行",
   greeting: "おかえりなさい、{name}",
+  goalTitle: "目標ジャーニー",
+  goalSub: "{role}を中心に評価・証拠・次のステップを整理します",
+  goalFit: "現在の適合度",
+  goalCoverage: "証拠カバレッジ",
+  goalCta: "目標を変更",
+  chooseGoal: "キャリア目標を選択",
+  chooseGoalDesc: "目標を選ぶと、ダッシュボードが評価・ポートフォリオ・成長を目標中心に整理します。",
+  chooseGoalCta: "選択を始める",
+  badgeTitle: "能力タイトル",
+  normsContributorLabel: "常模貢献者",
+  brainFactTitle: "今日の脳トリビア",
+  brainFactDesc: "毎日ひとつ、自分の脳について楽しく知る小さな事実。",
+  brainFactChallenge: "1分チャレンジ：N-Backを再受験して高得点を目指しましょう。",
+  brainFactChallengeLocked: "客観タスクを1つ完了すると、毎日のチャレンジが解放されます。",
+  brainFactChallengeCta: "挑戦する",
+  trialProgressTitle: "Pro体験中",
+  trialProgressDesc: "残り{n}日。基幹評価{core}/6、コース{courses}件、連続成長{streak}日を達成しました。",
+  trialProgressCta: "Proが追跡し続ける内容を見る",
+  moreToolsTitle: "その他の今日のツール",
+  moreToolsHint: "デイリーリセット・リマインダー・招待",
   freePlan: "無料プラン",
   proPlan: "PRO",
   trialBadge: "トライアル",
@@ -287,6 +379,10 @@ const ja: typeof zh = {
   nextIntegrated: "総合レポートを見る",
   nextGrowth: "成長ページで30日間の計画を立てる",
   overviewTitle: "能力の概要",
+  statOverall: "総合プロフィール",
+  statStreak: "連続成長",
+  statCore: "基幹完了",
+  statModules: "追加プロフィール",
   overviewNote: "6つの基幹テストと補完プロフィール。バーをクリックするとレポートが開きます。",
   viewCore: "おすすめ",
   viewAll: "すべてのテスト",
@@ -311,6 +407,9 @@ const ja: typeof zh = {
   notDone: "未受験",
   quickTitle: "クイックリンク",
   talent: "タレントプロフィール",
+  portfolio: "ポートフォリオ",
+  cognition: "認知プロフィール",
+  timeline: "成長のタイムライン",
   growth: "成長",
   integrated: "総合レポート",
   profile: "プロフィール",
@@ -353,9 +452,12 @@ function Skeleton() {
       <main className="max-w-5xl mx-auto px-6 py-8">
         <div className="animate-pulse space-y-4">
           <div className="h-8 w-64 mq-skeleton rounded-lg" />
-          <div className="h-32 mq-skeleton rounded-xl" />
-          <div className="h-56 mq-skeleton rounded-xl" />
-          <div className="h-24 mq-skeleton rounded-xl" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {[0, 1, 2, 3].map((i) => <div key={i} className="h-28 mq-skeleton rounded-xl" />)}
+          </div>
+          <div className="h-72 mq-skeleton rounded-2xl" />
+          <div className="h-48 mq-skeleton rounded-2xl" />
+          <div className="h-40 mq-skeleton rounded-2xl" />
         </div>
       </main>
     </div>
@@ -464,8 +566,8 @@ export default function Dashboard() {
   let action: { text: string; href: string; cta: string };
   if (nextMissing) {
     action = {
-      text: t.nextMissing.replace("{label}", zhMode ? nextMissing.labelZh : nextMissing.labelEn),
-      href: introHref[nextMissing.key] || nextMissing.href,
+      text: t.nextMissing.replace("{label}", zhMode ? nextMissing.labelZh : lang === "ja" ? (nextMissing.labelJa || nextMissing.labelEn) : nextMissing.labelEn),
+      href: `${introHref[nextMissing.key] || "/assessment"}/take`,
       cta: t.start,
     };
   } else if (!data.resilience.done) {
@@ -481,22 +583,22 @@ export default function Dashboard() {
   }
 
   const extra = [
-    { label: t.mbtiName, metric: data.mbti ? data.mbti.type : "", href: data.mbti ? "/report/mbti/latest" : "/assessment/mbti", active: Boolean(data.mbti) },
-    { label: t.resilienceName, metric: data.resilience.done ? `${Math.round((data.resilience.growthMindset || 3) * 20)}%` : "", href: data.resilience.done ? "/report/resilience/latest" : "/assessment/resilience", active: data.resilience.done },
-    { label: t.lifestyleName, metric: data.lifestyle.done ? `${Math.round(data.lifestyle.energyIndex)}/100` : "", href: data.lifestyle.done ? "/report/lifestyle/latest" : "/assessment/lifestyle", active: data.lifestyle.done },
-    { label: t.financialName, metric: data.financial.done ? `${Math.round(data.financial.financialHealthIndex)}/100` : "", href: data.financial.done ? "/report/financial/latest" : "/assessment/financial", active: data.financial.done },
-    { label: t.decisionName, metric: data.decision.done ? `${Math.round(data.decision.decisionIndex)}/100` : "", href: data.decision.done ? "/report/decision/latest" : "/assessment/decision", active: data.decision.done },
-    { label: t.sjtName, metric: data.sjt.done ? `${Math.round(data.sjt.overallScore)}%` : "", href: data.sjt.done ? "/report/sjt/latest" : "/assessment/sjt", active: data.sjt.done },
-    { label: t.criticalThinkingName, metric: data.criticalThinking.done ? `${Math.round(data.criticalThinking.overallScore)}/100` : "", href: data.criticalThinking.done ? "/report/critical-thinking/latest" : "/assessment/critical-thinking", active: data.criticalThinking.done },
-    { label: t.discName, metric: data.disc.done ? data.disc.dominant : "", href: data.disc.done ? "/report/disc/latest" : "/assessment/disc", active: data.disc.done },
-    { label: t.wellbeingName, metric: data.wellbeing.done ? `${Math.round(data.wellbeing.wellbeingIndex)}/100` : "", href: data.wellbeing.done ? "/report/wellbeing/latest" : "/assessment/wellbeing", active: data.wellbeing.done },
-    { label: t.interpersonalName, metric: data.interpersonal.done ? `${Math.round(data.interpersonal.empathyBalance)}/100` : "", href: data.interpersonal.done ? "/report/interpersonal/latest" : "/assessment/interpersonal", active: data.interpersonal.done },
-    { label: t.labName, metric: data.cognitiveLab.done ? `${Math.round(data.cognitiveLab.overallScore)}/100` : "", href: data.cognitiveLab.done ? "/report/cognitive-lab/latest" : "/assessment/cognitive-lab", active: data.cognitiveLab.done },
+    { label: t.mbtiName, metric: data.mbti ? data.mbti.type : "", href: data.mbti ? "/report/mbti/latest" : "/assessment/mbti/take", active: Boolean(data.mbti) },
+    { label: t.resilienceName, metric: data.resilience.done ? `${Math.round((data.resilience.growthMindset || 3) * 20)}%` : "", href: data.resilience.done ? "/report/resilience/latest" : "/assessment/resilience/take", active: data.resilience.done },
+    { label: t.lifestyleName, metric: data.lifestyle.done ? `${Math.round(data.lifestyle.energyIndex)}/100` : "", href: data.lifestyle.done ? "/report/lifestyle/latest" : "/assessment/lifestyle/take", active: data.lifestyle.done },
+    { label: t.financialName, metric: data.financial.done ? `${Math.round(data.financial.financialHealthIndex)}/100` : "", href: data.financial.done ? "/report/financial/latest" : "/assessment/financial/take", active: data.financial.done },
+    { label: t.decisionName, metric: data.decision.done ? `${Math.round(data.decision.decisionIndex)}/100` : "", href: data.decision.done ? "/report/decision/latest" : "/assessment/decision/take", active: data.decision.done },
+    { label: t.sjtName, metric: data.sjt.done ? `${Math.round(data.sjt.overallScore)}%` : "", href: data.sjt.done ? "/report/sjt/latest" : "/assessment/sjt/take", active: data.sjt.done },
+    { label: t.criticalThinkingName, metric: data.criticalThinking.done ? `${Math.round(data.criticalThinking.overallScore)}/100` : "", href: data.criticalThinking.done ? "/report/critical-thinking/latest" : "/assessment/critical-thinking/take", active: data.criticalThinking.done },
+    { label: t.discName, metric: data.disc.done ? data.disc.dominant : "", href: data.disc.done ? "/report/disc/latest" : "/assessment/disc/take", active: data.disc.done },
+    { label: t.wellbeingName, metric: data.wellbeing.done ? `${Math.round(data.wellbeing.wellbeingIndex)}/100` : "", href: data.wellbeing.done ? "/report/wellbeing/latest" : "/assessment/wellbeing/take", active: data.wellbeing.done },
+    { label: t.interpersonalName, metric: data.interpersonal.done ? `${Math.round(data.interpersonal.empathyBalance)}/100` : "", href: data.interpersonal.done ? "/report/interpersonal/latest" : "/assessment/interpersonal/take", active: data.interpersonal.done },
+    { label: t.labName, metric: data.cognitiveLab.done ? `${Math.round(data.cognitiveLab.overallScore)}/100` : "", href: data.cognitiveLab.done ? "/report/cognitive-lab/latest" : "/assessment/cognitive-lab/take", active: data.cognitiveLab.done },
   ];
   const funTests = [
-    { name: t.chronotypeName, done: data.chronotype.done, metric: funTypeLabel("chronotype", data.chronotype.type, lang), href: data.chronotype.done ? "/report/chronotype/latest" : "/assessment/chronotype", icon: <Sunrise className="w-4 h-4" />, accent: "text-amber-400 bg-amber-500/15" },
-    { name: t.brainName, done: data.brainDominance.done, metric: funTypeLabel("brain", data.brainDominance.type, lang), href: data.brainDominance.done ? "/report/brain-dominance/latest" : "/assessment/brain-dominance", icon: <Brain className="w-4 h-4" />, accent: "text-purple-400 bg-purple-500/15" },
-    { name: t.learningName, done: data.learningStyle.done, metric: funTypeLabel("learning", data.learningStyle.type, lang), href: data.learningStyle.done ? "/report/learning-style/latest" : "/assessment/learning-style", icon: <GraduationCap className="w-4 h-4" />, accent: "text-teal-400 bg-teal-500/15" },
+    { name: t.chronotypeName, done: data.chronotype.done, metric: funTypeLabel("chronotype", data.chronotype.type, lang), href: data.chronotype.done ? "/report/chronotype/latest" : "/assessment/chronotype/take", icon: <Sunrise className="w-4 h-4" />, accent: "text-amber-400 bg-amber-500/15" },
+    { name: t.brainName, done: data.brainDominance.done, metric: funTypeLabel("brain", data.brainDominance.type, lang), href: data.brainDominance.done ? "/report/brain-dominance/latest" : "/assessment/brain-dominance/take", icon: <Brain className="w-4 h-4" />, accent: "text-purple-400 bg-purple-500/15" },
+    { name: t.learningName, done: data.learningStyle.done, metric: funTypeLabel("learning", data.learningStyle.type, lang), href: data.learningStyle.done ? "/report/learning-style/latest" : "/assessment/learning-style/take", icon: <GraduationCap className="w-4 h-4" />, accent: "text-teal-400 bg-teal-500/15" },
   ];
   const extraActive = extra.filter((e) => e.active).length;
   const funDone = funTests.filter((f) => f.done).length;
@@ -509,17 +611,29 @@ export default function Dashboard() {
   ];
   const dailyCount = dailyItems.filter((d) => dailyDone[d.key]).length;
   const dailyComplete = dailyCount === dailyItems.length;
+  const badgeIcon: Record<string, React.ReactNode> = {
+    brain: <Brain className="w-3.5 h-3.5" />,
+    gauge: <Gauge className="w-3.5 h-3.5" />,
+    target: <Target className="w-3.5 h-3.5" />,
+    zap: <Zap className="w-3.5 h-3.5" />,
+    sparkles: <Sparkles className="w-3.5 h-3.5" />,
+    crown: <Crown className="w-3.5 h-3.5" />,
+    compass: <Compass className="w-3.5 h-3.5" />,
+  };
+  const fact = FUN_FACTS[Math.floor(now / 86400000) % FUN_FACTS.length];
+  const objectiveDone = [data.nBack.done, data.processingSpeed.done, data.taskSwitching.done, data.cognitiveLab.done, data.criticalThinking.done, data.decision.done].some(Boolean);
+  const challengeHref = data.nBack.done ? "/assessment/n-back/take" : "/assessments";
 
   return (
     <div className="min-h-screen bg-navy-950 text-white">
       <AppHeader userName={data.user.name} showUser />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 animate-fade-in">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+        <div className="mq-page-head">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <h1 className="text-[26px] font-semibold tracking-tight leading-tight">{t.greeting.replace("{name}", data.user.name)}</h1>
-              {data.user.plan === "pro" && <span className="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-400 border border-pink-500/25 font-semibold">{t.proPlan}</span>}
-              {data.user.stripeStatus && ["active", "trialing", "past_due"].includes(data.user.stripeStatus) && <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/25 font-semibold">{t.subscribed}</span>}
+              {data.user.plan === "pro" && <span className="mq-badge bg-pink-500/15 text-pink-400 border-pink-500/25">{t.proPlan}</span>}
+              {data.user.stripeStatus && ["active", "trialing", "past_due"].includes(data.user.stripeStatus) && <span className="mq-badge bg-cyan-500/15 text-cyan-400 border-cyan-500/25">{t.subscribed}</span>}
             </div>
             <p className="text-sm text-slate-400 mt-0.5 leading-relaxed">{data.user.isTrial ? `${t.trialBadge} · ${t.trialDays.replace("{n}", String(trialDays))}` : data.user.plan === "pro" ? t.proPlan : t.freePlan}</p>
           </div>
@@ -528,7 +642,87 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <section className="relative mb-8 overflow-hidden rounded-2xl mq-surface p-6 md:p-8">
+        {data.goal ? (
+          <section className="mq-surface mq-surface-rich rounded-xl p-5 mb-8">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <Target className="w-4 h-4 text-indigo-400" />
+                  <h2 className="text-sm font-semibold">{t.goalTitle}</h2>
+                </div>
+                <p className="text-xs text-slate-400 break-words">{t.goalSub.replace("{role}", zhMode ? data.goal.nameZh : data.goal.nameEn)}</p>
+              </div>
+              <div className="flex items-center gap-6 shrink-0">
+                <div className="text-right">
+                  <p className="text-[10px] text-slate-500">{t.goalFit}</p>
+                  <p className="text-xl font-semibold text-indigo-300 mq-numeral">{data.goal.fitScore != null ? `${data.goal.fitScore}%` : "—"}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[10px] text-slate-500">{t.goalCoverage}</p>
+                  <p className="text-xl font-semibold text-slate-200 mq-numeral">{Math.round(data.goal.coverage * 100)}%</p>
+                </div>
+                <Link href="/goal" className="mq-ghost-btn px-3 py-2 text-xs">{t.goalCta}</Link>
+              </div>
+            </div>
+            <div className="h-1.5 bg-navy-850/60 rounded-full overflow-hidden mt-4">
+              <div className="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full" style={{ width: `${data.goal.fitScore ?? 0}%` }} />
+            </div>
+          </section>
+        ) : (
+          <section className="mq-surface mq-surface-rich rounded-xl p-5 mb-8">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <Target className="w-4 h-4 text-indigo-400" />
+                  <h2 className="text-sm font-semibold">{t.chooseGoal}</h2>
+                </div>
+                <p className="text-xs text-slate-400">{t.chooseGoalDesc}</p>
+              </div>
+              <Link href="/goal" className="mq-primary-btn px-4 py-2 text-xs">{t.chooseGoalCta}<ArrowRight className="w-3.5 h-3.5" /></Link>
+            </div>
+          </section>
+        )}
+
+        {data.user.isTrial && data.user.trialEndsAt && (
+          <section className="mq-surface mq-surface-rich rounded-xl p-5 mb-8">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <Crown className="w-4 h-4 text-pink-400" />
+                  <h2 className="text-sm font-semibold">{t.trialProgressTitle}</h2>
+                </div>
+                <p className="text-xs text-slate-400">
+                  {t.trialProgressDesc
+                    .replace("{n}", String(Math.max(0, trialDays)))
+                    .replace("{core}", String(doneCount))
+                    .replace("{courses}", String(data.growth.done))
+                    .replace("{streak}", String(data.today.streak))}
+                </p>
+              </div>
+              <Link href="/pricing" className="mq-primary-btn px-4 py-2 text-xs shrink-0">{t.trialProgressCta}<ArrowRight className="w-3.5 h-3.5" /></Link>
+            </div>
+          </section>
+        )}
+
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+          {[
+            { label: t.statOverall, value: data.overallScore != null ? `${Math.round(data.overallScore)}%` : "—", icon: <Sparkles className="w-4 h-4" />, accent: "text-indigo-400 bg-indigo-500/15" },
+            { label: t.statStreak, value: `${data.today.streak}`, icon: <TrendingUp className="w-4 h-4" />, accent: "text-emerald-400 bg-emerald-500/15" },
+            { label: t.statCore, value: `${doneCount}/6`, icon: <CheckCircle2 className="w-4 h-4" />, accent: "text-cyan-400 bg-cyan-500/15" },
+            { label: t.statModules, value: `${extraActive + funDone + (data.mbti ? 1 : 0)}`, icon: <Compass className="w-4 h-4" />, accent: "text-violet-400 bg-violet-500/15" },
+          ].map((card) => (
+            <div key={card.label} className="mq-surface mq-stat-card">
+              <div>
+                <p className="mq-stat-label">{card.label}</p>
+                <p className="mq-stat-value mq-numeral">{card.value}</p>
+              </div>
+              <span className={"mq-stat-icon " + card.accent}>{card.icon}</span>
+            </div>
+          ))}
+        </section>
+
+        <section className="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-8">
+          <div className="lg:col-span-3 relative overflow-hidden rounded-2xl mq-surface mq-surface-rich mq-accent-glow p-6 md:p-8">
           <div className="pointer-events-none absolute inset-0 mq-hero-wash" />
           <div className="pointer-events-none absolute inset-0 mq-dotgrid opacity-30" />
           <div className="relative">
@@ -537,6 +731,17 @@ export default function Dashboard() {
                 <div className="flex items-center gap-2 mb-1">
                   <Sparkles className="w-4 h-4 text-indigo-400" />
                   <h2 className="text-sm font-semibold">{t.todayTitle}</h2>
+                  {data.badges.main && (
+                    <span className="mq-badge text-amber-300 border-amber-500/25 bg-amber-500/10">
+                      {badgeIcon[data.badges.main.icon] || <Sparkles className="w-3 h-3" />}
+                      {zhMode ? data.badges.main.labelZh : lang === "ja" ? data.badges.main.labelJa : data.badges.main.labelEn}
+                    </span>
+                  )}
+                  {data.normsOptIn && (
+                    <span className="mq-badge text-emerald-300 border-emerald-500/25 bg-emerald-500/10">
+                      <ShieldCheck className="w-3 h-3" />{t.normsContributorLabel}
+                    </span>
+                  )}
                 </div>
                 <p className="text-xs text-slate-500">{t.todayDesc}</p>
               </div>
@@ -553,37 +758,54 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="space-y-2">
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 px-3.5 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-[10px] text-amber-400/80 mb-0.5">{t.brainFactTitle}</p>
+                  <p className="text-xs text-slate-300 leading-relaxed">{zhMode ? fact.zh : lang === "ja" ? fact.ja : fact.en}</p>
+                </div>
+                <Link href={challengeHref} className="inline-flex items-center gap-1 text-[10px] text-amber-400 shrink-0">{objectiveDone ? t.brainFactChallengeCta : t.brainFactChallengeLocked}<ArrowRight className="w-3 h-3" /></Link>
+              </div>
               {!data.today.allCoreDone && data.today.nextAssessment && (
-                <Link href={action.href} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 transition-colors hover:border-indigo-500/40">
+                <Link href={action.href} className="mq-task-row hover:border-indigo-500/40">
                   <span className="mq-icon-tile w-8 h-8 shrink-0"><Compass className="w-4 h-4 text-indigo-400" /></span>
-                  <span className="flex-1 min-w-0 text-xs text-slate-300 leading-relaxed">{t.todayAssessment.replace("{label}", zhMode ? data.today.nextAssessment.labelZh : data.today.nextAssessment.labelEn)}</span>
+                  <span className="flex-1 min-w-0 text-xs text-slate-300 leading-relaxed">{t.todayAssessment.replace("{label}", zhMode ? data.today.nextAssessment.labelZh : lang === "ja" ? (data.today.nextAssessment.labelJa || data.today.nextAssessment.labelEn) : data.today.nextAssessment.labelEn)}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                 </Link>
               )}
               {data.today.nextLesson && (
-                <Link href={`/growth/courses/${data.today.nextLesson.courseId}`} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 transition-colors hover:border-emerald-500/40">
+                <Link href={`/growth/courses/${data.today.nextLesson.courseId}`} className="mq-task-row hover:border-emerald-500/40">
                   <span className="mq-icon-tile w-8 h-8 shrink-0"><TrendingUp className="w-4 h-4 text-emerald-400" /></span>
                   <span className="flex-1 min-w-0 text-xs text-slate-300 leading-relaxed">{t.todayLesson.replace("{course}", zhMode ? data.today.nextLesson.courseTitleZh : data.today.nextLesson.courseTitleEn).replace("{lesson}", zhMode ? data.today.nextLesson.lessonTitleZh : data.today.nextLesson.lessonTitleEn)}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                 </Link>
               )}
               {data.today.reviewDue && (
-                <Link href="/growth" className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 transition-colors hover:border-amber-500/40">
+                <Link href="/growth" className="mq-task-row hover:border-amber-500/40">
                   <span className="mq-icon-tile w-8 h-8 shrink-0"><CheckCircle2 className="w-4 h-4 text-amber-400" /></span>
                   <span className="flex-1 min-w-0 text-xs text-slate-300 leading-relaxed">{t.todayReview}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                 </Link>
               )}
-              <Link href="/growth" className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 transition-colors hover:border-rose-500/40">
+              <Link href="/growth" className="mq-task-row hover:border-rose-500/40">
                 <span className="mq-icon-tile w-8 h-8 shrink-0"><Sparkles className="w-4 h-4 text-rose-400" /></span>
                 <span className="flex-1 min-w-0 text-xs text-slate-300 leading-relaxed">{data.today.streak === 0 ? t.todayStreakStart : t.todayStreak.replace("{n}", String(data.today.streak))}</span>
                 <ArrowRight className="w-3.5 h-3.5 text-slate-600 shrink-0" />
               </Link>
             </div>
           </div>
+          </div>
+          <div className="lg:col-span-2">
+            <ProactiveCoachPanel />
+          </div>
         </section>
 
-        <section className="mb-8 rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 via-navy-900/80 to-navy-950/80 p-5 md:p-6">
+        <details className="mq-surface rounded-xl p-4 mb-8 group">
+          <summary className="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-slate-200">
+            <span className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-emerald-400" />{t.moreToolsTitle}</span>
+            <span className="text-[10px] font-normal text-slate-500">{t.moreToolsHint}</span>
+          </summary>
+          <div className="mt-4 space-y-6">
+        <section className="rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 via-navy-900/80 to-navy-950/80 p-5 md:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2.5">
               <span className="mq-icon-tile w-8 h-8 shrink-0"><Heart className="w-4 h-4 text-emerald-400" /></span>
@@ -652,24 +874,27 @@ export default function Dashboard() {
           </section>
         )}
 
+          </div>
+        </details>
+
         <section className="mb-8">
           <div className="mq-section-head">
-            <span className="mq-index">01</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
             <TrendingUp className="w-4 h-4 text-emerald-400" />
             <h2 className="text-sm font-semibold">{t.overviewTitle}</h2>
             <span className="mq-eyebrow">{t.journey} {doneCount}/6</span>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <p className="text-xs text-slate-400">{t.overviewNote}</p>
-            <div className="flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5">
-              <button onClick={() => setView("core")} className={"px-3 py-1.5 rounded-md text-xs font-medium transition-colors " + (view === "core" ? "bg-indigo-500 text-white" : "text-slate-400 hover:text-slate-200")}>{t.viewCore}</button>
-              <button onClick={() => setView("all")} className={"px-3 py-1.5 rounded-md text-xs font-medium transition-colors " + (view === "all" ? "bg-indigo-500 text-white" : "text-slate-400 hover:text-slate-200")}>{t.viewAll}</button>
+            <div className="mq-seg">
+              <button onClick={() => setView("core")} aria-pressed={view === "core"}>{t.viewCore}</button>
+              <button onClick={() => setView("all")} aria-pressed={view === "all"}>{t.viewAll}</button>
             </div>
           </div>
 
           <div className="mb-6">
             <div className="mq-section-head mb-3">
-              <span className="mq-index">02</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
               <p className="mq-eyebrow">{t.mainTitle}</p>
               <span className="text-[10px] text-slate-600 ml-auto">{doneCount}/6</span>
             </div>
@@ -677,13 +902,13 @@ export default function Dashboard() {
               {data.assessments.map((a) => {
                 const meta = pillarMeta[a.key] || pillarMeta.bigFive;
                 return (
-                  <Link key={a.key} href={a.done ? a.href : introHref[a.key]} className="mq-surface mq-surface-hover p-4 rounded-xl group">
+                  <Link key={a.key} href={a.done ? a.href : `${introHref[a.key]}/take`} className="mq-surface mq-surface-hover mq-hover-glow p-4 rounded-xl group flex flex-col min-h-[154px]">
                     <div className={"w-9 h-9 rounded-xl flex items-center justify-center mb-3 " + meta.accent}>{meta.icon}</div>
                     <p className="text-xs font-semibold mb-2 text-slate-200">{t[meta.titleKey]}</p>
-                    <div className="mq-progress mb-2">
+                    <div className="mq-progress mb-3 mt-auto">
                       <span className={meta.bar} style={{ width: (a.done ? a.score : 0) + "%" }} />
                     </div>
-                    <p className={"text-[10px] font-mono " + (a.done ? "text-emerald-400" : "text-slate-600")}>{a.done ? Math.round(a.score) + "%" : t.notDone}</p>
+                    <span className="mq-card-status" data-done={a.done}>{a.done ? Math.round(a.score) + "%" : t.notDone}</span>
                   </Link>
                 );
               })}
@@ -693,13 +918,13 @@ export default function Dashboard() {
           {view === "all" && (
           <div>
             <div className="mq-section-head mb-3">
-              <span className="mq-index">03</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
               <p className="mq-eyebrow">{t.extraTitle}</p>
               <span className="text-[10px] text-slate-600 ml-auto">{extraActive}/{extra.length}</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mq-stagger">
               {extra.map((item) => (
-                <Link key={item.label} href={item.href} className="mq-surface mq-surface-hover flex items-center justify-between gap-3 p-4 rounded-xl group">
+                <Link key={item.label} href={item.href} className="mq-surface mq-surface-hover mq-hover-glow flex items-center justify-between gap-3 p-4 rounded-xl group">
                   <span className="min-w-0">
                     <span className={"block text-xs font-medium leading-snug break-words " + (item.active ? "text-slate-200" : "text-slate-500")}>{item.label}</span>
                     <span className={"block text-[10px] font-mono mt-1 " + (item.active ? "text-emerald-400" : "text-slate-600")}>{item.metric || t.notDone}</span>
@@ -715,14 +940,14 @@ export default function Dashboard() {
         {view === "all" && (
         <section className="mb-8">
           <div className="mq-section-head">
-            <span className="mq-index">04</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
             <Sunrise className="w-4 h-4 text-amber-400" />
             <h2 className="text-sm font-semibold">{t.funTitle}</h2>
             <span className="mq-eyebrow">{funDone}/3 · {t.funNote}</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mq-stagger">
             {funTests.map((item) => (
-              <Link key={item.name} href={item.href} className={"mq-surface mq-surface-hover rounded-2xl p-4 group " + (item.done ? "" : "border-dashed")}>
+              <Link key={item.name} href={item.href} className={"mq-surface mq-surface-hover mq-hover-glow rounded-2xl p-4 group " + (item.done ? "" : "border-dashed")}>
                 <div className="flex items-center gap-2 mb-3">
                   <div className={"w-8 h-8 rounded-lg flex items-center justify-center transition-transform group-hover:scale-110 " + item.accent}>{item.icon}</div>
                   <p className="text-sm font-semibold truncate">{item.name}</p>
@@ -737,28 +962,37 @@ export default function Dashboard() {
 
         <section className="mb-8">
           <div className="mq-section-head mb-4">
-            <span className="mq-index">05</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
             <Compass className="w-4 h-4 text-indigo-400" />
             <h2 className="text-sm font-semibold">{t.quickTitle}</h2>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mq-stagger">
-            <Link href="/plan" className="mq-surface mq-surface-hover flex items-center gap-2.5 p-4 rounded-xl border-amber-500/20 group">
+            <Link href="/plan" className="mq-surface mq-surface-hover mq-hover-glow flex items-center gap-2.5 p-4 rounded-xl border-amber-500/20 group">
               <span className="mq-icon-tile w-8 h-8 shrink-0"><Sparkles className="w-4 h-4 text-amber-400" /></span><span className="text-xs font-medium leading-snug break-words min-w-0 flex-1">{t.myPlan}</span><ArrowRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all shrink-0" />
             </Link>
-            <Link href="/assessments" className="mq-surface mq-surface-hover flex items-center gap-2.5 p-4 rounded-xl group">
+            <Link href="/assessments" className="mq-surface mq-surface-hover mq-hover-glow flex items-center gap-2.5 p-4 rounded-xl group">
               <span className="mq-icon-tile w-8 h-8 shrink-0"><Compass className="w-4 h-4 text-indigo-400" /></span><span className="text-xs font-medium leading-snug break-words min-w-0 flex-1">{t.assessmentCenter}</span><ArrowRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all shrink-0" />
             </Link>
-            <Link href="/report/integrated" className="mq-surface mq-surface-hover flex items-center gap-2.5 p-4 rounded-xl border-indigo-500/20 group">
+            <Link href="/report/integrated" className="mq-surface mq-surface-hover mq-hover-glow flex items-center gap-2.5 p-4 rounded-xl border-indigo-500/20 group">
               <span className="mq-icon-tile w-8 h-8 shrink-0"><Sparkles className="w-4 h-4 text-indigo-400" /></span><span className="text-xs font-medium leading-snug break-words min-w-0 flex-1">{t.integrated}</span><ArrowRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all shrink-0" />
             </Link>
-            <Link href="/report/talent" className="mq-surface mq-surface-hover flex items-center gap-2.5 p-4 rounded-xl border-emerald-500/20 group">
+            <Link href="/report/talent" className="mq-surface mq-surface-hover mq-hover-glow flex items-center gap-2.5 p-4 rounded-xl border-emerald-500/20 group">
               <span className="mq-icon-tile w-8 h-8 shrink-0"><Briefcase className="w-4 h-4 text-emerald-400" /></span><span className="text-xs font-medium leading-snug break-words min-w-0 flex-1">{t.talent}</span><ArrowRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" />
             </Link>
-            <Link href="/growth" className="mq-surface mq-surface-hover flex items-center gap-2.5 p-4 rounded-xl border-cyan-500/20 group">
+            <Link href="/growth" className="mq-surface mq-surface-hover mq-hover-glow flex items-center gap-2.5 p-4 rounded-xl border-cyan-500/20 group">
               <span className="mq-icon-tile w-8 h-8 shrink-0"><TrendingUp className="w-4 h-4 text-cyan-400" /></span><span className="text-xs font-medium leading-snug break-words min-w-0 flex-1">{t.growth}</span><ArrowRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all shrink-0" />
             </Link>
-            <Link href="/pricing" className="mq-surface mq-surface-hover flex items-center gap-2.5 p-4 rounded-xl border-pink-500/20 group">
+            <Link href="/pricing" className="mq-surface mq-surface-hover mq-hover-glow flex items-center gap-2.5 p-4 rounded-xl border-pink-500/20 group">
               <span className="mq-icon-tile w-8 h-8 shrink-0"><Crown className="w-4 h-4 text-pink-400" /></span><span className="text-xs font-medium leading-snug break-words min-w-0 flex-1">{data.user.plan === "pro" ? t.membership : t.pricing}</span><ArrowRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-pink-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+            </Link>
+            <Link href="/portfolio" className="mq-surface mq-surface-hover mq-hover-glow flex items-center gap-2.5 p-4 rounded-xl border-emerald-500/20 group">
+              <span className="mq-icon-tile w-8 h-8 shrink-0"><FolderKanban className="w-4 h-4 text-emerald-400" /></span><span className="text-xs font-medium leading-snug break-words min-w-0 flex-1">{t.portfolio}</span><ArrowRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+            </Link>
+            <Link href="/report/cognition" className="mq-surface mq-surface-hover mq-hover-glow flex items-center gap-2.5 p-4 rounded-xl border-cyan-500/20 group">
+              <span className="mq-icon-tile w-8 h-8 shrink-0"><Brain className="w-4 h-4 text-cyan-400" /></span><span className="text-xs font-medium leading-snug break-words min-w-0 flex-1">{t.cognition}</span><ArrowRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+            </Link>
+            <Link href="/timeline" className="mq-surface mq-surface-hover mq-hover-glow flex items-center gap-2.5 p-4 rounded-xl border-indigo-500/20 group">
+              <span className="mq-icon-tile w-8 h-8 shrink-0"><CalendarDays className="w-4 h-4 text-indigo-400" /></span><span className="text-xs font-medium leading-snug break-words min-w-0 flex-1">{t.timeline}</span><ArrowRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all shrink-0" />
             </Link>
           </div>
         </section>

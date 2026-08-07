@@ -1,7 +1,9 @@
 import { db } from "@/lib/db";
 import { computeJobFit } from "@/lib/job-fit";
 import { buildIntegratedInput } from "@/lib/report-input";
+import { buildAbilityProfileForUser } from "@/lib/ability-profile";
 import { isShareExpired } from "@/lib/share";
+import { computeStreak } from "@/lib/growth";
 import ShareProfileView from "./share-view";
 
 function InvalidShare() {
@@ -24,5 +26,38 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
   if (!user) return <InvalidShare />;
 
   const report = computeJobFit(buildIntegratedInput(user.id));
-  return <ShareProfileView name={user.name} sharedAt={share.createdAt} report={report} />;
+  const ability = buildAbilityProfileForUser(user.id);
+  const portfolio = db.portfolio.list(user.id).map((item) => ({
+    id: item.id,
+    title: item.title,
+    description: item.description,
+    evidenceType: item.evidenceType,
+    evidenceUrl: item.evidenceUrl,
+    roleKey: item.roleKey,
+    abilityTags: item.abilityTags,
+    monthsActive: item.monthsActive,
+    outcome: item.outcome,
+    sourceNote: item.sourceNote,
+    updatedAt: item.updatedAt,
+  }));
+  const courseProgress = db.courseProgress.list(user.id);
+  const lessons = db.courseLessonProgress.listAll(user.id);
+  const reviews = db.growthReviews.list(user.id);
+  const activityDays = db.growthActivities.days(user.id);
+  const evidenceChain = {
+    objectiveTasks: [
+      db.nBack.findLatest(user.id),
+      db.processingSpeed.findLatest(user.id),
+      db.taskSwitching.findLatest(user.id),
+      db.cognitiveLab.findLatest(user.id),
+      db.criticalThinking.findLatest(user.id),
+      db.decision.findLatest(user.id),
+    ].filter(Boolean).length,
+    portfolioItems: portfolio.length,
+    coursesDone: courseProgress.filter((p) => p.status === "done").length,
+    lessonsDone: lessons.filter((l) => l.completed).length,
+    reviews: reviews.length,
+    streak: computeStreak(activityDays),
+  };
+  return <ShareProfileView name={user.name} sharedAt={share.createdAt} report={report} ability={ability} portfolio={portfolio} evidenceChain={evidenceChain} />;
 }

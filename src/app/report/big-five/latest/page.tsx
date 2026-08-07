@@ -15,6 +15,7 @@ import { useAuth } from "@/components/providers";
 import ProLockedPanel from "@/components/pro-locked-panel";
 import ReportToc from "@/components/report-toc";
 import AssessmentInfoSection from "@/components/assessment-info-section";
+import ReportActionPanel from "@/components/report-action-panel";
 import NormFootnote from "@/components/norm-footnote";
 import { BIG_FIVE_INFO } from "@/lib/assessment-info";
 import Link from "next/link";
@@ -218,6 +219,7 @@ export default function BigFiveReport() {
         )}
         {!isPro && <ProLockedPanel title={t.proLockedTitle} desc={t.proLockedDesc} cta={t.proLockedCta} />}
         <NormFootnote norm={data.norm} />
+        <ReportActionPanel score={Math.round(bigFiveDimensions.reduce((s, d) => s + (displayScores[d.key] || 3) * 20, 0) / bigFiveDimensions.length)} />
         <AssessmentInfoSection info={BIG_FIVE_INFO} />
       </main>
     </div>

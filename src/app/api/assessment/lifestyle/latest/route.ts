@@ -1,43 +1,31 @@
-import { getSession } from "@/lib/auth";
-import { db, LifestyleRecord } from "@/lib/db";
-import { NextResponse } from "next/server";
+import { asNumber, asString, latestHandler } from "@/lib/assessment-route";
+import { db } from "@/lib/db";
 
-const shape = (r: LifestyleRecord) => ({
-  id: String(r.id),
-  sleepHours: Number(r.sleepHours),
-  sleepQuality: Number(r.sleepQuality),
-  sleepRegular: Number(r.sleepRegular),
-  exerciseDays: Number(r.exerciseDays),
-  moderateMinutes: Number(r.moderateMinutes),
-  vigorousMinutes: Number(r.vigorousMinutes),
-  stepsPerDay: Number(r.stepsPerDay),
-  sedentaryHours: Number(r.sedentaryHours),
-  stressDays: Number(r.stressDays),
-  recoveryQuality: Number(r.recoveryQuality),
-  restBreaks: Number(r.restBreaks),
-  energyAfterWork: Number(r.energyAfterWork),
-  workHours: Number(r.workHours),
-  screenHours: Number(r.screenHours),
-  pressureLevel: Number(r.pressureLevel),
-  sleepScore: Number(r.sleepScore),
-  activityScore: Number(r.activityScore),
-  recoveryScore: Number(r.recoveryScore),
-  loadScore: Number(r.loadScore),
-  energyIndex: Number(r.energyIndex),
-  metMinutes: Number(r.metMinutes),
-  createdAt: String(r.createdAt),
+export const GET = latestHandler({
+  repo: db.lifestyle,
+  fields: [
+    { key: "id", normalize: asString },
+    { key: "sleepHours", normalize: asNumber },
+    { key: "sleepQuality", normalize: asNumber },
+    { key: "sleepRegular", normalize: asNumber },
+    { key: "exerciseDays", normalize: asNumber },
+    { key: "moderateMinutes", normalize: asNumber },
+    { key: "vigorousMinutes", normalize: asNumber },
+    { key: "stepsPerDay", normalize: asNumber },
+    { key: "sedentaryHours", normalize: asNumber },
+    { key: "stressDays", normalize: asNumber },
+    { key: "recoveryQuality", normalize: asNumber },
+    { key: "restBreaks", normalize: asNumber },
+    { key: "energyAfterWork", normalize: asNumber },
+    { key: "workHours", normalize: asNumber },
+    { key: "screenHours", normalize: asNumber },
+    { key: "pressureLevel", normalize: asNumber },
+    { key: "sleepScore", normalize: asNumber },
+    { key: "activityScore", normalize: asNumber },
+    { key: "recoveryScore", normalize: asNumber },
+    { key: "loadScore", normalize: asNumber },
+    { key: "energyIndex", normalize: asNumber },
+    { key: "metMinutes", normalize: asNumber },
+    { key: "createdAt", normalize: asString },
+  ],
 });
-
-export async function GET() {
-  const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const a = db.lifestyle.findLatest(session.id);
-  if (!a) return NextResponse.json({ error: "No assessment" }, { status: 404 });
-  const all = db.lifestyle.findAll(session.id);
-  const prev = all.length > 1 ? all[1] : null;
-  return NextResponse.json({
-    current: shape(a),
-    previous: prev ? shape(prev) : null,
-    totalAssessments: all.length,
-  });
-}

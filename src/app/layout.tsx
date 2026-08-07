@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import type { Viewport } from "next";
 import Script from "next/script";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import SkipLink from "@/components/skip-link";
+import AnalyticsTracker from "@/components/analytics-tracker";
 import { THEME_KEY } from "@/lib/theme-key";
+
+const geistSans = GeistSans;
+const geistMono = GeistMono;
 
 export const metadata: Metadata = {
   title: "MindQuest - Discover Your Potential",
@@ -19,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning className="h-full antialiased">
+    <html lang="en" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning className={`h-full antialiased ${geistSans.variable} ${geistMono.variable}`}>
       <body className="min-h-full flex flex-col">
         <Script
           id="mq-theme-init"
@@ -29,7 +35,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
         <SkipLink />
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <AnalyticsTracker />
+        </Providers>
       </body>
     </html>
   );

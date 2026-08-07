@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { trackEvent } from "@/lib/analytics";
 import { createToken } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/password";
@@ -30,6 +31,7 @@ export async function POST(req: Request) {
   if (!result.ok) return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
   if (result.needsRehash) db.users.updatePassword(user.id, await hashPassword(password));
 
+  trackEvent("login", { userId: user.id });
   const token = await createToken({ id: user.id, name: user.name, email: user.email }, user.sessionVersion);
   const res = NextResponse.json({ success: true });
   res.cookies.set("auth-token", token, {

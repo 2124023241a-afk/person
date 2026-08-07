@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { trackEvent } from "@/lib/analytics";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getStripe } from "@/lib/stripe";
@@ -17,5 +18,6 @@ export async function POST(req: Request) {
     customer: user.stripeCustomerId,
     return_url: `${origin}/pricing`,
   });
+  trackEvent("billing_portal_opened", { userId: session.id });
   return NextResponse.json({ url: portal.url });
 }

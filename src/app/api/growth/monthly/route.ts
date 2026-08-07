@@ -1,9 +1,40 @@
 import { getSession } from "@/lib/auth";
+import { assessmentHistoryRepos } from "@/lib/assessment-collection";
 import { db } from "@/lib/db";
 import { computeStreak, dateKey } from "@/lib/growth";
 import { NextResponse } from "next/server";
 
 const DAYS = 30;
+
+function periodStats(
+  sessionId: string,
+  sinceIso: string,
+  sinceDay: string,
+  beforeIso?: string
+) {
+  const repos = assessmentHistoryRepos();
+  const allAssessments = repos.flatMap((r) => r.findAll(sessionId));
+  const inWindow = (iso: string) =>
+    (!beforeIso || iso < beforeIso) && iso >= sinceIso;
+  const activityDays = db.growthActivities.list(sessionId)
+    .map((a) => a.day)
+    .filter((day) => (!beforeIso || day < beforeIso) && day >= sinceDay);
+  const lessons = db.courseLessonProgress.listAll(sessionId);
+  const goals = db.growthGoals.list(sessionId);
+  const reviews = db.growthReviews.list(sessionId);
+  return {
+    assessmentsInPeriod: allAssessments.filter((a) => inWindow(a.createdAt)).length,
+    assessmentsTotal: allAssessments.length,
+    activeDays: activityDays.length,
+    activityDays: activityDays.sort(),
+    lessonsInPeriod: lessons.filter((l) => l.completed && l.completedAt && inWindow(l.completedAt)).length,
+    lessonsTotal: lessons.filter((l) => l.completed).length,
+    goalsDoneInPeriod: goals.filter((g) => g.status === "done" && g.completedAt && inWindow(g.completedAt)).length,
+    goalsTotal: goals.filter((g) => g.status === "done").length,
+    reviewsInPeriod: reviews.filter((r) => inWindow(r.createdAt)).length,
+    reviewsTotal: reviews.length,
+  };
+}
 
 export async function GET() {
   const session = await getSession();
@@ -12,34 +43,14 @@ export async function GET() {
   const now = Date.now();
   const sinceIso = new Date(now - DAYS * 24 * 60 * 60 * 1000).toISOString();
   const sinceDay = dateKey(new Date(now - DAYS * 24 * 60 * 60 * 1000));
-
-  const repos: Array<{ findAll(userId: string): Array<{ createdAt: string }> }> = [
-    db.bigFive, db.mi, db.cognitive, db.values, db.eq, db.capability, db.mbti,
-    db.resilience, db.lifestyle, db.financial, db.decision, db.sjt, db.criticalThinking,
-    db.disc, db.wellbeing, db.interpersonal, db.risk, db.cognitiveLab, db.chronotype,
-    db.brainDominance, db.learningStyle,
-  ];
-  const allAssessments = repos.flatMap((r) => r.findAll(session.id));
-
-  const activityDays = db.growthActivities.list(session.id)
-    .map((a) => a.day)
-    .filter((day) => day >= sinceDay);
-  const lessons = db.courseLessonProgress.listAll(session.id);
-  const goals = db.growthGoals.list(session.id);
-  const reviews = db.growthReviews.list(session.id);
+  const prevSinceIso = new Date(now - 2 * DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const current = periodStats(session.id, sinceIso, sinceDay);
+  const previous = periodStats(session.id, prevSinceIso, dateKey(new Date(now - 2 * DAYS * 24 * 60 * 60 * 1000)), sinceIso);
 
   return NextResponse.json({
     periodStart: sinceIso,
-    assessmentsInPeriod: allAssessments.filter((a) => a.createdAt >= sinceIso).length,
-    assessmentsTotal: allAssessments.length,
-    activeDays: activityDays.length,
-    activityDays: activityDays.sort(),
     streak: computeStreak(db.growthActivities.days(session.id)),
-    lessonsInPeriod: lessons.filter((l) => l.completed && l.completedAt && l.completedAt >= sinceIso).length,
-    lessonsTotal: lessons.filter((l) => l.completed).length,
-    goalsDoneInPeriod: goals.filter((g) => g.status === "done" && g.completedAt && g.completedAt >= sinceIso).length,
-    goalsTotal: goals.filter((g) => g.status === "done").length,
-    reviewsInPeriod: reviews.filter((r) => r.createdAt >= sinceIso).length,
-    reviewsTotal: reviews.length,
+    ...current,
+    previous,
   });
 }

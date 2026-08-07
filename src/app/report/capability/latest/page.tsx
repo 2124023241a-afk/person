@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppHeader from "@/components/app-header";
 import AssessmentInfoSection from "@/components/assessment-info-section";
+import ReportActionPanel from "@/components/report-action-panel";
 import QualityWarning from "@/components/quality-warning";
 import { CAPABILITY_INFO } from "@/lib/assessment-info";
 import { capabilityDimensions } from "@/lib/questions/capability";
@@ -123,6 +124,8 @@ export default function CapabilityReport() {
   const scores = current as unknown as Record<string, number>;
   const strengths = getCapabilityStrengths(scores, 3);
   const growth = getCapabilityGrowth(scores, 2);
+  const capKeys = ["strength", "endurance", "flexibility", "coordination", "vocabulary", "expression", "comprehension", "planning", "focus", "collaboration", "adaptability"];
+  const capOverall = Math.round((capKeys.reduce((s, k) => s + (scores[k] || 3), 0) / capKeys.length) * 20);
   const sections = [
     { key: "body", title: t.body, icon: <Dumbbell className="w-4 h-4" />, color: "bg-rose-500", dims: capabilityDimensions.filter((d) => d.section === "body") },
     { key: "language", title: t.language, icon: <Languages className="w-4 h-4" />, color: "bg-cyan-500", dims: capabilityDimensions.filter((d) => d.section === "language") },
@@ -244,6 +247,7 @@ export default function CapabilityReport() {
           </section>
         )}
 
+        <ReportActionPanel score={capOverall} />
         <AssessmentInfoSection info={CAPABILITY_INFO} />
       </main>
     </div>

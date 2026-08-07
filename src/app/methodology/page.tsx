@@ -9,6 +9,7 @@ import {
   BIG_FIVE_INFO,
   BRAIN_DOMINANCE_INFO,
   CAPABILITY_INFO,
+  CHARACTER_STRENGTHS_INFO,
   CHRONOTYPE_INFO,
   COGNITIVE_INFO,
   COGNITIVE_LAB_INFO,
@@ -16,18 +17,23 @@ import {
   EQ_INFO,
   FINANCIAL_INFO,
   INTERPERSONAL_INFO,
+  JUNGIAN_INFO,
   LEARNING_STYLE_INFO,
   LIFESTYLE_INFO,
   MBTI_INFO,
   MI_INFO,
+  N_BACK_INFO,
+  PROCESSING_SPEED_INFO,
   RESILIENCE_INFO,
   RISK_INFO,
   SJT_INFO,
+  TASK_SWITCHING_INFO,
   VALUES_INFO,
   WELLBEING_INFO,
 } from "@/lib/assessment-info";
 import { assessmentInfoZh } from "@/lib/assessment-info";
 import { assessmentInfoJa } from "@/lib/assessment-info-ja";
+import type { ValidationItem } from "@/lib/validation";
 import { BookOpen, CheckCircle2, FileText, FlaskConical, Scale, ShieldCheck } from "lucide-react";
 
 const zh = {
@@ -64,6 +70,14 @@ const zh = {
   terms: "服务条款",
   data: "数据处理",
   evidence: "证据透明",
+  validationStatus: "验证状态",
+  validationSamples: "样本 {n}/{target}",
+  validationReliability: "信度 {n}",
+  validationRetest: "重测信度 {n} · {p} 组",
+  statusDraft: "草稿",
+  statusNeedsData: "待积累数据",
+  statusReviewed: "已审核",
+  statusExpert: "专家已审",
 };
 
 const en: typeof zh = {
@@ -100,6 +114,14 @@ const en: typeof zh = {
   terms: "Terms",
   data: "Data",
   evidence: "Evidence transparency",
+  validationStatus: "Validation status",
+  validationSamples: "Samples {n}/{target}",
+  validationReliability: "Reliability {n}",
+  validationRetest: "Retest r={n} · {p} pairs",
+  statusDraft: "Draft",
+  statusNeedsData: "Needs data",
+  statusReviewed: "Reviewed",
+  statusExpert: "Expert reviewed",
 };
 
 const ja: typeof zh = {
@@ -136,6 +158,14 @@ const ja: typeof zh = {
   terms: "利用規約",
   data: "データの取り扱い",
   evidence: "エビデンスの透明性",
+  validationStatus: "検証ステータス",
+  validationSamples: "サンプル {n}/{target}",
+  validationReliability: "信頼性 {n}",
+  validationRetest: "再テスト信頼性 {n} · {p}ペア",
+  statusDraft: "下書き",
+  statusNeedsData: "データ待ち",
+  statusReviewed: "レビュー済み",
+  statusExpert: "専門家レビュー済み",
 };
 
 const allInfo: Array<{ key: string; info: AssessmentInfo }> = [
@@ -158,10 +188,15 @@ const allInfo: Array<{ key: string; info: AssessmentInfo }> = [
   { key: "chronotype", info: CHRONOTYPE_INFO },
   { key: "brain-dominance", info: BRAIN_DOMINANCE_INFO },
   { key: "learning-style", info: LEARNING_STYLE_INFO },
+  { key: "character-strengths", info: CHARACTER_STRENGTHS_INFO },
+  { key: "n-back", info: N_BACK_INFO },
+  { key: "processing-speed", info: PROCESSING_SPEED_INFO },
+  { key: "task-switching", info: TASK_SWITCHING_INFO },
+  { key: "jungian", info: JUNGIAN_INFO },
 ];
 
 const kindOf = (key: string): "self-report" | "objective" | "benchmark" => {
-  if (key === "cognitive" || key === "cognitive-lab" || key === "decision") return "objective";
+  if (key === "cognitive" || key === "cognitive-lab" || key === "decision" || key === "n-back" || key === "processing-speed" || key === "task-switching") return "objective";
   if (key === "lifestyle" || key === "financial") return "benchmark";
   return "self-report";
 };
@@ -170,6 +205,7 @@ export default function MethodologyPage() {
   const t = useI18n(zh, en, ja);
   const { lang } = useLang();
   const [normsCount, setNormsCount] = useState<number | null>(null);
+  const [validationByKey, setValidationByKey] = useState<Record<string, ValidationItem>>({});
 
   useEffect(() => {
     fetch("/api/norms")
@@ -179,6 +215,24 @@ export default function MethodologyPage() {
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    fetch("/api/validation")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && Array.isArray(d.items)) {
+          const next: Record<string, ValidationItem> = {};
+          for (const item of d.items) next[item.key] = item;
+          setValidationByKey(next);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const statusLabel = (status: string) =>
+    status === "reviewed" ? t.statusReviewed :
+    status === "expert_reviewed" ? t.statusExpert :
+    status === "needs_data" ? t.statusNeedsData : t.statusDraft;
 
   return (
     <div className="min-h-screen bg-navy-950 text-white">
@@ -221,12 +275,30 @@ export default function MethodologyPage() {
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-sm font-semibold text-slate-100">{i.name}</span>
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-400 border border-slate-500/20 shrink-0">{kindText}</span>
+                      {validationByKey[key] && (
+                        <span className={"text-[10px] px-1.5 py-0.5 rounded border shrink-0 " + (validationByKey[key].status === "expert_reviewed" ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/25" : validationByKey[key].status === "reviewed" ? "bg-cyan-500/15 text-cyan-400 border-cyan-500/25" : "bg-amber-500/10 text-amber-400 border-amber-500/20")}>
+                          {statusLabel(validationByKey[key].status)}
+                        </span>
+                      )}
                     </div>
                     <p className="text-[11px] text-slate-500 truncate">{i.subtitle}</p>
                   </div>
                   <FileText className="w-4 h-4 text-slate-500 group-open:text-indigo-400 shrink-0" />
                 </summary>
                 <div className="px-5 pb-5 space-y-4 text-xs text-slate-400 leading-relaxed">
+                  {validationByKey[key] && (
+                    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
+                      <p className="flex items-center gap-1.5 text-slate-300 font-medium mb-1.5"><FlaskConical className="w-3.5 h-3.5 text-violet-400" />{t.validationStatus}</p>
+                      <p className="text-slate-400">{t.validationSamples.replace("{n}", String(validationByKey[key].sampleSize)).replace("{target}", String(validationByKey[key].sampleTarget))}</p>
+                      {validationByKey[key].reliability != null && (
+                        <p className="text-slate-400 mt-1">{t.validationReliability.replace("{n}", String(validationByKey[key].reliability))}</p>
+                      )}
+                      {validationByKey[key].retest?.reliability != null && (
+                        <p className="text-slate-400 mt-1">{t.validationRetest.replace("{n}", String(validationByKey[key].retest.reliability)).replace("{p}", String(validationByKey[key].retest.pairs))}</p>
+                      )}
+                      {validationByKey[key].review?.notes && <p className="text-slate-500 mt-1">{validationByKey[key].review.notes}</p>}
+                    </div>
+                  )}
                   <div>
                     <p className="flex items-center gap-1.5 text-slate-300 font-medium mb-1"><BookOpen className="w-3.5 h-3.5" />{t.framework}</p>
                     <p>{i.framework}</p>

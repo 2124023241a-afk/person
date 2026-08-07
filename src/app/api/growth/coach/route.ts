@@ -4,6 +4,7 @@ import { buildIntegratedInput } from "@/lib/report-input";
 import { computeJobFit } from "@/lib/job-fit";
 import { recommendCourses } from "@/lib/courses";
 import { getResilienceGrowth } from "@/lib/resilience-report";
+import { getCharacterStrengthsGrowth, getCharacterStrengthsInsights } from "@/lib/character-strengths-report";
 import { callCoachLLM, getCoachLLMConfig, type CoachContext } from "@/lib/coach-llm";
 import { buildPersonalPlan } from "@/lib/plan";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -51,6 +52,7 @@ export async function POST(req: Request) {
   const chronotype = db.chronotype.findLatest(session.id);
   const brainDominance = db.brainDominance.findLatest(session.id);
   const learningStyle = db.learningStyle.findLatest(session.id);
+  const characterStrengths = db.characterStrengths.findLatest(session.id);
   const goals = db.growthGoals.list(session.id);
   const progress = db.courseProgress.list(session.id);
   const streak = db.growthActivities.streak(session.id);
@@ -81,6 +83,12 @@ export async function POST(req: Request) {
   const gap = report.profileGaps[0];
   const topRole = report.roles[0];
   const topCourse = courses[0];
+  const characterTop = characterStrengths
+    ? getCharacterStrengthsInsights(characterStrengths as unknown as Record<string, number>, 3)
+    : [];
+  const characterGrowth = characterStrengths
+    ? getCharacterStrengthsGrowth(characterStrengths as unknown as Record<string, number>, 2)
+    : [];
   const styleZh: Record<string, string> = {
     competing: "竞争",
     collaborating: "协作",
@@ -269,6 +277,12 @@ export async function POST(req: Request) {
           kinestheticScore: learningStyle.kinestheticScore,
         }
       : null,
+    characterStrengths: characterStrengths
+      ? {
+          top: characterTop.map((s) => ({ labelEn: s.labelEn, labelZh: s.labelZh, labelJa: s.labelJa, score: s.score })),
+          growth: characterGrowth.map((s) => ({ labelEn: s.labelEn, labelZh: s.labelZh, labelJa: s.labelJa, score: s.score })),
+        }
+      : null,
   };
 
   let llmAnswer: string | null = null;
@@ -344,6 +358,14 @@ export async function POST(req: Request) {
     answer = resilienceGrowth
       ? text(`${resilienceGrowth.titleEn} is your lowest resilience dimension. ${resilienceGrowth.actionsEn[0]}`, `${resilienceGrowth.titleZh} 是你的韧性弱项。${resilienceGrowth.actionsZh[0]}`, `${resilienceGrowth.titleEn}が最も低いレジリエンス領域です。${resilienceGrowth.actionsEn[0]}`)
       : text("Complete the Growth & Resilience profile first, then I can target your weakest dimension.", "先完成成长韧性档案，我才能针对你最弱的维度给建议。", "まず「成長とレジリエンス」プロフィールを完了すると、最も弱い領域を特定できます。");
+  } else if (/character|品格|強み/.test(lower)) {
+    answer = characterStrengths
+      ? text(
+          `Your signature strengths are ${characterTop.map((s) => s.labelEn).join(", ")}. ${characterGrowth[0] ? `The most useful practice target is ${characterGrowth[0].labelEn}: ${characterGrowth[0].actionEn}` : "Keep applying your strengths in real tasks."}`,
+          `你的核心优势是：${characterTop.map((s) => s.labelZh).join("、")}。${characterGrowth[0] ? `最值得练习的是「${characterGrowth[0].labelZh}」：${characterGrowth[0].actionZh}` : "继续在真实任务中运用你的优势。"}`,
+          `主な強みは${characterTop.map((s) => s.labelJa).join("、")}です。${characterGrowth[0] ? `練習に最適なのは「${characterGrowth[0].labelJa}」：${characterGrowth[0].actionJa}` : "実際のタスクで強みを活かしましょう。"}`
+        )
+      : text("Complete the Character Strengths assessment first, then I can reflect your signature strengths.", "先完成品格优势测评，我才能帮你回看核心优势。", "まず品格の強みテストを完了すると、主な強みを振り返れます。");
   } else if (/strength|strong|优势|强项|擅长/.test(lower)) {
     answer = text(
       strength ? `Your signature strengths: ${report.profileStrengths.slice(0, 3).map((s) => s.labelEn).join(", ")}. Use your top strength on one important task this week.` : "Complete assessments first so I can name your signature strengths.",
@@ -396,6 +418,14 @@ export async function POST(req: Request) {
           `主な働き方スタイルは${disc.dominant}、副次は${disc.secondary}です（D ${Math.round(disc.d)} I ${Math.round(disc.i)} S ${Math.round(disc.s)} C ${Math.round(disc.c)}）。${disc.balance < 50 ? "1つのスタイルが強いです。状況に応じて反対のスタイルも練習しましょう。" : "スタイルのバランスは良いです。主スタイルで活力を保ち、副次スタイルで柔軟性を出しましょう。"}`
         )
       : text("Complete the DISC assessment first, then I can read your work style.", "先完成 DISC 工作风格测评，我才能读取你的工作风格。", "まず「DISC」アセスメントを完了すると、働き方スタイルを読み取れます。");
+  } else if (/strength|character|品格|強み/.test(lower)) {
+    answer = characterStrengths
+      ? text(
+          `Your signature strengths are ${characterTop.map((s) => s.labelEn).join(", ")}. ${characterGrowth[0] ? `The most useful practice target is ${characterGrowth[0].labelEn}: ${characterGrowth[0].actionEn}` : "Keep applying your strengths in real tasks."}`,
+          `你的核心优势是：${characterTop.map((s) => s.labelZh).join("、")}。${characterGrowth[0] ? `最值得练习的是「${characterGrowth[0].labelZh}」：${characterGrowth[0].actionZh}` : "继续在真实任务中运用你的优势。"}`,
+          `主な強みは${characterTop.map((s) => s.labelJa).join("、")}です。${characterGrowth[0] ? `練習に最適なのは「${characterGrowth[0].labelJa}」：${characterGrowth[0].actionJa}` : "実際のタスクで強みを活かしましょう。"}`
+        )
+      : text("Complete the Character Strengths assessment first, then I can reflect your signature strengths.", "先完成品格优势测评，我才能帮你回看核心优势。", "まず品格の強みテストを完了すると、主な強みを振り返れます。");
   } else if (/chronotype|brain dominance|learning style|morning|evening|昼夜|左右脑|学习风格|朝型|夜型|脳|学習スタイル/.test(lower)) {
     answer = text(
       `${chronotype ? `Your chronotype is ${chronotype.type} (${Math.round(chronotype.score)}). ` : ""}${brainDominance ? `Brain preference: ${brainDominance.type} (left ${Math.round(brainDominance.leftScore)}, right ${Math.round(brainDominance.rightScore)}). ` : ""}${learningStyle ? `Learning style: ${learningStyle.type} (visual ${Math.round(learningStyle.visualScore)}, auditory ${Math.round(learningStyle.auditoryScore)}, kinesthetic ${Math.round(learningStyle.kinestheticScore)}).` : "Complete the fun self-knowledge tests first, then I can reflect your preferences back."}`,

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { trackEvent } from "@/lib/analytics";
 import { createToken } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { hashPassword, validatePassword } from "@/lib/password";
@@ -25,6 +26,8 @@ export async function POST(req: Request) {
       db.users.startTrial(user.id, 7);
       db.users.startTrial(referrer.id, 7);
     }
+    trackEvent("register", { userId: user.id, meta: { referral: Boolean(referrer) } });
+    if (referrer) trackEvent("referral_signup", { userId: user.id, meta: { referrerId: referrer.id } });
     const token = await createToken({ id: user.id, name: user.name, email: user.email }, user.sessionVersion);
     const res = NextResponse.json({ success: true }, { status: 201 });
     res.cookies.set("auth-token", token, {

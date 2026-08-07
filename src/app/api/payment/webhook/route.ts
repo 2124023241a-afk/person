@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import { NextResponse } from "next/server";
+import { trackEvent } from "@/lib/analytics";
 import { db } from "@/lib/db";
 import { getStripe } from "@/lib/stripe";
 
@@ -63,5 +64,6 @@ export async function POST(req: Request) {
     }
   }
 
+  trackEvent("subscription_updated", { meta: { type: event.type } });
   return NextResponse.json({ received: true });
 }

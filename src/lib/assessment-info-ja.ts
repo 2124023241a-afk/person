@@ -429,6 +429,106 @@ export const LEARNING_STYLE_INFO_JA: AssessmentInfo = {
   disclaimer: DISCLAIMER_JA,
 };
 
+export const CHARACTER_STRENGTHS_INFO_JA: AssessmentInfo = {
+  key: "character-strengths",
+  name: "品格の強み",
+  subtitle: "VIA発想の24の強み",
+  framework: "VIA品格強み分類：知恵・勇気・人間性・正義・節制・超越の6美徳に基づく24の強み",
+  items: "オリジナルの自己報告50項目：24の強みそれぞれ2項目に加え、注意チェック2項目を含む5段階評価。",
+  scoring: "各強みは2項目の平均を0-100に換算。レポートでは上位の強みと、練習対象となる下位の成長項目を提示します。",
+  validity: "VIA分類とポジティブ心理学の品格強み研究に着想を得ています。項目はMindQuestのオリジナル改変であり、商用VIA検査ではありません。結果は現在の自己認識を反映し、振り返りと目標設定に適しています。",
+  limitations: [
+    "自己報告は社会的望ましさと自己認識の影響を受けます。",
+    "2項目の短縮版は簡易スクリーニングであり、完全版VIAではありません。",
+    "強みは伸ばすことができ、結果は固定された特性ではありません。",
+  ],
+  references: [
+    "Peterson, C., & Seligman, M. E. P. (2004). Character Strengths and Virtues: A Handbook and Classification.",
+    "Niemiec, R. M. (2018). Character Strengths Interventions: A Field Guide for Practitioners.",
+  ],
+  disclaimer: DISCLAIMER_JA,
+};
+
+export const N_BACK_INFO_JA: AssessmentInfo = {
+  key: "n-back",
+  name: "作業記憶 N-Back",
+  subtitle: "2-Back 客観タスク",
+  framework: "N-back 作業記憶更新パラダイム（Kirchner, 1958；Jaeggi et al., 2008）",
+  items: "練習3試行＋本番24試行：文字を1つずつ表示し、2つ前の文字と同じか判断します。",
+  scoring: "正答率、シグナル検出 d-prime、平均反応時間を組み合わせてスコアを算出します。",
+  validity: "N-back は作業記憶と実行更新の分野で広く使われる実験パラダイムです。これは簡易スクリーニング版であり、臨床認知評価ではありません。",
+  limitations: [
+    "試行数が少なく信頼性に限界があります。",
+    "注意力、疲労、戦略が成績に影響します。",
+    "単独では臨床や正式な採用判断に使用できません。",
+  ],
+  references: [
+    "Kirchner, W. K. (1958). Age differences in short-term retention of rapidly changing information.",
+    "Jaeggi, S. M., et al. (2008). Improving fluid intelligence with training on working memory.",
+  ],
+  disclaimer: DISCLAIMER_JA,
+};
+
+export const PROCESSING_SPEED_INFO_JA: AssessmentInfo = {
+  key: "processing-speed",
+  name: "処理速度と一貫性",
+  subtitle: "知覚速度 路 反応安定性",
+  framework: "知覚速度と反応一貫性のパラダイム（数字・記号の消去課題、反応時間変動性）",
+  items: "練習3試行＋本番24試行：最初に目標の記号を表示し、次に6つの記号を表示します。目標が含まれるかをできるだけ速く判断し、毎試行の反応時間を記録します。",
+  scoring: "正答率（50%）、平均反応時間に基づく速度スコア（30%）、試行内の反応時間変動に基づく一貫性スコア（20%）を組み合わせます。",
+  validity: "処理速度と個人内の反応時間変動性は、確立された認知パフォーマンスの構成概念です。これは簡易スクリーニング版であり、疲労・注意力・方略・端末の影響を受けます。",
+  limitations: [
+    "試行数が少なく信頼性に限界があります。",
+    "端末、ネットワーク、練習効果が反応時間に影響します。",
+    "単独では臨床や正式な採用判断に使用できません。",
+  ],
+  references: [
+    "Jensen, A. R. (2006). Clocking the Mind: Mental Chronometry and Individual Differences.",
+    "MacDonald, S. W. S., Nyberg, L., & Bäckman, L. (2006). Intra-individual variability in behavior: Links to brain structure, cognition, and aging.",
+  ],
+  disclaimer: DISCLAIMER_JA,
+};
+
+export const TASK_SWITCHING_INFO_JA: AssessmentInfo = {
+  key: "task-switching",
+  name: "タスク切替",
+  subtitle: "認知的柔軟性 路 切替コスト",
+  framework: "キュー付きタスク切替パラダイム（Monsell, 2003；Rogers & Monsell, 1995）。2つの判断ルール間の切替コストを測定します。",
+  items: "練習3試行＋本番40試行：色分けされた「偶数・奇数」と「5より小さい・以上」のルールを交互に切り替えて1桁の数字を判断し、毎試行の反応時間を記録します。",
+  scoring: "正答率（60%）、平均反応時間に基づく速度スコア（20%）、切替コストに基づく効率スコア（20%）を組み合わせます。切替コストが低いほど柔軟にルールを切り替えられます。",
+  validity: "タスク切替は認知的柔軟性と実行制御の中核的な指標です。この簡易版はルール切替の効率を推定します。練習、疲労、方略が結果に影響します。",
+  limitations: [
+    "短い課題では切替コストの推定値にノイズがあります。",
+    "注意力、読解速度、方略が成績に影響します。",
+    "単独では臨床や正式な採用判断に使用できません。",
+  ],
+  references: [
+    "Rogers, R. D., & Monsell, S. (1995). Costs of a predictible switch between simple cognitive tasks.",
+    "Monsell, S. (2003). Task switching.",
+  ],
+  disclaimer: DISCLAIMER_JA,
+};
+
+export const JUNGIAN_INFO_JA: AssessmentInfo = {
+  key: "jungian",
+  name: "ユング認知機能テスト",
+  subtitle: "8つの認知機能 路 主機能と盲点",
+  framework: "ユング心理学の8つの認知機能（Ni、Ne、Si、Se、Ti、Te、Fi、Fe）と、内向/外向・知覚/判断の態度軸",
+  items: "オリジナル自記式40問、各機能5問、5段階同意尺度。",
+  scoring: "各機能は項目平均を0-100に換算。主機能・補助機能・盲点は8つの得点順位から判定し、態度スコアは内向/外向・知覚/判断のグループ平均から算出します。",
+  validity: "ユングの『心理類型』と現代の認知機能モデル（Beebeのモデルを含む）に着想を得たオリジナル自記式の適応です。現在の好みや習慣を表すもので、臨床分類や認定されたタイプ尺度ではありません。",
+  limitations: [
+    "自記式の回答は、現在の気分や状況、自己概念の影響を受けます。",
+    "項目はオリジナルの適応であり、検証済みの商業尺度ではありません。",
+    "認知機能のラベルは地図であり、固定されたアイデンティティではありません。",
+  ],
+  references: [
+    "Jung, C. G. (1921). Psychological Types.",
+    "Beebe, J. (2006). Evolving the eight-function model.",
+  ],
+  disclaimer: DISCLAIMER_JA,
+};
+
 export const assessmentInfoJa: Record<string, AssessmentInfo> = {
   "big-five": BIG_FIVE_INFO_JA,
   "multiple-intelligence": MI_INFO_JA,
@@ -451,4 +551,9 @@ export const assessmentInfoJa: Record<string, AssessmentInfo> = {
   chronotype: CHRONOTYPE_INFO_JA,
   "brain-dominance": BRAIN_DOMINANCE_INFO_JA,
   "learning-style": LEARNING_STYLE_INFO_JA,
+  "character-strengths": CHARACTER_STRENGTHS_INFO_JA,
+  "n-back": N_BACK_INFO_JA,
+  "processing-speed": PROCESSING_SPEED_INFO_JA,
+  "task-switching": TASK_SWITCHING_INFO_JA,
+  "jungian": JUNGIAN_INFO_JA,
 };

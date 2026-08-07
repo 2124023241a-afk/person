@@ -22,6 +22,7 @@ import {
   Gauge,
   GraduationCap,
   HeartHandshake,
+  FolderKanban,
   Lock,
   Puzzle,
   Ruler,
@@ -106,6 +107,18 @@ interface CognitiveLabData {
   done: boolean;
   overallScore: number;
 }
+interface NBackData {
+  done: boolean;
+  score: number;
+}
+interface ProcessingSpeedData {
+  done: boolean;
+  score: number;
+}
+interface TaskSwitchingData {
+  done: boolean;
+  score: number;
+}
 interface ChronotypeData {
   done: boolean;
   score: number;
@@ -123,6 +136,10 @@ interface LearningStyleData {
   auditoryScore: number;
   kinestheticScore: number;
   type: string;
+}
+interface CharacterStrengthsData {
+  done: boolean;
+  top: Array<{ labelEn: string; labelZh: string; labelJa: string; score: number }>;
 }
 interface OverviewData {
   user: { name: string; email: string; plan: "free" | "pro"; isTrial?: boolean; trialEndsAt?: string | null; stripeStatus?: string | null };
@@ -142,9 +159,14 @@ interface OverviewData {
   interpersonal: InterpersonalData;
   risk: RiskData;
   cognitiveLab: CognitiveLabData;
+  nBack: NBackData;
+  processingSpeed: ProcessingSpeedData;
+  taskSwitching: TaskSwitchingData;
+  jungian: { done: boolean; dominant: string; secondary: string; blindSpot: string; functionOrder: string };
   chronotype: ChronotypeData;
   brainDominance: BrainDominanceData;
   learningStyle: LearningStyleData;
+  characterStrengths: CharacterStrengthsData;
   talent: TalentRow[];
   growth: { inProgress: number; done: number; saved: number };
   shareActive: boolean;
@@ -188,6 +210,9 @@ const zh = {
   privacyTitle: "数据与隐私",
   exportData: "导出数据",
   deleteAccount: "删除账号",
+  portfolioTitle: "作品集证据",
+  portfolioDesc: "用可验证的项目、证书和成果链接支撑企业分享中的能力画像。",
+  portfolioCta: "管理作品集",
   normsTitle: "贡献平台常模",
   normsDesc: "允许 MindQuest 匿名使用你的测评分数改进百分位常模。不会分享邮箱或原始答案。",
   normsOn: "已开启贡献",
@@ -219,6 +244,9 @@ const zh = {
   decisionCtaStart: "去评估",
   sjtName: "工作情境判断",
   criticalThinkingName: "批判性思维",
+  nBackName: "工作记忆 N-Back",
+  processingSpeedName: "处理速度与一致性",
+  taskSwitchingName: "任务切换",
   discName: "工作风格",
   sjtCta: "查看情境报告",
   sjtCtaStart: "去评估",
@@ -260,6 +288,11 @@ const zh = {
   snapshotChrono: "生物钟",
   snapshotBrain: "左右脑",
   snapshotLearn: "学习风格",
+  snapshotCharacter: "核心优势",
+  characterTitle: "品格优势",
+  jungianName: "荣格认知功能",
+  characterCta: "查看品格优势报告",
+  characterCtaStart: "去测评",
   snapshotNotDone: "未测",
   extraTitle: "补充档案",
   labTitle: "客观实验室",
@@ -304,6 +337,9 @@ const en: typeof zh = {
   privacyTitle: "Data & Privacy",
   exportData: "Export Data",
   deleteAccount: "Delete Account",
+  portfolioTitle: "Portfolio Evidence",
+  portfolioDesc: "Support your enterprise ability profile with verifiable projects, certificates, and outcome links.",
+  portfolioCta: "Manage Portfolio",
   normsTitle: "Contribute to Platform Norms",
   normsDesc: "Allow MindQuest to use your assessment scores anonymously to improve percentile norms. Email and raw answers are never shared.",
   normsOn: "Contributing",
@@ -335,6 +371,9 @@ const en: typeof zh = {
   decisionCtaStart: "Start assessment",
   sjtName: "Workplace SJT",
   criticalThinkingName: "Critical Thinking",
+  nBackName: "Working Memory N-Back",
+  processingSpeedName: "Processing Speed & Consistency",
+  taskSwitchingName: "Task Switching",
   discName: "Work Style",
   sjtCta: "View SJT report",
   sjtCtaStart: "Start assessment",
@@ -376,6 +415,11 @@ const en: typeof zh = {
   snapshotChrono: "Chronotype",
   snapshotBrain: "Brain",
   snapshotLearn: "Learning",
+  snapshotCharacter: "Signature",
+  characterTitle: "Character Strengths",
+  jungianName: "Jungian Functions",
+  characterCta: "View strengths report",
+  characterCtaStart: "Take assessment",
   snapshotNotDone: "Not taken",
   extraTitle: "Complementary Profiles",
   labTitle: "Objective Lab",
@@ -420,6 +464,9 @@ const ja: typeof zh = {
   privacyTitle: "データとプライバシー",
   exportData: "データをエクスポート",
   deleteAccount: "アカウントを削除",
+  portfolioTitle: "ポートフォリオ証拠",
+  portfolioDesc: "検証可能なプロジェクト・資格・成果リンクで企業向け能力プロフィールを裏付けます。",
+  portfolioCta: "ポートフォリオを管理",
   normsTitle: "プラットフォーム常模に貢献",
   normsDesc: "MindQuestがあなたのテストスコアを匿名で使用してパーセンタイル常模を改善することを許可します。メールや生の回答が共有されることはありません。",
   normsOn: "貢献中",
@@ -451,6 +498,9 @@ const ja: typeof zh = {
   decisionCtaStart: "評価を始める",
   sjtName: "職場の状況判断",
   criticalThinkingName: "批判的思考",
+  nBackName: "作業記憶 N-Back",
+  processingSpeedName: "処理速度と一貫性",
+  taskSwitchingName: "タスク切替",
   discName: "行動スタイル",
   sjtCta: "SJTレポートを見る",
   sjtCtaStart: "評価を始める",
@@ -492,6 +542,11 @@ const ja: typeof zh = {
   snapshotChrono: "クロノタイプ",
   snapshotBrain: "右脳・左脳",
   snapshotLearn: "学習スタイル",
+  snapshotCharacter: "主な強み",
+  characterTitle: "品格の強み",
+  jungianName: "ユング認知機能",
+  characterCta: "強みレポートを見る",
+  characterCtaStart: "テストを受ける",
   snapshotNotDone: "未受験",
   extraTitle: "補完プロフィール",
   labTitle: "客観ラボ",
@@ -531,16 +586,17 @@ const resLabelsZh: Record<string, string> = { growthMindset: "心态", learningA
 const lifeOrder = ["sleepScore", "activityScore", "recoveryScore", "loadScore"];
 const lifeLabelsEn: Record<string, string> = { sleepScore: "Sleep", activityScore: "Activity", recoveryScore: "Recovery", loadScore: "Load" };
 const lifeLabelsZh: Record<string, string> = { sleepScore: "睡眠", activityScore: "活动", recoveryScore: "恢复", loadScore: "负荷" };
-const conflictStyleLabel = (key: string, zhMode: boolean) => {
-  const labels: Record<string, { en: string; zh: string }> = {
-    competing: { en: "Competing", zh: "竞争" },
-    collaborating: { en: "Collaborating", zh: "协作" },
-    compromising: { en: "Compromising", zh: "折中" },
-    avoiding: { en: "Avoiding", zh: "回避" },
-    accommodating: { en: "Accommodating", zh: "迁就" },
+const lifeLabelsJa: Record<string, string> = { sleepScore: "睡眠", activityScore: "活動", recoveryScore: "回復", loadScore: "負荷" };
+const conflictStyleLabel = (key: string, zhMode: boolean, jaMode: boolean) => {
+  const labels: Record<string, { en: string; zh: string; ja: string }> = {
+    competing: { en: "Competing", zh: "竞争", ja: "競争" },
+    collaborating: { en: "Collaborating", zh: "协作", ja: "協働" },
+    compromising: { en: "Compromising", zh: "折中", ja: "妥協" },
+    avoiding: { en: "Avoiding", zh: "回避", ja: "回避" },
+    accommodating: { en: "Accommodating", zh: "迁就", ja: "同調" },
   };
   const item = labels[key];
-  return item ? (zhMode ? item.zh : item.en) : key;
+  return item ? (zhMode ? item.zh : jaMode ? item.ja : item.en) : key;
 };
 
 function Skeleton() {
@@ -688,23 +744,27 @@ export default function ProfileOverviewPage() {
   const gaps = [...doneRows].sort((a, b) => a.score - b.score).slice(0, 2);
   const initials = Array.from(data.user.name.trim() || "U")[0];
   const extraDone = [Boolean(data.mbti), data.resilience.done, data.lifestyle.done].filter(Boolean).length;
-  const labDone = [data.decision.done, data.sjt.done, data.cognitiveLab.done, data.criticalThinking.done].filter(Boolean).length;
-  const archiveDone = [data.wellbeing.done, data.interpersonal.done, data.risk.done, data.disc.done, data.financial.done].filter(Boolean).length;
+  const labDone = [data.decision.done, data.sjt.done, data.cognitiveLab.done, data.criticalThinking.done, data.nBack.done, data.processingSpeed.done, data.taskSwitching.done].filter(Boolean).length;
+  const archiveDone = [data.wellbeing.done, data.interpersonal.done, data.risk.done, data.disc.done, data.financial.done, data.jungian.done].filter(Boolean).length;
   const archiveCoreDone = [data.wellbeing.done, data.interpersonal.done, data.risk.done].filter(Boolean).length;
   const funDone = [data.chronotype.done, data.brainDominance.done, data.learningStyle.done].filter(Boolean).length;
   const coreDone = data.assessments.filter((a) => a.done).length;
   const trialDays = data.user.trialEndsAt && now ? Math.max(0, Math.ceil((new Date(data.user.trialEndsAt).getTime() - now) / 86400000)) : 0;
-  const totalDone = coreDone + labDone + archiveDone + extraDone + funDone;
+  const totalDone = coreDone + labDone + archiveDone + extraDone + funDone + (data.characterStrengths.done ? 1 : 0);
   const snapshotChips = [
     { label: t.snapshotMbti, value: data.mbti ? data.mbti.type : null, href: data.mbti ? "/report/mbti/latest" : "/assessment/mbti", icon: <Puzzle className="w-3.5 h-3.5" />, accent: "text-purple-400 bg-purple-500/10 border-purple-500/20" },
     { label: t.snapshotChrono, value: data.chronotype.done ? funTypeLabel("chronotype", data.chronotype.type, lang) : null, href: data.chronotype.done ? "/report/chronotype/latest" : "/assessment/chronotype", icon: <Sunrise className="w-3.5 h-3.5" />, accent: "text-amber-400 bg-amber-500/10 border-amber-500/20" },
     { label: t.snapshotBrain, value: data.brainDominance.done ? funTypeLabel("brain", data.brainDominance.type, lang) : null, href: data.brainDominance.done ? "/report/brain-dominance/latest" : "/assessment/brain-dominance", icon: <Brain className="w-3.5 h-3.5" />, accent: "text-cyan-400 bg-cyan-500/10 border-cyan-500/20" },
     { label: t.snapshotLearn, value: data.learningStyle.done ? funTypeLabel("learning", data.learningStyle.type, lang) : null, href: data.learningStyle.done ? "/report/learning-style/latest" : "/assessment/learning-style", icon: <GraduationCap className="w-3.5 h-3.5" />, accent: "text-teal-400 bg-teal-500/10 border-teal-500/20" },
+    { label: t.snapshotCharacter, value: data.characterStrengths.done ? (zhMode ? data.characterStrengths.top[0]?.labelZh : jaMode ? data.characterStrengths.top[0]?.labelJa : data.characterStrengths.top[0]?.labelEn) : null, href: data.characterStrengths.done ? "/report/character-strengths/latest" : "/assessment/character-strengths", icon: <Sparkles className="w-3.5 h-3.5" />, accent: "text-amber-400 bg-amber-500/10 border-amber-500/20" },
   ];
   const labCards = [
     { name: t.decisionName, done: data.decision.done, metric: data.decision.done ? `${Math.round(data.decision.decisionIndex)}/100` : "", href: data.decision.done ? "/report/decision/latest" : "/assessment/decision", cta: data.decision.done ? t.decisionCta : t.decisionCtaStart, accent: "border-violet-500/20 bg-violet-500/5" },
     { name: t.sjtName, done: data.sjt.done, metric: data.sjt.done ? `${Math.round(data.sjt.overallScore)}%` : "", href: data.sjt.done ? "/report/sjt/latest" : "/assessment/sjt", cta: data.sjt.done ? t.sjtCta : t.sjtCtaStart, accent: "border-amber-500/20 bg-amber-500/5" },
     { name: t.labName, done: data.cognitiveLab.done, metric: data.cognitiveLab.done ? `${Math.round(data.cognitiveLab.overallScore)}/100` : "", href: data.cognitiveLab.done ? "/report/cognitive-lab/latest" : "/assessment/cognitive-lab", cta: data.cognitiveLab.done ? t.labCta : t.labCtaStart, accent: "border-cyan-500/20 bg-cyan-500/5" },
+    { name: t.nBackName, done: data.nBack.done, metric: data.nBack.done ? `${Math.round(data.nBack.score)}/100` : "", href: data.nBack.done ? "/report/n-back/latest" : "/assessment/n-back", cta: data.nBack.done ? t.labCta : t.labCtaStart, accent: "border-cyan-500/20 bg-cyan-500/5" },
+    { name: t.processingSpeedName, done: data.processingSpeed.done, metric: data.processingSpeed.done ? `${Math.round(data.processingSpeed.score)}/100` : "", href: data.processingSpeed.done ? "/report/processing-speed/latest" : "/assessment/processing-speed", cta: data.processingSpeed.done ? t.labCta : t.labCtaStart, accent: "border-teal-500/20 bg-teal-500/5" },
+    { name: t.taskSwitchingName, done: data.taskSwitching.done, metric: data.taskSwitching.done ? `${Math.round(data.taskSwitching.score)}/100` : "", href: data.taskSwitching.done ? "/report/task-switching/latest" : "/assessment/task-switching", cta: data.taskSwitching.done ? t.labCta : t.labCtaStart, accent: "border-violet-500/20 bg-violet-500/5" },
   ];
   const archiveCards = [
     { name: t.mbtiTitle, done: Boolean(data.mbti), metric: data.mbti?.type || "", href: data.mbti ? "/report/mbti/latest" : "/assessment/mbti", cta: data.mbti ? t.mbtiCta : t.notDone, accent: "border-purple-500/20 bg-purple-500/5" },
@@ -712,9 +772,11 @@ export default function ProfileOverviewPage() {
     { name: t.lifestyleTitle, done: data.lifestyle.done, metric: data.lifestyle.done ? `${Math.round(data.lifestyle.energyIndex)}/100` : "", href: data.lifestyle.done ? "/report/lifestyle/latest" : "/assessment/lifestyle", cta: data.lifestyle.done ? t.lifestyleCta : t.lifestyleCtaStart, accent: "border-sky-500/20 bg-sky-500/5" },
     { name: t.financialTitle, done: data.financial.done, metric: data.financial.done ? `${Math.round(data.financial.financialHealthIndex)}/100` : "", href: data.financial.done ? "/report/financial/latest" : "/assessment/financial", cta: data.financial.done ? t.financialCta : t.financialCtaStart, accent: "border-emerald-500/20 bg-emerald-500/5" },
     { name: t.wellbeingName, done: data.wellbeing.done, metric: data.wellbeing.done ? `${Math.round(data.wellbeing.wellbeingIndex)}/100` : "", href: data.wellbeing.done ? "/report/wellbeing/latest" : "/assessment/wellbeing", cta: data.wellbeing.done ? t.wellbeingCta : t.wellbeingCtaStart, accent: "border-rose-500/20 bg-rose-500/5" },
-    { name: t.interpersonalName, done: data.interpersonal.done, metric: data.interpersonal.done ? conflictStyleLabel(data.interpersonal.dominantStyle, zhMode) : "", href: data.interpersonal.done ? "/report/interpersonal/latest" : "/assessment/interpersonal", cta: data.interpersonal.done ? t.interpersonalCta : t.interpersonalCtaStart, accent: "border-teal-500/20 bg-teal-500/5" },
+    { name: t.interpersonalName, done: data.interpersonal.done, metric: data.interpersonal.done ? conflictStyleLabel(data.interpersonal.dominantStyle, zhMode, jaMode) : "", href: data.interpersonal.done ? "/report/interpersonal/latest" : "/assessment/interpersonal", cta: data.interpersonal.done ? t.interpersonalCta : t.interpersonalCtaStart, accent: "border-teal-500/20 bg-teal-500/5" },
     { name: t.riskName, done: data.risk.done, metric: data.risk.done ? `${Math.round(data.risk.overallScore)}/100` : "", href: data.risk.done ? "/report/risk/latest" : "/assessment/risk", cta: data.risk.done ? t.riskCta : t.riskCtaStart, accent: "border-orange-500/20 bg-orange-500/5" },
     { name: t.discName, done: data.disc.done, metric: data.disc.done ? data.disc.dominant : "", href: data.disc.done ? "/report/disc/latest" : "/assessment/disc", cta: data.disc.done ? t.labCta : t.labCtaStart, accent: "border-rose-500/20 bg-rose-500/5" },
+    { name: t.characterTitle, done: data.characterStrengths.done, metric: data.characterStrengths.done ? (zhMode ? data.characterStrengths.top[0]?.labelZh : jaMode ? data.characterStrengths.top[0]?.labelJa : data.characterStrengths.top[0]?.labelEn) || "" : "", href: data.characterStrengths.done ? "/report/character-strengths/latest" : "/assessment/character-strengths", cta: data.characterStrengths.done ? t.characterCta : t.characterCtaStart, accent: "border-amber-500/20 bg-amber-500/5" },
+    { name: t.jungianName, done: data.jungian.done, metric: data.jungian.done ? data.jungian.dominant : "", href: data.jungian.done ? "/report/jungian/latest" : "/assessment/jungian", cta: data.jungian.done ? t.characterCta : t.characterCtaStart, accent: "border-violet-500/20 bg-violet-500/5" },
   ];
   const funCards = [
     { name: t.chronotypeName, done: data.chronotype.done, metric: data.chronotype.done ? funTypeLabel("chronotype", data.chronotype.type, lang) : "", href: data.chronotype.done ? "/report/chronotype/latest" : "/assessment/chronotype", cta: data.chronotype.done ? t.chronotypeCta : t.chronotypeCtaStart, accent: "border-amber-500/20 bg-amber-500/5" },
@@ -726,7 +788,7 @@ export default function ProfileOverviewPage() {
     <div className="min-h-screen bg-navy-950 text-white">
       <AppHeader showUser backTo="/dashboard" backLabel={t.dashboard} />
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 animate-fade-in">
-        <section className="relative overflow-hidden rounded-2xl mq-surface p-6 md:p-8 mb-8">
+        <section className="relative overflow-hidden rounded-2xl mq-surface mq-surface-rich mq-accent-glow p-6 md:p-8 mb-8">
           <div className="pointer-events-none absolute inset-0 mq-hero-wash" />
           <div className="relative flex flex-wrap sm:flex-nowrap items-start gap-6">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center text-xl font-bold text-white shrink-0">
@@ -735,15 +797,15 @@ export default function ProfileOverviewPage() {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2 mb-1">
                 <h1 className="text-2xl font-semibold tracking-tight break-words">{t.title}</h1>
-                {data.user.plan === "pro" && <span className="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-400 border border-pink-500/25 font-semibold">PRO</span>}
-                {data.user.stripeStatus && ["active", "trialing", "past_due"].includes(data.user.stripeStatus) && <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/25 font-semibold">{t.subscribed}</span>}
+                {data.user.plan === "pro" && <span className="mq-badge bg-pink-500/15 text-pink-400 border-pink-500/25">PRO</span>}
+                {data.user.stripeStatus && ["active", "trialing", "past_due"].includes(data.user.stripeStatus) && <span className="mq-badge bg-cyan-500/15 text-cyan-400 border-cyan-500/25">{t.subscribed}</span>}
               </div>
               <p className="text-sm text-slate-400 break-words">{t.subtitle}</p>
               <div className="flex flex-wrap gap-2 mt-3">
-                <span className="inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-md bg-navy-900/70 border border-navy-700/60 text-slate-300">{t.completion} {data.completion.sixDone}/6</span>
+                <span className="mq-badge">{t.completion} {data.completion.sixDone}/6</span>
                 {data.user.isTrial && <span className="inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">{t.trialBadge} · {t.trialDays.replace("{n}", String(trialDays))}</span>}
-                <span className="inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-md bg-navy-900/70 border border-navy-700/60 text-slate-300"><Crown className={"w-3 h-3 " + (data.user.plan === "pro" ? "text-pink-400" : "text-slate-500")} />{data.user.plan === "pro" ? "Pro" : "Free"}</span>
-                {data.shareActive && <span className="inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">{t.shareNote}</span>}
+                <span className="mq-badge"><Crown className={"w-3 h-3 " + (data.user.plan === "pro" ? "text-pink-400" : "text-slate-500")} />{data.user.plan === "pro" ? "Pro" : "Free"}</span>
+                {data.shareActive && <span className="mq-badge bg-emerald-500/10 border-emerald-500/20 text-emerald-400">{t.shareNote}</span>}
               </div>
             </div>
             <div className="ml-auto flex items-center gap-4 shrink-0">
@@ -759,7 +821,7 @@ export default function ProfileOverviewPage() {
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
           <div className="lg:col-span-2 mq-surface rounded-2xl p-6">
             <div className="mq-section-head">
-              <span className="mq-index">01</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
               <Activity className="w-4 h-4 text-indigo-400" />
               <h2 className="text-sm font-semibold">{t.radarTitle}</h2>
               <span className="mq-eyebrow">{t.completion} {data.completion.sixDone}/6</span>
@@ -821,7 +883,7 @@ export default function ProfileOverviewPage() {
 
         <section className="mb-8">
           <div className="mq-section-head">
-            <span className="mq-index">02</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
             <Sparkles className="w-4 h-4 text-indigo-400" />
             <h2 className="text-sm font-semibold">{t.snapshotTitle}</h2>
             <span className="mq-eyebrow">{t.snapshotSub}</span>
@@ -857,7 +919,7 @@ export default function ProfileOverviewPage() {
 
         <section className="mb-8">
           <div className="mq-section-head">
-            <span className="mq-index">03</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
             <Compass className="w-4 h-4 text-indigo-400" />
             <h2 className="text-sm font-semibold">{t.testHubTitle}</h2>
             <span className="mq-eyebrow">{totalDone}/18</span>
@@ -893,7 +955,7 @@ export default function ProfileOverviewPage() {
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <p className="mq-eyebrow">{t.tabLab}</p>
-                <span className="text-[10px] text-slate-600 ml-auto">{labDone}/3</span>
+                <span className="text-[10px] text-slate-600 ml-auto">{labDone}/6</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {labCards.map((card) => (
@@ -942,7 +1004,7 @@ export default function ProfileOverviewPage() {
 
         <section className="hidden mb-8">
           <div className="mq-section-head">
-            <span className="mq-index">02</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
             <Sparkles className="w-4 h-4 text-indigo-400" />
             <h2 className="text-sm font-semibold">{t.assessmentsTitle}</h2>
           </div>
@@ -970,7 +1032,7 @@ export default function ProfileOverviewPage() {
 
         <section className="hidden mb-8">
           <div className="mq-section-head">
-            <span className="mq-index">03</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
             <Puzzle className="w-4 h-4 text-purple-400" />
             <h2 className="text-sm font-semibold">{t.extraTitle}</h2>
             <span className="mq-eyebrow">{extraDone}/3</span>
@@ -1037,7 +1099,7 @@ export default function ProfileOverviewPage() {
                       const pct = Math.round((data.lifestyle as unknown as Record<string, number>)[key] || 0);
                       return (
                         <div key={key} className="flex items-center gap-2">
-                          <span className="text-[10px] text-slate-500 w-14 shrink-0">{zhMode ? lifeLabelsZh[key] : lifeLabelsEn[key]}</span>
+                          <span className="text-[10px] text-slate-500 w-14 shrink-0">{zhMode ? lifeLabelsZh[key] : jaMode ? lifeLabelsJa[key] : lifeLabelsEn[key]}</span>
                           <div className="flex-1 h-1.5 bg-navy-850/50 rounded-full overflow-hidden">
                             <div className="h-full bg-sky-500 rounded-full" style={{ width: pct + "%" }} />
                           </div>
@@ -1057,15 +1119,18 @@ export default function ProfileOverviewPage() {
           <div className="mt-6 space-y-5">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="mq-index">04</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
                 <p className="text-[10px] text-slate-500 uppercase tracking-wider">{t.labTitle}</p>
-                <span className="text-[10px] text-slate-600 ml-auto">{labDone}/3</span>
+                <span className="text-[10px] text-slate-600 ml-auto">{labDone}/6</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
                   { name: t.decisionName, done: data.decision.done, metric: data.decision.done ? `${Math.round(data.decision.decisionIndex)}/100` : "", href: data.decision.done ? "/report/decision/latest" : "/assessment/decision", cta: data.decision.done ? t.decisionCta : t.decisionCtaStart, accent: "border-violet-500/20 bg-violet-500/5" },
                   { name: t.sjtName, done: data.sjt.done, metric: data.sjt.done ? `${Math.round(data.sjt.overallScore)}%` : "", href: data.sjt.done ? "/report/sjt/latest" : "/assessment/sjt", cta: data.sjt.done ? t.sjtCta : t.sjtCtaStart, accent: "border-amber-500/20 bg-amber-500/5" },
                   { name: t.labName, done: data.cognitiveLab.done, metric: data.cognitiveLab.done ? `${Math.round(data.cognitiveLab.overallScore)}/100` : "", href: data.cognitiveLab.done ? "/report/cognitive-lab/latest" : "/assessment/cognitive-lab", cta: data.cognitiveLab.done ? t.labCta : t.labCtaStart, accent: "border-cyan-500/20 bg-cyan-500/5" },
+                  { name: t.nBackName, done: data.nBack.done, metric: data.nBack.done ? `${Math.round(data.nBack.score)}/100` : "", href: data.nBack.done ? "/report/n-back/latest" : "/assessment/n-back", cta: data.nBack.done ? t.labCta : t.labCtaStart, accent: "border-cyan-500/20 bg-cyan-500/5" },
+                  { name: t.processingSpeedName, done: data.processingSpeed.done, metric: data.processingSpeed.done ? `${Math.round(data.processingSpeed.score)}/100` : "", href: data.processingSpeed.done ? "/report/processing-speed/latest" : "/assessment/processing-speed", cta: data.processingSpeed.done ? t.labCta : t.labCtaStart, accent: "border-teal-500/20 bg-teal-500/5" },
+                  { name: t.taskSwitchingName, done: data.taskSwitching.done, metric: data.taskSwitching.done ? `${Math.round(data.taskSwitching.score)}/100` : "", href: data.taskSwitching.done ? "/report/task-switching/latest" : "/assessment/task-switching", cta: data.taskSwitching.done ? t.labCta : t.labCtaStart, accent: "border-violet-500/20 bg-violet-500/5" },
                   { name: t.criticalThinkingName, done: data.criticalThinking.done, metric: data.criticalThinking.done ? `${Math.round(data.criticalThinking.overallScore)}/100` : "", href: data.criticalThinking.done ? "/report/critical-thinking/latest" : "/assessment/critical-thinking", cta: data.criticalThinking.done ? t.labCta : t.labCtaStart, accent: "border-indigo-500/20 bg-indigo-500/5" },
                 ].map((card) => (
                   <Link key={card.name} href={card.href} className={"mq-surface mq-surface-hover rounded-xl p-4 " + (card.done ? card.accent : "border-dashed")}>
@@ -1078,14 +1143,14 @@ export default function ProfileOverviewPage() {
             </div>
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="mq-index">05</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
                 <p className="text-[10px] text-slate-500 uppercase tracking-wider">{t.archiveTitle}</p>
                 <span className="text-[10px] text-slate-600 ml-auto">{archiveCoreDone}/3</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
                   { name: t.wellbeingName, done: data.wellbeing.done, metric: data.wellbeing.done ? `${Math.round(data.wellbeing.wellbeingIndex)}/100` : "", href: data.wellbeing.done ? "/report/wellbeing/latest" : "/assessment/wellbeing", cta: data.wellbeing.done ? t.wellbeingCta : t.wellbeingCtaStart, accent: "border-rose-500/20 bg-rose-500/5" },
-                  { name: t.interpersonalName, done: data.interpersonal.done, metric: data.interpersonal.done ? conflictStyleLabel(data.interpersonal.dominantStyle, zhMode) : "", href: data.interpersonal.done ? "/report/interpersonal/latest" : "/assessment/interpersonal", cta: data.interpersonal.done ? t.interpersonalCta : t.interpersonalCtaStart, accent: "border-teal-500/20 bg-teal-500/5" },
+                  { name: t.interpersonalName, done: data.interpersonal.done, metric: data.interpersonal.done ? conflictStyleLabel(data.interpersonal.dominantStyle, zhMode, jaMode) : "", href: data.interpersonal.done ? "/report/interpersonal/latest" : "/assessment/interpersonal", cta: data.interpersonal.done ? t.interpersonalCta : t.interpersonalCtaStart, accent: "border-teal-500/20 bg-teal-500/5" },
                   { name: t.riskName, done: data.risk.done, metric: data.risk.done ? `${Math.round(data.risk.overallScore)}/100` : "", href: data.risk.done ? "/report/risk/latest" : "/assessment/risk", cta: data.risk.done ? t.riskCta : t.riskCtaStart, accent: "border-orange-500/20 bg-orange-500/5" },
                 ].map((card) => (
                   <Link key={card.name} href={card.href} className={"mq-surface mq-surface-hover rounded-xl p-4 " + (card.done ? card.accent : "border-dashed")}>
@@ -1099,7 +1164,7 @@ export default function ProfileOverviewPage() {
 
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="mq-index">06</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
                 <p className="text-[10px] text-slate-500 uppercase tracking-wider">{t.funTitle}</p>
                 <span className="text-[10px] text-slate-600 ml-auto">{funDone}/3</span>
               </div>
@@ -1173,6 +1238,19 @@ export default function ProfileOverviewPage() {
           completed={data.completion.sixDone}
           assessments={data.assessments}
         />
+
+        <section className="mt-4 p-5 rounded-2xl border border-emerald-500/20 bg-navy-900/50 no-print">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center"><FolderKanban className="w-4 h-4" /></div>
+              <div>
+                <h2 className="text-sm font-semibold">{t.portfolioTitle}</h2>
+                <p className="text-xs text-slate-500 mt-0.5">{t.portfolioDesc}</p>
+              </div>
+            </div>
+            <Link href="/portfolio" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 text-white text-xs font-semibold hover:bg-emerald-400 transition-colors">{t.portfolioCta}<ArrowRight className="w-3.5 h-3.5" /></Link>
+          </div>
+        </section>
 
         <section className="mt-4 p-5 rounded-2xl border border-violet-500/20 bg-navy-900/50 no-print">
           <div className="flex flex-wrap items-center justify-between gap-3">

@@ -14,6 +14,7 @@ interface PublicStory {
   author: string;
   createdAt: string;
   isSample?: boolean;
+  featured?: boolean;
 }
 
 const SEED_STORIES: PublicStory[] = [
@@ -29,6 +30,7 @@ const SEED_STORIES: PublicStory[] = [
     author: "MindQuest",
     createdAt: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000).toISOString(),
     isSample: true,
+    featured: true,
   },
   {
     id: "seed-2",
@@ -42,6 +44,7 @@ const SEED_STORIES: PublicStory[] = [
     author: "MindQuest",
     createdAt: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(),
     isSample: true,
+    featured: true,
   },
   {
     id: "seed-3",
@@ -55,6 +58,7 @@ const SEED_STORIES: PublicStory[] = [
     author: "MindQuest",
     createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
     isSample: true,
+    featured: true,
   },
 ];
 
@@ -81,6 +85,7 @@ export async function GET(req: Request) {
       contentEn: s.contentEn,
       tagsEn: s.tagsEn,
       roleKey: s.roleKey,
+      featured: s.featured,
       author: user ? maskAuthor(user.name) : "Anonymous",
       createdAt: s.createdAt,
     };

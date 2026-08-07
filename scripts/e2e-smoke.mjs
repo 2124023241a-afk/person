@@ -2,6 +2,9 @@
 // Usage: node scripts/e2e-smoke.mjs [baseUrl]
 import { CRITICAL_THINKING_QUESTIONS } from "../src/lib/questions/critical-thinking.ts";
 import { DISC_ITEMS } from "../src/lib/questions/disc.ts";
+await import("../src/lib/rate-limit.ts");
+const { sqlite } = await import("../src/lib/sqlite.ts");
+sqlite.exec('DELETE FROM "RateLimitBucket"');
 
 const base = process.argv[2] || process.env.E2E_BASE_URL || "http://localhost:3005";
 const email = `e2e-${Date.now()}@example.com`;

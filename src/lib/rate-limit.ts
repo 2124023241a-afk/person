@@ -41,9 +41,12 @@ export function checkRateLimit(
 }
 
 export function clientIp(req: Request): string {
-  if (process.env.TRUST_PROXY === "1") {
-    const forwarded = req.headers.get("x-forwarded-for");
-    if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
+  if (process.env.TRUST_PROXY !== "1") return "local";
+  for (const header of ["x-forwarded-for", "x-real-ip", "cf-connecting-ip"]) {
+    const value = req.headers.get(header);
+    if (!value) continue;
+    const ip = value.split(",")[0]?.trim();
+    if (ip && ip !== "unknown" && ip !== "localhost") return ip;
   }
-  return "local";
+  return "unknown";
 }

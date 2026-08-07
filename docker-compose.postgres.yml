@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: mindquest
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mindquest}
+      POSTGRES_DB: mindquest
+    volumes:
+      - mindquest-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mindquest"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    profiles: ["postgres"]
+    ports:
+      - "3005:3005"
+    environment:
+      AUTH_SECRET: ${AUTH_SECRET:-change-me}
+      DB_PATH: /app/data/dev.db
+      MODERATOR_EMAILS: ${MODERATOR_EMAILS:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_PRICE_ID: ${STRIPE_PRICE_ID:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - mindquest-data:/app/data
+    # DATABASE_URL is intentionally not set: the PostgreSQL adapter is not
+    # implemented yet, and the app refuses to start if DATABASE_URL is present.
+    # This profile currently provisions Postgres for future migration work while
+    # the app keeps using the SQLite volume.
+
+volumes:
+  mindquest-postgres:
+  mindquest-data:

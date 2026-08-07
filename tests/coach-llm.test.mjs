@@ -47,6 +47,7 @@ const CONTEXT = {
   interpersonal: null,
   decision: null,
   sjt: null,
+  characterStrengths: null,
 };
 
 test("coach llm: config is disabled without an API key", () => {
@@ -97,6 +98,10 @@ test("coach llm: Japanese prompt includes the full assessment context", () => {
     chronotype: { type: "evening", score: 28 },
     brainDominance: { type: "balanced", leftScore: 48, rightScore: 52 },
     learningStyle: { type: "mixed", visualScore: 70, auditoryScore: 65, kinestheticScore: 60 },
+    characterStrengths: {
+      top: [{ labelEn: "Creativity", labelZh: "创造力", labelJa: "創造性", score: 88 }],
+      growth: [{ labelEn: "Self-Regulation", labelZh: "自我调节", labelJa: "自己調整", score: 42 }],
+    },
   });
   assert.match(prompt.system, /Answer in Japanese/);
   assert.match(prompt.user, /"cognitiveLab"/);
@@ -106,6 +111,8 @@ test("coach llm: Japanese prompt includes the full assessment context", () => {
   assert.match(prompt.user, /"chronotype"/);
   assert.match(prompt.user, /"brainDominance"/);
   assert.match(prompt.user, /"learningStyle"/);
+  assert.match(prompt.user, /"characterStrengths"/);
+  assert.match(prompt.user, /Creativity/);
 });
 
 test("coach llm: returns the first assistant message on success", async () => {
