@@ -1,6 +1,6 @@
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { normalizeLifestyleInputs } from "@/lib/lifestyle-score";
+import { computeLifestyleScores, normalizeLifestyleInputs } from "@/lib/lifestyle-score";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
@@ -13,6 +13,7 @@ export async function POST(req: Request) {
   }
 
   const inputs = normalizeLifestyleInputs(body as Record<string, unknown>);
-  const saved = db.lifestyle.save({ ...inputs, userId: session.id });
+  const scores = computeLifestyleScores(inputs);
+  const saved = db.lifestyle.save({ ...inputs, ...scores, userId: session.id, completed: true });
   return NextResponse.json({ id: saved.id, energyIndex: saved.energyIndex });
 }

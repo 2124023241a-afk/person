@@ -28,6 +28,6 @@ export async function POST(req: Request) {
   }));
   const scores = computeSjtScores(items);
   const quality = checkUniformChoices(items.map((a) => a.option), "SJT response option");
-  const saved = db.sjt.save({ ...scores, userId: session.id, quality: JSON.stringify(quality) });
+  const saved = db.sjt.save({ ...scores, ...scores.domainScores, userId: session.id, quality: JSON.stringify(quality), completed: true });
   return NextResponse.json({ id: saved.id, overallScore: saved.overallScore, quality });
 }

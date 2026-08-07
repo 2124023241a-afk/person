@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLang, LangToggle } from "@/lib/i18n";
 import ThemeToggle from "@/components/theme-toggle";
+import { useAuth } from "@/components/providers";
 import { ArrowLeft, ArrowRight, Briefcase, LayoutGrid, LogOut, Menu, Sparkles, TrendingUp, UserRound, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -20,7 +21,10 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const { lang } = useLang();
+  const { user: authUser } = useAuth();
   const zh = lang === "zh";
+  const effectiveShowUser = showUser ?? Boolean(authUser);
+  const displayName = userName || authUser?.name;
 
   const nav = [
     { href: "/dashboard", label: lang === "ja" ? "ダッシュボード" : zh ? "仪表盘" : "Dashboard", icon: <LayoutGrid className="w-3.5 h-3.5" /> },
@@ -41,7 +45,7 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-indigo-400/50 to-transparent" />
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Link href={showUser ? "/dashboard" : "/"} className="flex items-center gap-2.5 group rounded-lg -ml-2 px-2 py-1.5 transition-colors hover:bg-slate-500/10">
+          <Link href={effectiveShowUser ? "/dashboard" : "/"} className="flex items-center gap-2.5 group rounded-lg -ml-2 px-2 py-1.5 transition-colors hover:bg-slate-500/10">
             <span className="mq-brand-pop w-9 h-9 rounded-[10px] bg-indigo-500 text-white flex items-center justify-center text-[11px] font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-2">
               MQ
             </span>
@@ -54,7 +58,7 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
             </Link>
           )}
         </div>
-        {showUser && (
+        {effectiveShowUser && (
           <nav className="hidden xl:flex items-center gap-1.5" aria-label="Primary navigation">
             {nav.map((item) => (
               <Link key={item.href} href={item.href} className={"mq-nav-link whitespace-nowrap " + (pathname === item.href || pathname.startsWith(item.href + "/") ? "bg-white/[0.06] text-slate-100" : "")}>
@@ -78,13 +82,13 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
           </span>
           <ThemeToggle />
           <LangToggle />
-          {showUser && userName && (
+          {effectiveShowUser && displayName && (
             <span className="hidden sm:flex items-center gap-2 text-xs max-w-40">
-              <span className="w-6 h-6 rounded-full bg-slate-600 text-white text-[10px] font-bold flex items-center justify-center ring-1 ring-white/15">{userName.slice(0, 1).toUpperCase()}</span>
-              <span className="text-slate-400 truncate">{userName}</span>
+              <span className="w-6 h-6 rounded-full bg-slate-600 text-white text-[10px] font-bold flex items-center justify-center ring-1 ring-white/15">{displayName.slice(0, 1).toUpperCase()}</span>
+              <span className="text-slate-400 truncate">{displayName}</span>
             </span>
           )}
-          {showUser ? (
+          {effectiveShowUser ? (
             <span className="hidden sm:inline-flex">
               <button onClick={handleLogout} className="mq-nav-link whitespace-nowrap">
                 <LogOut className="w-3.5 h-3.5" />
@@ -114,7 +118,7 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
           transition={{ duration: 0.22, ease: "easeOut" }}
           className="xl:hidden overflow-hidden border-t border-white/10 bg-navy-950/95 backdrop-blur-xl px-4 py-4"
         >
-          {showUser ? (
+          {effectiveShowUser ? (
             <nav className="grid gap-1.5" aria-label="Mobile navigation">
               {nav.map((item) => (
                 <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className={"mq-nav-link " + (pathname === item.href || pathname.startsWith(item.href + "/") ? "bg-white/[0.06] text-slate-100" : "")}>

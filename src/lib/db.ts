@@ -4,21 +4,6 @@ import { sqlite } from "./sqlite.ts";
 import { runMigrations, type Migration } from "./migrations.ts";
 import type { BigFiveAssessment, BrainDominanceAssessment, CapabilityAssessment, ChronotypeAssessment, CognitiveAssessment, CognitiveLabAssessment, CriticalThinkingAssessment, DecisionAssessment, DiscAssessment, EQAssessment, FinancialAssessment, InterpersonalAssessment, LearningStyleAssessment, LifestyleAssessment, MIAssessment, MBTIAssessment, QualityReport, ResilienceAssessment, RiskAssessment, SjtAssessment, ValuesAssessment, WellbeingAssessment } from "./api-types.ts";
 import { computeStreak, dateKey } from "./growth.ts";
-import { computeLifestyleScores } from "./lifestyle-score.ts";
-import type { LifestyleInputs } from "./lifestyle-score.ts";
-import { computeFinancialScores } from "./financial-score.ts";
-import type { FinancialInputs } from "./financial-score.ts";
-import type { DecisionScores } from "./decision-score.ts";
-import type { CriticalThinkingScores } from "./critical-thinking-score.ts";
-import type { DiscScores } from "./disc-score.ts";
-import type { SjtScores } from "./sjt-score.ts";
-import type { WellbeingScores } from "./wellbeing-score.ts";
-import type { InterpersonalScores } from "./interpersonal-score.ts";
-import type { RiskScores } from "./risk-score.ts";
-import type { CognitiveLabScores } from "./cognitive-lab-score.ts";
-import type { ChronotypeScores } from "./chronotype-score.ts";
-import type { BrainDominanceScores } from "./brain-dominance-score.ts";
-import type { LearningStyleScores } from "./learning-style-score.ts";
 
 // SQLite storage uses the shared node:sqlite connection in src/lib/sqlite.ts.
 const MIGRATIONS: Migration[] = [{ id: "001-baseline", up: applyBaseline }];
@@ -391,6 +376,12 @@ interface AssessmentRepo<T extends AssessmentRecordBase> {
   percentileOf(col: string, value: number): number | null;
 }
 
+interface AssessmentSimpleRepo<T extends AssessmentRecordBase> {
+  findLatest(userId: string): T | null;
+  findAll(userId: string): T[];
+  save(input: Record<string, unknown>): T;
+}
+
 function bool(v: unknown): boolean {
   return v === 1 || v === true;
 }
@@ -486,6 +477,48 @@ function createRepo<T extends AssessmentRecordBase>(
       if (total < 2) return null;
       const below = (sqlite.prepare(`SELECT COUNT(*) AS c FROM "${table}" WHERE completed = 1 AND "${col}" < ?`).get(value) as Row).c as number;
       return Math.round((below / total) * 100);
+    },
+  };
+}
+
+function createSimpleRepo<T extends AssessmentRecordBase>(table: string, cols: string[]): AssessmentSimpleRepo<T> {
+  const insertCols = ["id", "userId", "createdAt", "completed", "quality", ...cols];
+  const insert = sqlite.prepare(
+    `INSERT INTO "${table}" (${insertCols.map((c) => `"${c}"`).join(", ")}) VALUES (${insertCols.map(() => "?").join(", ")})`
+  );
+  const findLatest = sqlite.prepare(
+    `SELECT * FROM "${table}" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC LIMIT 1`
+  );
+  const findAll = sqlite.prepare(
+    `SELECT * FROM "${table}" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC`
+  );
+
+  function serializeQuality(quality: unknown): string | null {
+    if (quality == null) return null;
+    return typeof quality === "string" ? quality : JSON.stringify(quality);
+  }
+
+  return {
+    findLatest(userId: string) {
+      return mapAssessment<T>(findLatest.get(userId) as Row | undefined);
+    },
+    findAll(userId: string) {
+      return (findAll.all(userId) as Row[]).map((r) => mapAssessment<T>(r) as T);
+    },
+    save(input: Record<string, unknown>) {
+      const id = typeof input.id === "string" ? input.id : generateId();
+      const createdAt = typeof input.createdAt === "string" ? input.createdAt : new Date().toISOString();
+      const row = [
+        id,
+        input.userId,
+        createdAt,
+        toDb(input.completed ?? true),
+        serializeQuality(input.quality),
+        ...cols.map((c) => input[c] ?? null),
+      ];
+      transaction(() => insert.run(...row));
+      touchGrowthActivity(String(input.userId), new Date(createdAt));
+      return { ...input, id, createdAt } as T;
     },
   };
 }
@@ -658,124 +691,6 @@ const coachMessageInsert = sqlite.prepare(
 const coachMessageClear = sqlite.prepare(
   `DELETE FROM "CoachMessage" WHERE userId = ?`
 );
-const lifestyleLatest = sqlite.prepare(
-  `SELECT * FROM "LifestyleAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC LIMIT 1`
-);
-const lifestyleAll = sqlite.prepare(
-  `SELECT * FROM "LifestyleAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC`
-);
-const lifestyleInsert = sqlite.prepare(
-  `INSERT INTO "LifestyleAssessment" (id, userId, createdAt, completed, quality, sleepHours, sleepQuality, sleepRegular, exerciseDays, moderateMinutes, vigorousMinutes, stepsPerDay, sedentaryHours, stressDays, recoveryQuality, restBreaks, energyAfterWork, workHours, screenHours, pressureLevel, sleepScore, activityScore, recoveryScore, loadScore, energyIndex, metMinutes) VALUES (?, ?, ?, 1, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-);
-const financialLatest = sqlite.prepare(
-  `SELECT * FROM "FinancialAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC LIMIT 1`
-);
-const financialAll = sqlite.prepare(
-  `SELECT * FROM "FinancialAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC`
-);
-const financialInsert = sqlite.prepare(
-  `INSERT INTO "FinancialAssessment" (id, userId, createdAt, completed, quality, emergencyFundMonths, savingsRatePercent, debtToIncomePercent, monthlySurplusPercent, incomeStability, budgetTracking, insuranceCoverage, contingencyPlan, financialStress, investmentDiversification, longTermPlan, retirementPlanning, bufferScore, cashflowScore, protectionScore, progressScore, financialHealthIndex) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-);
-const decisionLatest = sqlite.prepare(
-  `SELECT * FROM "DecisionAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC LIMIT 1`
-);
-const decisionAll = sqlite.prepare(
-  `SELECT * FROM "DecisionAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC`
-);
-const decisionInsert = sqlite.prepare(
-  `INSERT INTO "DecisionAssessment" (id, userId, createdAt, completed, quality, correct, total, accuracy, avgConfidence, calibrationScore, overconfidence, patientChoices, totalChoices, timePreferenceScore, decisionIndex) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-);
-const criticalThinkingLatest = sqlite.prepare(
-  `SELECT * FROM "CriticalThinkingAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC LIMIT 1`
-);
-const criticalThinkingAll = sqlite.prepare(
-  `SELECT * FROM "CriticalThinkingAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC`
-);
-const criticalThinkingInsert = sqlite.prepare(
-  `INSERT INTO "CriticalThinkingAssessment" (id, userId, createdAt, completed, quality, correct, total, overallScore, assumptions, deductions, inferences, arguments) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)`
-);
-const discLatest = sqlite.prepare(
-  `SELECT * FROM "DiscAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC LIMIT 1`
-);
-const discAll = sqlite.prepare(
-  `SELECT * FROM "DiscAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC`
-);
-const discInsert = sqlite.prepare(
-  `INSERT INTO "DiscAssessment" (id, userId, createdAt, completed, quality, d, i, s, c, dominant, secondary, balance) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)`
-);
-const sjtLatest = sqlite.prepare(
-  `SELECT * FROM "SjtAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC LIMIT 1`
-);
-const sjtAll = sqlite.prepare(
-  `SELECT * FROM "SjtAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC`
-);
-const sjtInsert = sqlite.prepare(
-  `INSERT INTO "SjtAssessment" (id, userId, createdAt, completed, quality, overallScore, communicationScore, conflictScore, executionScore, collaborationScore, customerScore, delegationScore) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)`
-);
-const wellbeingLatest = sqlite.prepare(
-  `SELECT * FROM "WellbeingAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC LIMIT 1`
-);
-const wellbeingAll = sqlite.prepare(
-  `SELECT * FROM "WellbeingAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC`
-);
-const wellbeingInsert = sqlite.prepare(
-  `INSERT INTO "WellbeingAssessment" (id, userId, createdAt, completed, quality, stressRaw, stressScore, satisfactionRaw, satisfactionScore, meaningRaw, meaningScore, positiveAffect, negativeAffect, emotionalBalance, wellbeingIndex) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-);
-const interpersonalLatest = sqlite.prepare(
-  `SELECT * FROM "InterpersonalAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC LIMIT 1`
-);
-const interpersonalAll = sqlite.prepare(
-  `SELECT * FROM "InterpersonalAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC`
-);
-const interpersonalInsert = sqlite.prepare(
-  `INSERT INTO "InterpersonalAssessment" (id, userId, createdAt, completed, quality, empathyPerspectiveTaking, empathyEmpathicConcern, empathyPersonalDistress, empathyFantasy, empathyBalance, conflictCompeting, conflictCollaborating, conflictCompromising, conflictAvoiding, conflictAccommodating, dominantStyle, secondaryStyle, styleBalance) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-);
-const riskLatest = sqlite.prepare(
-  `SELECT * FROM "RiskAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC LIMIT 1`
-);
-const riskAll = sqlite.prepare(
-  `SELECT * FROM "RiskAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC`
-);
-const riskInsert = sqlite.prepare(
-  `INSERT INTO "RiskAssessment" (id, userId, createdAt, completed, quality, financialScore, healthScore, recreationalScore, socialScore, ethicalScore, overallScore) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?)`
-);
-const cognitiveLabLatest = sqlite.prepare(
-  `SELECT * FROM "CognitiveLabAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC LIMIT 1`
-);
-const cognitiveLabAll = sqlite.prepare(
-  `SELECT * FROM "CognitiveLabAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC`
-);
-const cognitiveLabInsert = sqlite.prepare(
-  `INSERT INTO "CognitiveLabAssessment" (id, userId, createdAt, completed, quality, stroopAccuracy, stroopScore, sartCommission, sartOmission, sartScore, reasoningAccuracy, reasoningScore, overallScore) VALUES (?, ?, ?, 1, NULL, ?, ?, ?, ?, ?, ?, ?, ?)`
-);
-const chronotypeLatest = sqlite.prepare(
-  `SELECT * FROM "ChronotypeAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC LIMIT 1`
-);
-const chronotypeAll = sqlite.prepare(
-  `SELECT * FROM "ChronotypeAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC`
-);
-const chronotypeInsert = sqlite.prepare(
-  `INSERT INTO "ChronotypeAssessment" (id, userId, createdAt, completed, quality, score, type) VALUES (?, ?, ?, 1, ?, ?, ?)`
-);
-const brainDominanceLatest = sqlite.prepare(
-  `SELECT * FROM "BrainDominanceAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC LIMIT 1`
-);
-const brainDominanceAll = sqlite.prepare(
-  `SELECT * FROM "BrainDominanceAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC`
-);
-const brainDominanceInsert = sqlite.prepare(
-  `INSERT INTO "BrainDominanceAssessment" (id, userId, createdAt, completed, quality, leftScore, rightScore, type) VALUES (?, ?, ?, 1, ?, ?, ?, ?)`
-);
-const learningStyleLatest = sqlite.prepare(
-  `SELECT * FROM "LearningStyleAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC LIMIT 1`
-);
-const learningStyleAll = sqlite.prepare(
-  `SELECT * FROM "LearningStyleAssessment" WHERE userId = ? AND completed = 1 ORDER BY createdAt DESC, rowid DESC`
-);
-const learningStyleInsert = sqlite.prepare(
-  `INSERT INTO "LearningStyleAssessment" (id, userId, createdAt, completed, quality, visualScore, auditoryScore, kinestheticScore, type) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)`
-);
-
 function touchGrowthActivity(userId: string, at = new Date()): void {
   const day = dateKey(at);
   const existing = growthActivityByPair.get(userId, day) as Row | undefined;
@@ -1401,267 +1316,45 @@ export const db = {
   resilience: createRepo<ResilienceRecord>("ResilienceAssessment", "ResilienceAnswer", [
     "growthMindset", "learningAgility", "resilience", "perseverance",
   ]),
-  lifestyle: {
-    findLatest(userId: string) {
-      return mapAssessment<LifestyleRecord>(lifestyleLatest.get(userId) as Row | undefined);
-    },
-    findAll(userId: string) {
-      return (lifestyleAll.all(userId) as Row[]).map((r) => mapAssessment<LifestyleRecord>(r) as LifestyleRecord);
-    },
-    save(input: LifestyleInputs & { userId: string; createdAt?: string }) {
-      const id = generateId();
-      const createdAt = input.createdAt || new Date().toISOString();
-      const scores = computeLifestyleScores(input);
-      lifestyleInsert.run(
-        id, input.userId, createdAt,
-        input.sleepHours, input.sleepQuality, input.sleepRegular,
-        input.exerciseDays, input.moderateMinutes, input.vigorousMinutes,
-        input.stepsPerDay, input.sedentaryHours, input.stressDays,
-        input.recoveryQuality, input.restBreaks, input.energyAfterWork,
-        input.workHours, input.screenHours, input.pressureLevel,
-        scores.sleepScore, scores.activityScore, scores.recoveryScore,
-        scores.loadScore, scores.energyIndex, scores.metMinutes
-      );
-      touchGrowthActivity(input.userId, new Date(createdAt));
-      return { ...input, ...scores, id, createdAt };
-    },
-  },
-  financial: {
-    findLatest(userId: string) {
-      return mapAssessment<FinancialRecord>(financialLatest.get(userId) as Row | undefined);
-    },
-    findAll(userId: string) {
-      return (financialAll.all(userId) as Row[]).map((r) => mapAssessment<FinancialRecord>(r) as FinancialRecord);
-    },
-    save(input: FinancialInputs & { userId: string; createdAt?: string; quality?: string | null }) {
-      const id = generateId();
-      const createdAt = input.createdAt || new Date().toISOString();
-      const scores = computeFinancialScores(input);
-      financialInsert.run(
-        id, input.userId, createdAt, input.quality ?? null,
-        input.emergencyFundMonths, input.savingsRatePercent, input.debtToIncomePercent,
-        input.monthlySurplusPercent, input.incomeStability, input.budgetTracking,
-        input.insuranceCoverage, input.contingencyPlan, input.financialStress,
-        input.investmentDiversification, input.longTermPlan, input.retirementPlanning,
-        scores.bufferScore, scores.cashflowScore, scores.protectionScore,
-        scores.progressScore, scores.financialHealthIndex
-      );
-      touchGrowthActivity(input.userId, new Date(createdAt));
-      return { ...input, ...scores, id, createdAt };
-    },
-  },
-  decision: {
-    findLatest(userId: string) {
-      return mapAssessment<DecisionRecord>(decisionLatest.get(userId) as Row | undefined);
-    },
-    findAll(userId: string) {
-      return (decisionAll.all(userId) as Row[]).map((r) => mapAssessment<DecisionRecord>(r) as DecisionRecord);
-    },
-    save(input: DecisionScores & { userId: string; createdAt?: string; quality?: string | null }) {
-      const id = generateId();
-      const createdAt = input.createdAt || new Date().toISOString();
-      decisionInsert.run(
-        id, input.userId, createdAt, input.quality ?? null,
-        input.correct, input.total, input.accuracy, input.avgConfidence,
-        input.calibrationScore, input.overconfidence, input.patientChoices,
-        input.totalChoices, input.timePreferenceScore, input.decisionIndex
-      );
-      touchGrowthActivity(input.userId, new Date(createdAt));
-      return { ...input, id, createdAt };
-    },
-  },
-  criticalThinking: {
-    findLatest(userId: string) {
-      return mapAssessment<CriticalThinkingRecord>(criticalThinkingLatest.get(userId) as Row | undefined);
-    },
-    findAll(userId: string) {
-      return (criticalThinkingAll.all(userId) as Row[]).map((r) => mapAssessment<CriticalThinkingRecord>(r) as CriticalThinkingRecord);
-    },
-    save(input: CriticalThinkingScores & { userId: string; createdAt?: string; quality?: string | null }) {
-      const id = generateId();
-      const createdAt = input.createdAt || new Date().toISOString();
-      criticalThinkingInsert.run(
-        id, input.userId, createdAt,
-        input.quality ?? null,
-        input.correct, input.total, input.overallScore,
-        input.assumptions, input.deductions, input.inferences, input.arguments
-      );
-      touchGrowthActivity(input.userId, new Date(createdAt));
-      return { ...input, id, createdAt };
-    },
-  },
-  disc: {
-    findLatest(userId: string) {
-      return mapAssessment<DiscRecord>(discLatest.get(userId) as Row | undefined);
-    },
-    findAll(userId: string) {
-      return (discAll.all(userId) as Row[]).map((r) => mapAssessment<DiscRecord>(r) as DiscRecord);
-    },
-    save(input: DiscScores & { userId: string; createdAt?: string; quality?: string | null }) {
-      const id = generateId();
-      const createdAt = input.createdAt || new Date().toISOString();
-      discInsert.run(
-        id, input.userId, createdAt,
-        input.quality ?? null,
-        input.d, input.i, input.s, input.c,
-        input.dominant, input.secondary, input.balance
-      );
-      touchGrowthActivity(input.userId, new Date(createdAt));
-      return { ...input, id, createdAt };
-    },
-  },
-  sjt: {
-    findLatest(userId: string) {
-      return mapAssessment<SjtRecord>(sjtLatest.get(userId) as Row | undefined);
-    },
-    findAll(userId: string) {
-      return (sjtAll.all(userId) as Row[]).map((r) => mapAssessment<SjtRecord>(r) as SjtRecord);
-    },
-    save(input: SjtScores & { userId: string; createdAt?: string; quality?: string | null }) {
-      const id = generateId();
-      const createdAt = input.createdAt || new Date().toISOString();
-      sjtInsert.run(
-        id, input.userId, createdAt, input.quality ?? null,
-        input.overallScore,
-        input.domainScores.communication || 0,
-        input.domainScores.conflict || 0,
-        input.domainScores.execution || 0,
-        input.domainScores.collaboration || 0,
-        input.domainScores.customer || 0,
-        input.domainScores.delegation || 0
-      );
-      touchGrowthActivity(input.userId, new Date(createdAt));
-      return { ...input, id, createdAt };
-    },
-  },
-  wellbeing: {
-    findLatest(userId: string) {
-      return mapAssessment<WellbeingRecord>(wellbeingLatest.get(userId) as Row | undefined);
-    },
-    findAll(userId: string) {
-      return (wellbeingAll.all(userId) as Row[]).map((r) => mapAssessment<WellbeingRecord>(r) as WellbeingRecord);
-    },
-    save(input: WellbeingScores & { userId: string; createdAt?: string; quality?: string | null }) {
-      const id = generateId();
-      const createdAt = input.createdAt || new Date().toISOString();
-      wellbeingInsert.run(
-        id, input.userId, createdAt, input.quality || null,
-        input.stressRaw, input.stressScore,
-        input.satisfactionRaw, input.satisfactionScore,
-        input.meaningRaw, input.meaningScore,
-        input.positiveAffect, input.negativeAffect,
-        input.emotionalBalance, input.wellbeingIndex
-      );
-      touchGrowthActivity(input.userId, new Date(createdAt));
-      return { ...input, id, createdAt };
-    },
-  },
-  interpersonal: {
-    findLatest(userId: string) {
-      return mapAssessment<InterpersonalRecord>(interpersonalLatest.get(userId) as Row | undefined);
-    },
-    findAll(userId: string) {
-      return (interpersonalAll.all(userId) as Row[]).map((r) => mapAssessment<InterpersonalRecord>(r) as InterpersonalRecord);
-    },
-    save(input: InterpersonalScores & { userId: string; createdAt?: string; quality?: string | null }) {
-      const id = generateId();
-      const createdAt = input.createdAt || new Date().toISOString();
-      interpersonalInsert.run(
-        id, input.userId, createdAt, input.quality || null,
-        input.empathyPerspectiveTaking, input.empathyEmpathicConcern,
-        input.empathyPersonalDistress, input.empathyFantasy, input.empathyBalance,
-        input.conflictCompeting, input.conflictCollaborating, input.conflictCompromising,
-        input.conflictAvoiding, input.conflictAccommodating,
-        input.dominantStyle, input.secondaryStyle, input.styleBalance
-      );
-      touchGrowthActivity(input.userId, new Date(createdAt));
-      return { ...input, id, createdAt };
-    },
-  },
-  risk: {
-    findLatest(userId: string) {
-      return mapAssessment<RiskRecord>(riskLatest.get(userId) as Row | undefined);
-    },
-    findAll(userId: string) {
-      return (riskAll.all(userId) as Row[]).map((r) => mapAssessment<RiskRecord>(r) as RiskRecord);
-    },
-    save(input: RiskScores & { userId: string; createdAt?: string; quality?: string | null }) {
-      const id = generateId();
-      const createdAt = input.createdAt || new Date().toISOString();
-      riskInsert.run(
-        id, input.userId, createdAt, input.quality ?? null,
-        input.financialScore, input.healthScore, input.recreationalScore,
-        input.socialScore, input.ethicalScore, input.overallScore
-      );
-      touchGrowthActivity(input.userId, new Date(createdAt));
-      return { ...input, id, createdAt };
-    },
-  },
-  cognitiveLab: {
-    findLatest(userId: string) {
-      return mapAssessment<CognitiveLabRecord>(cognitiveLabLatest.get(userId) as Row | undefined);
-    },
-    findAll(userId: string) {
-      return (cognitiveLabAll.all(userId) as Row[]).map((r) => mapAssessment<CognitiveLabRecord>(r) as CognitiveLabRecord);
-    },
-    save(input: CognitiveLabScores & { userId: string; createdAt?: string }) {
-      const id = generateId();
-      const createdAt = input.createdAt || new Date().toISOString();
-      cognitiveLabInsert.run(
-        id, input.userId, createdAt,
-        input.stroopAccuracy, input.stroopScore,
-        input.sartCommission, input.sartOmission, input.sartScore,
-        input.reasoningAccuracy, input.reasoningScore, input.overallScore
-      );
-      touchGrowthActivity(input.userId, new Date(createdAt));
-      return { ...input, id, createdAt };
-    },
-  },
-  chronotype: {
-    findLatest(userId: string) {
-      return mapAssessment<ChronotypeRecord>(chronotypeLatest.get(userId) as Row | undefined);
-    },
-    findAll(userId: string) {
-      return (chronotypeAll.all(userId) as Row[]).map((r) => mapAssessment<ChronotypeRecord>(r) as ChronotypeRecord);
-    },
-    save(input: ChronotypeScores & { userId: string; createdAt?: string; quality?: string | null }) {
-      const id = generateId();
-      const createdAt = input.createdAt || new Date().toISOString();
-      chronotypeInsert.run(id, input.userId, createdAt, input.quality ?? null, input.score, input.type);
-      touchGrowthActivity(input.userId, new Date(createdAt));
-      return { ...input, id, createdAt };
-    },
-  },
-  brainDominance: {
-    findLatest(userId: string) {
-      return mapAssessment<BrainDominanceRecord>(brainDominanceLatest.get(userId) as Row | undefined);
-    },
-    findAll(userId: string) {
-      return (brainDominanceAll.all(userId) as Row[]).map((r) => mapAssessment<BrainDominanceRecord>(r) as BrainDominanceRecord);
-    },
-    save(input: BrainDominanceScores & { userId: string; createdAt?: string; quality?: string | null }) {
-      const id = generateId();
-      const createdAt = input.createdAt || new Date().toISOString();
-      brainDominanceInsert.run(id, input.userId, createdAt, input.quality ?? null, input.leftScore, input.rightScore, input.type);
-      touchGrowthActivity(input.userId, new Date(createdAt));
-      return { ...input, id, createdAt };
-    },
-  },
-  learningStyle: {
-    findLatest(userId: string) {
-      return mapAssessment<LearningStyleRecord>(learningStyleLatest.get(userId) as Row | undefined);
-    },
-    findAll(userId: string) {
-      return (learningStyleAll.all(userId) as Row[]).map((r) => mapAssessment<LearningStyleRecord>(r) as LearningStyleRecord);
-    },
-    save(input: LearningStyleScores & { userId: string; createdAt?: string; quality?: string | null }) {
-      const id = generateId();
-      const createdAt = input.createdAt || new Date().toISOString();
-      learningStyleInsert.run(id, input.userId, createdAt, input.quality ?? null, input.visualScore, input.auditoryScore, input.kinestheticScore, input.type);
-      touchGrowthActivity(input.userId, new Date(createdAt));
-      return { ...input, id, createdAt };
-    },
-  },
+  lifestyle: createSimpleRepo<LifestyleRecord>("LifestyleAssessment", [
+    "sleepHours", "sleepQuality", "sleepRegular", "exerciseDays", "moderateMinutes", "vigorousMinutes", "stepsPerDay", "sedentaryHours", "stressDays", "recoveryQuality", "restBreaks", "energyAfterWork", "workHours", "screenHours", "pressureLevel", "sleepScore", "activityScore", "recoveryScore", "loadScore", "energyIndex", "metMinutes",
+  ]),
+  financial: createSimpleRepo<FinancialRecord>("FinancialAssessment", [
+    "emergencyFundMonths", "savingsRatePercent", "debtToIncomePercent", "monthlySurplusPercent", "incomeStability", "budgetTracking", "insuranceCoverage", "contingencyPlan", "financialStress", "investmentDiversification", "longTermPlan", "retirementPlanning", "bufferScore", "cashflowScore", "protectionScore", "progressScore", "financialHealthIndex",
+  ]),
+  decision: createSimpleRepo<DecisionRecord>("DecisionAssessment", [
+    "correct", "total", "accuracy", "avgConfidence", "calibrationScore", "overconfidence", "patientChoices", "totalChoices", "timePreferenceScore", "decisionIndex",
+  ]),
+  criticalThinking: createSimpleRepo<CriticalThinkingRecord>("CriticalThinkingAssessment", [
+    "correct", "total", "overallScore", "assumptions", "deductions", "inferences", "arguments",
+  ]),
+  disc: createSimpleRepo<DiscRecord>("DiscAssessment", [
+    "d", "i", "s", "c", "dominant", "secondary", "balance",
+  ]),
+  sjt: createSimpleRepo<SjtRecord>("SjtAssessment", [
+    "overallScore", "communicationScore", "conflictScore", "executionScore", "collaborationScore", "customerScore", "delegationScore",
+  ]),
+  wellbeing: createSimpleRepo<WellbeingRecord>("WellbeingAssessment", [
+    "stressRaw", "stressScore", "satisfactionRaw", "satisfactionScore", "meaningRaw", "meaningScore", "positiveAffect", "negativeAffect", "emotionalBalance", "wellbeingIndex",
+  ]),
+  interpersonal: createSimpleRepo<InterpersonalRecord>("InterpersonalAssessment", [
+    "empathyPerspectiveTaking", "empathyEmpathicConcern", "empathyPersonalDistress", "empathyFantasy", "empathyBalance", "conflictCompeting", "conflictCollaborating", "conflictCompromising", "conflictAvoiding", "conflictAccommodating", "dominantStyle", "secondaryStyle", "styleBalance",
+  ]),
+  risk: createSimpleRepo<RiskRecord>("RiskAssessment", [
+    "financialScore", "healthScore", "recreationalScore", "socialScore", "ethicalScore", "overallScore",
+  ]),
+  cognitiveLab: createSimpleRepo<CognitiveLabRecord>("CognitiveLabAssessment", [
+    "stroopAccuracy", "stroopScore", "sartCommission", "sartOmission", "sartScore", "reasoningAccuracy", "reasoningScore", "overallScore",
+  ]),
+  chronotype: createSimpleRepo<ChronotypeRecord>("ChronotypeAssessment", [
+    "score", "type",
+  ]),
+  brainDominance: createSimpleRepo<BrainDominanceRecord>("BrainDominanceAssessment", [
+    "leftScore", "rightScore", "type",
+  ]),
+  learningStyle: createSimpleRepo<LearningStyleRecord>("LearningStyleAssessment", [
+    "visualScore", "auditoryScore", "kinestheticScore", "type",
+  ]),
   migrations: {
     applied() {
       return [...appliedMigrations];

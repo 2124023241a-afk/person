@@ -1,6 +1,6 @@
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { normalizeFinancialInputs } from "@/lib/financial-score";
+import { computeFinancialScores, normalizeFinancialInputs } from "@/lib/financial-score";
 import { FINANCIAL_FIELDS } from "@/lib/questions/financial";
 import { checkResponseQuality } from "@/lib/norms";
 import { NextResponse } from "next/server";
@@ -20,6 +20,7 @@ export async function POST(req: Request) {
     FINANCIAL_FIELDS.map((f) => ({ dimension: f.group, score: inputMap[f.key], rawScore: inputMap[f.key] })),
     ["buffer", "cashflow", "protection", "progress"]
   );
-  const saved = db.financial.save({ ...inputs, userId: session.id, quality: JSON.stringify(quality) });
+  const scores = computeFinancialScores(inputs);
+  const saved = db.financial.save({ ...inputs, ...scores, userId: session.id, quality: JSON.stringify(quality), completed: true });
   return NextResponse.json({ id: saved.id, financialHealthIndex: saved.financialHealthIndex, quality });
 }

@@ -45,6 +45,15 @@ Core scoring/norm/recommendation logic is covered with Node's built-in test runn
 npm test
 ```
 
+The API-level smoke test and the browser smoke test both expect the app to be running on port 3005:
+
+```bash
+npm run test:e2e
+npm run test:ui
+```
+
+`test:ui` verifies that logged-in users keep their session and header state when navigating to the pricing page.
+
 ## Security & reliability
 
 - Schema changes are tracked as versioned migrations in `SchemaMigration` and applied idempotently on startup. Future schema edits should be added as new entries in `src/lib/migrations.ts` instead of appending ad-hoc `ensureColumn` calls.
