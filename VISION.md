@@ -86,6 +86,7 @@ MindQuest is a credible, self-serve psychological assessment platform. Users com
 - Personal growth export: the growth timeline can download a Markdown personal growth report with progress, norm contribution, and every recorded event, turning accumulated data into a portable personal asset.
 - Trial progress nudge: users on an active Pro trial see a dashboard card that summarizes what they completed during the trial and directs them to the paid plan, strengthening trial-to-paid conversion.
 - Stack: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4, Recharts, SQLite via `node:sqlite`. Canonical schema lives in `src/lib/schema.ts`; `src/lib/db.ts` applies it on startup.
+- Code structure: the dashboard, profile, and Growth Coach route are split into typed dictionaries, domain libs, and section components, with conventions documented in `docs/CODE-STRUCTURE.md`.
 - Growth loop: score and talent share cards plus the certificate wall now surface the personal invite link, so every share action doubles as a referral entry; invitees and inviters both get a 7-day Pro trial.
 - Product polish: a persisted light/dark theme toggle covers app, landing, and public report pages; print styling is tuned for A4 PDF export with color-safe output.
 - Development guardrails: read `node_modules/next/dist/docs/` before Next.js changes; keep `npm run lint`, `npm test`, and `npm run build` green.

@@ -8,6 +8,8 @@ MindQuest's long-term goal and current roadmap live in [VISION.md](./VISION.md).
 
 For PostgreSQL migration, cloud deployment, and backup/recovery guidance, see [docs/SCALING.md](./docs/SCALING.md).
 
+For directory conventions and how to add new modules cleanly, see [docs/CODE-STRUCTURE.md](./docs/CODE-STRUCTURE.md).
+
 产品定位、功能范围、用户旅程、指标与路线图见 [docs/PRD.md](./docs/PRD.md)。
 
 ## Quick start (Windows)
