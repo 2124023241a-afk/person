@@ -3,9 +3,12 @@
 import Link from "next/link";
 import SampleRadar from "@/components/sample-radar";
 import AssessmentInfoSection from "@/components/assessment-info-section";
-import { LangToggle, useI18n } from "@/lib/i18n";
+import { LangToggle, useI18n, useLang } from "@/lib/i18n";
+import ThemeToggle from "@/components/theme-toggle";
 import { BIG_FIVE_INFO } from "@/lib/assessment-info";
 import { getRecommendations } from "@/lib/recommendations";
+import { recommendationsJa, recommendationTypeJa } from "@/lib/recommendations-ja";
+import { recommendationsZh, recommendationTypeZh } from "@/lib/recommendations-zh";
 import { bigFiveDimensions } from "@/lib/questions/big-five";
 
 // Sample data for the report preview. Explicitly labeled as demo, not real results.
@@ -18,11 +21,11 @@ const sampleScores: Record<string, number> = {
 };
 
 const radarData = [
-  { labelZh: "经验开放性", labelEn: "Openness", value: 72 },
-  { labelZh: "尽责性", labelEn: "Conscientiousness", value: 64 },
-  { labelZh: "外向性", labelEn: "Extraversion", value: 48 },
-  { labelZh: "宜人性", labelEn: "Agreeableness", value: 80 },
-  { labelZh: "情绪稳定性", labelEn: "Emotional Stability", value: 36 },
+  { labelZh: "经验开放性", labelEn: "Openness", labelJa: "経験への開放性", value: 72 },
+  { labelZh: "尽责性", labelEn: "Conscientiousness", labelJa: "誠実性", value: 64 },
+  { labelZh: "外向性", labelEn: "Extraversion", labelJa: "外向性", value: 48 },
+  { labelZh: "宜人性", labelEn: "Agreeableness", labelJa: "協調性", value: 80 },
+  { labelZh: "情绪稳定性", labelEn: "Emotional Stability", labelJa: "感情的安定性", value: 36 },
 ];
 
 const zh = {
@@ -73,6 +76,30 @@ const en: typeof zh = {
   typeCareer: "Career",
 };
 
+const ja: typeof zh = {
+  pricing: "メンバーシップ",
+  register: "無料で評価を始める",
+  sampleBadge: "サンプルレポート · デモデータであり、実際の評価結果ではありません",
+  title: "ビッグファイブサンプルレポート",
+  subtitle: "OCEANモデル · 実際のレポートにはあなたのパーソナライズデータと完全な解釈が含まれます",
+  profileTitle: "性格プロフィール",
+  dimensionTitle: "次元の解釈",
+  recommendationTitle: "パーソナライズされたおすすめ",
+  ctaTitle: "これはあなたのサンプルレポートです",
+  ctaDesc: "実際の評価を完了すると、次元解釈、百分位比較、履歴トレンド、あなたの結果から生成されたおすすめを含む完全なレポートが得られます。",
+  ctaPrimary: "無料で評価を始める →",
+  backHome: "ホームに戻る",
+  veryHigh: "非常に高い",
+  high: "高い",
+  moderate: "中程度",
+  low: "低い",
+  veryLow: "非常に低い",
+  typeBook: "書籍",
+  typeCourse: "コース",
+  typeExercise: "練習",
+  typeCareer: "キャリア",
+};
+
 const interpretationsZh: Record<string, string> = {
   openness: "对新鲜想法和多元体验持开放态度，喜欢深度思考与探索。",
   conscientiousness: "平衡的自我管理：有目标感，也允许灵活调整。",
@@ -87,6 +114,14 @@ const interpretationsEn: Record<string, string> = {
   extraversion: "Prefers quieter settings: recharges in solitude and small-group interaction.",
   agreeableness: "Highly agreeable: strong empathy, cooperation, and conflict resolution.",
   neuroticism: "Emotionally stable: calm under pressure and quick to recover.",
+};
+
+const interpretationsJa: Record<string, string> = {
+  openness: "新しいアイデアや多様な経験に開かれ、深い思考と探求を好みます。",
+  conscientiousness: "バランスの取れた自己管理：目標志向でありながら柔軟に調整できます。",
+  extraversion: "静かな環境を好み、一人の時間や少人数の交流でエネルギーを回復します。",
+  agreeableness: "協調性が高い：共感力、協力、対立解決に優れています。",
+  neuroticism: "感情が安定しており、プレッシャーの中でも落ち着いて素早く回復します。",
 };
 
 const typeLabels: Record<string, keyof typeof zh> = {
@@ -105,8 +140,10 @@ function level(s: number): { l: LevelKey; c: string } {
 }
 
 export default function ReportPreview() {
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
   const zhMode = t === zh;
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
   const recs = getRecommendations(sampleScores, 4);
 
   return (
@@ -118,23 +155,24 @@ export default function ReportPreview() {
             <span className="text-sm font-medium text-slate-300">MindQuest</span>
           </Link>
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <LangToggle />
             <Link href="/pricing" className="text-xs text-slate-400 hover:text-slate-200 transition-colors">{t.pricing}</Link>
-            <Link href="/register" className="text-xs px-3 py-1.5 rounded-md bg-indigo-500 text-white hover:bg-indigo-400 transition-colors">{t.register}</Link>
+            <Link href="/register" className="mq-primary-btn px-3 py-1.5">{t.register}</Link>
           </div>
         </div>
       </header>
 
       <main className="max-w-4xl mx-auto px-6 py-8">
         <div className="mb-8">
-          <span className="inline-block text-[10px] px-2 py-0.5 rounded bg-slate-500/20 text-slate-400 border border-slate-500/30 mb-3">{t.sampleBadge}</span>
+          <span className="mq-chip mb-3">{t.sampleBadge}</span>
           <h1 className="text-2xl font-semibold mb-1">{t.title}</h1>
           <p className="text-sm text-slate-400">{t.subtitle}</p>
         </div>
 
-        <div className="bg-navy-900/80 border border-navy-800/50 rounded-xl p-8 mb-10">
+        <div className="mq-surface rounded-xl p-8 mb-10">
           <h2 className="text-sm font-semibold mb-6">{t.profileTitle}</h2>
-          <div className="flex justify-center mb-4"><SampleRadar data={radarData} size={300} lang={zhMode ? "zh" : "en"} /></div>
+          <div className="flex justify-center mb-4"><SampleRadar data={radarData} size={300} lang={jaMode ? "ja" : zhMode ? "zh" : "en"} /></div>
         </div>
 
         <div className="space-y-4 mb-10">
@@ -144,13 +182,13 @@ export default function ReportPreview() {
             const pct = Math.round(s * 20);
             const lvl = level(s);
             return (
-              <div key={d.key} className="p-4 rounded-lg bg-navy-900/80 border border-navy-800/50">
+              <div key={d.key} className="p-4 rounded-lg mq-surface">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2"><span className="text-sm font-medium">{zhMode ? d.labelZh : d.label}</span><span className="text-xs text-slate-500">{zhMode ? d.label : d.labelZh}</span></div>
+                  <div className="flex items-center gap-2"><span className="text-sm font-medium">{jaMode ? d.labelJa : zhMode ? d.labelZh : d.label}</span>{!jaMode && <span className="text-xs text-slate-500">{zhMode ? d.label : d.labelZh}</span>}</div>
                   <div className="flex items-center gap-3"><span className={"text-xs font-medium " + lvl.c}>{t[lvl.l]}</span><span className="text-xs font-mono text-slate-300">{pct}%</span></div>
                 </div>
-                <div className="w-full h-2 bg-navy-850/50 rounded-full overflow-hidden"><div className="h-full bg-indigo-500 rounded-full" style={{ width: pct + "%" }} /></div>
-                <p className="text-[11px] text-slate-500 mt-2 leading-relaxed">{zhMode ? interpretationsZh[d.key] : interpretationsEn[d.key]}</p>
+                <div className="mq-progress w-full h-2"><div className="bg-indigo-500" style={{ width: pct + "%" }} /></div>
+                <p className="text-[11px] text-slate-500 mt-2 leading-relaxed">{jaMode ? interpretationsJa[d.key] : zhMode ? interpretationsZh[d.key] : interpretationsEn[d.key]}</p>
               </div>
             );
           })}
@@ -160,15 +198,21 @@ export default function ReportPreview() {
           <div className="mb-10">
             <h2 className="text-sm font-semibold mb-4">{t.recommendationTitle}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {recs.map((rec, i) => (
-                <div key={i} className="p-4 rounded-lg bg-navy-900/80 border border-navy-800/50">
+              {recs.map((rec, i) => {
+                const recJa = jaMode ? recommendationsJa[rec.title] : null;
+                const recZh = zhMode ? recommendationsZh[rec.title] : null;
+                const recText = recJa ? recJa : recZh ? recZh : null;
+                const typeLabel = jaMode ? recommendationTypeJa[rec.type] : zhMode ? recommendationTypeZh[rec.type] : t[typeLabels[rec.type] || "typeCareer"];
+                return (
+                <div key={i} className="p-4 rounded-lg mq-surface">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className={"text-[10px] px-1.5 py-0.5 rounded font-medium " + (rec.type === "book" ? "bg-indigo-500/20 text-indigo-400" : rec.type === "course" ? "bg-emerald-500/20 text-emerald-400" : rec.type === "exercise" ? "bg-amber-500/20 text-amber-400" : "bg-pink-500/20 text-pink-400")}>{t[typeLabels[rec.type] || "typeCareer"]}</span>
-                    <span className="text-xs font-medium">{rec.title}</span>
+                    <span className={"text-[10px] px-1.5 py-0.5 rounded font-medium " + (rec.type === "book" ? "bg-indigo-500/20 text-indigo-400" : rec.type === "course" ? "bg-emerald-500/20 text-emerald-400" : rec.type === "exercise" ? "bg-amber-500/20 text-amber-400" : "bg-pink-500/20 text-pink-400")}>{typeLabel}</span>
+                    <span className="text-xs font-medium">{recText ? recText.title : rec.title}</span>
                   </div>
-                  <p className="text-xs text-slate-500 leading-relaxed">{rec.description}</p>
+                  <p className="text-xs text-slate-500 leading-relaxed">{recText ? recText.description : rec.description}</p>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -179,8 +223,8 @@ export default function ReportPreview() {
           <h2 className="text-lg font-semibold mb-2">{t.ctaTitle}</h2>
           <p className="text-sm text-slate-400 mb-6 leading-relaxed">{t.ctaDesc}</p>
           <div className="flex gap-3 justify-center">
-            <Link href="/register" className="px-6 py-3 rounded-lg bg-indigo-500 text-white text-sm font-semibold hover:bg-indigo-400 transition-colors">{t.ctaPrimary}</Link>
-            <Link href="/" className="px-6 py-3 rounded-lg border border-slate-600 text-slate-200 text-sm font-semibold hover:bg-slate-700 transition-colors">{t.backHome}</Link>
+            <Link href="/register" className="mq-primary-btn px-6 py-3">{t.ctaPrimary}</Link>
+            <Link href="/" className="mq-ghost-btn px-6 py-3">{t.backHome}</Link>
           </div>
         </div>
       </main>

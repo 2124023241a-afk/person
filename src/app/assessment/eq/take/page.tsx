@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { eqQuestions } from "@/lib/questions/eq";
+import { showToast } from "@/lib/toast";
+import { eqDimensions } from "@/lib/questions/eq";
 import { eqDimensionZh, eqQuestionsZh } from "@/lib/questions/eq-zh";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useLang } from "@/lib/i18n";
 import { createStorageStore, useStorageValue } from "@/lib/local-storage";
 import AppHeader from "@/components/app-header";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -31,6 +33,7 @@ const progressStore = createStorageStore<EQProgress>(
 
 const scaleLabelsEn = ["Not at all", "Slightly", "Moderately", "Quite a bit", "Very much"];
 const scaleLabelsZh = ["完全不符合", "不太符合", "一般", "比较符合", "非常符合"];
+const scaleLabelsJa = ["まったく当てはまらない", "あまり当てはまらない", "どちらでもない", "かなり当てはまる", "非常に当てはまる"];
 
 const zh = {
   back: "返回",
@@ -62,11 +65,28 @@ const en: typeof zh = {
   submitFailed: "Failed to submit.",
 };
 
+const ja: typeof zh = {
+  back: "検査",
+  title: "感情的・社会的コンピテンス",
+  resumeTitle: "前回のセッションを再開",
+  resumeDesc: "未完了のEQ検査があります（{n}/{total}問完了）。",
+  resume: "再開",
+  startFresh: "最初からやり直す",
+  exit: "ダッシュボードへ",
+  previous: "前へ",
+  next: "次へ",
+  submitting: "送信中...",
+  submit: "送信して結果を見る",
+  submitFailed: "送信に失敗しました。",
+};
+
 export default function EQTake() {
   const router = useRouter();
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
   const zhMode = t === zh;
-  const scaleLabels = zhMode ? scaleLabelsZh : scaleLabelsEn;
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
+  const scaleLabels = jaMode ? scaleLabelsJa : zhMode ? scaleLabelsZh : scaleLabelsEn;
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -123,7 +143,7 @@ export default function EQTake() {
       progressStore.write(null);
       router.push("/report/eq/latest");
     } else {
-      alert(t.submitFailed);
+      showToast(t.submitFailed, "error");
     }
     setSubmitting(false);
   }
@@ -153,8 +173,8 @@ export default function EQTake() {
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-2 text-xs text-slate-500"><span>{t.title}</span><span>{current + 1} / {eqQuestions.length}</span></div>
         <div className="w-full h-1.5 bg-navy-850/50 rounded-full mb-8"><div className="h-full bg-cyan-500 rounded-full transition-all" style={{ width: progress + "%" }} /></div>
-        <div className="mb-2 text-[10px] text-slate-500 uppercase tracking-wider">{zhMode ? eqDimensionZh[question.dimension] || question.dimension : question.dimension}</div>
-        <h2 className="text-xl font-medium mb-10 leading-relaxed">{zhMode ? eqQuestionsZh[question.id] || question.text : question.text}</h2>
+        <div className="mb-2 text-[10px] text-slate-500 uppercase tracking-wider">{jaMode ? eqDimensions.find((d) => d.key === question.dimension)?.labelJa || question.dimension : zhMode ? eqDimensionZh[question.dimension] || question.dimension : question.dimension}</div>
+        <h2 className="text-xl font-medium mb-10 leading-relaxed">{jaMode ? question.text : zhMode ? eqQuestionsZh[question.id] || question.text : question.text}</h2>
         <div className="space-y-2 mb-8">
           {[1, 2, 3, 4, 5].map((score) => (
             <button key={score} onClick={() => selectAnswer(score)} className={"w-full text-left px-4 py-3 rounded-lg border transition-colors text-sm " + (answers[question.id] === score ? "border-cyan-500 bg-cyan-500/10 text-white" : "border-slate-600 bg-navy-900 text-slate-400 hover:border-slate-500")}>

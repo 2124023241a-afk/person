@@ -1,9 +1,19 @@
-interface Bucket {
-  count: number;
-  resetAt: number;
-}
+import { sqlite } from "./sqlite.ts";
 
-const buckets = new Map<string, Bucket>();
+sqlite.exec(`
+  CREATE TABLE IF NOT EXISTS "RateLimitBucket" (
+    key TEXT PRIMARY KEY,
+    count INTEGER NOT NULL,
+    resetAt TEXT NOT NULL
+  )
+`);
+
+const rateLimitGet = sqlite.prepare(`SELECT count, resetAt FROM "RateLimitBucket" WHERE key = ?`);
+const rateLimitUpsert = sqlite.prepare(`
+  INSERT INTO "RateLimitBucket" (key, count, resetAt) VALUES (?, ?, ?)
+  ON CONFLICT(key) DO UPDATE SET count = excluded.count, resetAt = excluded.resetAt
+`);
+const rateLimitSweep = sqlite.prepare(`DELETE FROM "RateLimitBucket" WHERE resetAt <= ?`);
 
 export function checkRateLimit(
   key: string,
@@ -11,19 +21,23 @@ export function checkRateLimit(
   windowMs = 15 * 60 * 1000
 ): { allowed: boolean; retryAfter: number | null } {
   const now = Date.now();
-  if (buckets.size > 5000) {
-    for (const [k, b] of buckets) if (b.resetAt <= now) buckets.delete(k);
+  sqlite.exec("BEGIN IMMEDIATE");
+  try {
+    rateLimitSweep.run(String(now));
+    const row = rateLimitGet.get(key) as { count: number; resetAt: string } | undefined;
+    const active = Boolean(row && Number(row.resetAt) > now);
+    const resetAt = active ? Number(row?.resetAt) : now + windowMs;
+    const count = active ? Number(row?.count) + 1 : 1;
+    rateLimitUpsert.run(key, count, String(resetAt));
+    sqlite.exec("COMMIT");
+    return {
+      allowed: count <= limit,
+      retryAfter: count > limit ? Math.max(1, Math.ceil((resetAt - now) / 1000)) : null,
+    };
+  } catch (err) {
+    sqlite.exec("ROLLBACK");
+    throw err;
   }
-  const bucket = buckets.get(key);
-  if (!bucket || bucket.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
-    return { allowed: true, retryAfter: null };
-  }
-  bucket.count++;
-  if (bucket.count > limit) {
-    return { allowed: false, retryAfter: Math.ceil((bucket.resetAt - now) / 1000) };
-  }
-  return { allowed: true, retryAfter: null };
 }
 
 export function clientIp(req: Request): string {

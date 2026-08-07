@@ -12,13 +12,13 @@ export interface EQQuestion {
   dimension: EQKey;
 }
 
-export const eqDimensions: Array<{ key: EQKey; label: string; labelZh: string }> = [
-  { key: "selfAwareness", label: "Self-Awareness", labelZh: "自我觉察" },
-  { key: "emotionRegulation", label: "Emotion Regulation", labelZh: "情绪调节" },
-  { key: "empathy", label: "Empathy", labelZh: "同理心" },
-  { key: "communication", label: "Communication", labelZh: "沟通表达" },
-  { key: "conflictResolution", label: "Conflict Resolution", labelZh: "冲突处理" },
-  { key: "collaboration", label: "Collaboration", labelZh: "合作影响" },
+export const eqDimensions: Array<{ key: EQKey; label: string; labelZh: string; labelJa: string }> = [
+  { key: "selfAwareness", label: "Self-Awareness", labelZh: "自我觉察", labelJa: "自己認識" },
+  { key: "emotionRegulation", label: "Emotion Regulation", labelZh: "情绪调节", labelJa: "感情調整" },
+  { key: "empathy", label: "Empathy", labelZh: "同理心", labelJa: "共感" },
+  { key: "communication", label: "Communication", labelZh: "沟通表达", labelJa: "コミュニケーション" },
+  { key: "conflictResolution", label: "Conflict Resolution", labelZh: "冲突处理", labelJa: "対立解決" },
+  { key: "collaboration", label: "Collaboration", labelZh: "合作影响", labelJa: "協働" },
 ];
 
 export const eqQuestions: EQQuestion[] = [

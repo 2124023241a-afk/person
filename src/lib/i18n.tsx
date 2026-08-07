@@ -54,8 +54,9 @@ export function LangToggle({ className = "" }: { className?: string }) {
   const label = lang === "zh" ? "EN" : lang === "en" ? "日本語" : "中文";
   return (
     <button
+      type="button"
       onClick={() => setLang(next)}
-      className={"text-xs px-2.5 py-1 rounded-md border border-slate-600 text-slate-300 hover:bg-slate-700 transition-colors " + className}
+      className={"text-xs px-2.5 py-1 rounded-md border border-slate-600 text-slate-300 hover:bg-slate-700 transition-colors whitespace-nowrap text-center min-w-[52px] " + className}
       aria-label="Switch language"
     >
       {label}

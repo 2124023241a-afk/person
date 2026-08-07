@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { resolveShareExpiry } from "@/lib/share";
 
 const EXPIRES_MS = 90 * 24 * 60 * 60 * 1000;
 
@@ -10,7 +11,7 @@ function publicShare(share: { token: string; createdAt: string; expiresAt: strin
     token: share.token,
     url: `/share/${share.token}`,
     createdAt: share.createdAt,
-    expiresAt: share.expiresAt,
+    expiresAt: resolveShareExpiry(share),
   };
 }
 

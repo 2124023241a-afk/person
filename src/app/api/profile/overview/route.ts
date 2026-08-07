@@ -1,15 +1,20 @@
 import { getSession } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { db, effectivePlan } from "@/lib/db";
 import { buildIntegratedInput } from "@/lib/report-input";
 import { buildIntegratedReport } from "@/lib/integrated";
 import { computeJobFit } from "@/lib/job-fit";
 import { avgPct, summarizeScore } from "@/lib/overview";
+import { computeStreak } from "@/lib/growth";
+import { getCourseContent } from "@/lib/course-content";
+import { COURSE_LIBRARY } from "@/lib/courses";
 import { NextResponse } from "next/server";
 
 export async function GET() {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const user = db.users.findById(session.id);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const effective = effectivePlan(user);
   const input = buildIntegratedInput(session.id);
   const integrated = buildIntegratedReport(input);
   const jobFit = computeJobFit(input);
@@ -21,7 +26,24 @@ export async function GET() {
   const capAll = db.capability.findAll(session.id);
   const cogAll = db.cognitive.findAll(session.id);
   const mbti = db.mbti.findAll(session.id)[0] || null;
+  const resilienceLatest = db.resilience.findLatest(session.id);
+  const lifestyleLatest = db.lifestyle.findLatest(session.id);
+  const financialLatest = db.financial.findLatest(session.id);
+  const decisionLatest = db.decision.findLatest(session.id);
+  const sjtLatest = db.sjt.findLatest(session.id);
+  const criticalThinkingLatest = db.criticalThinking.findLatest(session.id);
+  const discLatest = db.disc.findLatest(session.id);
+  const wellbeingLatest = db.wellbeing.findLatest(session.id);
+  const interpersonalLatest = db.interpersonal.findLatest(session.id);
+  const riskLatest = db.risk.findLatest(session.id);
+  const cognitiveLabLatest = db.cognitiveLab.findLatest(session.id);
+  const chronotypeLatest = db.chronotype.findLatest(session.id);
+  const brainDominanceLatest = db.brainDominance.findLatest(session.id);
+  const learningStyleLatest = db.learningStyle.findLatest(session.id);
   const progress = db.courseProgress.list(session.id);
+  const reviews = db.growthReviews.list(session.id);
+  const activityDays = db.growthActivities.days(session.id);
+  const streak = computeStreak(activityDays);
   const share = db.shareProfiles.findByUser(session.id);
 
   const bfScore = (r: Record<string, number>) => avgPct([r.openness, r.conscientiousness, r.extraversion, r.agreeableness, r.neuroticism]);
@@ -46,18 +68,148 @@ export async function GET() {
     return { key: row.key, labelEn: row.labelEn, labelZh: row.labelZh, done: true, ...summarizeScore(row.current, row.previous), href: row.href };
   });
 
+  const nextMissingAssessment = assessments.find((a) => !a.done);
+  const lastReview = reviews[0] || null;
+  const reviewDays = lastReview ? Math.max(0, Math.floor((Date.now() - new Date(lastReview.createdAt).getTime()) / 86400000)) : -1;
+  let nextLesson: { courseId: string; courseTitleEn: string; courseTitleZh: string; lessonTitleEn: string; lessonTitleZh: string } | null = null;
+  for (const item of progress) {
+    if (item.status === "done") continue;
+    const content = getCourseContent(item.courseId);
+    if (!content) continue;
+    const completedIds = db.courseLessonProgress.list(session.id, item.courseId)
+      .filter((p) => p.completed)
+      .map((p) => p.lessonId);
+    const next = content.lessons.find((lesson) => !completedIds.includes(lesson.id));
+    if (next) {
+      const course = COURSE_LIBRARY.find((c) => c.id === item.courseId);
+      nextLesson = {
+        courseId: item.courseId,
+        courseTitleEn: course?.titleEn || item.courseId,
+        courseTitleZh: course?.titleZh || item.courseId,
+        lessonTitleEn: next.titleEn,
+        lessonTitleZh: next.titleZh,
+      };
+      break;
+    }
+  }
+
   return NextResponse.json({
-    user: { name: user?.name || session.name, email: session.email, plan: user?.plan || "free" },
+    user: { name: user?.name || session.name, email: session.email, plan: effective.plan, isTrial: effective.trial, trialEndsAt: user?.trialEndsAt ?? null, stripeStatus: user?.stripeStatus ?? null },
     completion: { sixDone: integrated.completion, mbtiDone: Boolean(mbti) },
     overallScore: integrated.overallScore,
     pillars: integrated.pillars.map((p) => ({ key: p.key, score: p.available ? p.score : 0, available: p.available })),
     assessments,
     mbti: mbti ? { type: mbti.type } : null,
+    resilience: resilienceLatest
+      ? {
+          done: true,
+          growthMindset: resilienceLatest.growthMindset,
+          learningAgility: resilienceLatest.learningAgility,
+          resilience: resilienceLatest.resilience,
+          perseverance: resilienceLatest.perseverance,
+        }
+      : { done: false, growthMindset: 0, learningAgility: 0, resilience: 0, perseverance: 0 },
+    lifestyle: lifestyleLatest
+      ? {
+          done: true,
+          energyIndex: lifestyleLatest.energyIndex,
+          sleepScore: lifestyleLatest.sleepScore,
+          activityScore: lifestyleLatest.activityScore,
+          recoveryScore: lifestyleLatest.recoveryScore,
+          loadScore: lifestyleLatest.loadScore,
+        }
+      : { done: false, energyIndex: 0, sleepScore: 0, activityScore: 0, recoveryScore: 0, loadScore: 0 },
+    financial: financialLatest
+      ? {
+          done: true,
+          financialHealthIndex: financialLatest.financialHealthIndex,
+          bufferScore: financialLatest.bufferScore,
+          cashflowScore: financialLatest.cashflowScore,
+          protectionScore: financialLatest.protectionScore,
+          progressScore: financialLatest.progressScore,
+        }
+      : { done: false, financialHealthIndex: 0, bufferScore: 0, cashflowScore: 0, protectionScore: 0, progressScore: 0 },
+    decision: decisionLatest
+      ? {
+          done: true,
+          decisionIndex: decisionLatest.decisionIndex,
+          accuracy: decisionLatest.accuracy,
+          calibrationScore: decisionLatest.calibrationScore,
+          timePreferenceScore: decisionLatest.timePreferenceScore,
+        }
+      : { done: false, decisionIndex: 0, accuracy: 0, calibrationScore: 0, timePreferenceScore: 0 },
+    sjt: sjtLatest
+      ? { done: true, overallScore: sjtLatest.overallScore }
+      : { done: false, overallScore: 0 },
+    criticalThinking: criticalThinkingLatest
+      ? { done: true, overallScore: criticalThinkingLatest.overallScore }
+      : { done: false, overallScore: 0 },
+    disc: discLatest
+      ? { done: true, dominant: discLatest.dominant, d: discLatest.d, i: discLatest.i, s: discLatest.s, c: discLatest.c, balance: discLatest.balance }
+      : { done: false, dominant: "", d: 0, i: 0, s: 0, c: 0, balance: 0 },
+    wellbeing: wellbeingLatest
+      ? {
+          done: true,
+          wellbeingIndex: wellbeingLatest.wellbeingIndex,
+          stressScore: wellbeingLatest.stressScore,
+          satisfactionScore: wellbeingLatest.satisfactionScore,
+          meaningScore: wellbeingLatest.meaningScore,
+          emotionalBalance: wellbeingLatest.emotionalBalance,
+        }
+      : { done: false, wellbeingIndex: 0, stressScore: 0, satisfactionScore: 0, meaningScore: 0, emotionalBalance: 0 },
+    interpersonal: interpersonalLatest
+      ? {
+          done: true,
+          empathyBalance: interpersonalLatest.empathyBalance,
+          dominantStyle: interpersonalLatest.dominantStyle,
+          styleBalance: interpersonalLatest.styleBalance,
+        }
+      : { done: false, empathyBalance: 0, dominantStyle: "", styleBalance: 0 },
+    risk: riskLatest
+      ? {
+          done: true,
+          overallScore: riskLatest.overallScore,
+          financialScore: riskLatest.financialScore,
+          healthScore: riskLatest.healthScore,
+          socialScore: riskLatest.socialScore,
+        }
+      : { done: false, overallScore: 0, financialScore: 0, healthScore: 0, socialScore: 0 },
+    cognitiveLab: cognitiveLabLatest
+      ? { done: true, overallScore: cognitiveLabLatest.overallScore }
+      : { done: false, overallScore: 0 },
+    chronotype: chronotypeLatest
+      ? { done: true, score: chronotypeLatest.score, type: chronotypeLatest.type }
+      : { done: false, score: 0, type: "" },
+    brainDominance: brainDominanceLatest
+      ? { done: true, leftScore: brainDominanceLatest.leftScore, rightScore: brainDominanceLatest.rightScore, type: brainDominanceLatest.type }
+      : { done: false, leftScore: 0, rightScore: 0, type: "" },
+    learningStyle: learningStyleLatest
+      ? { done: true, visualScore: learningStyleLatest.visualScore, auditoryScore: learningStyleLatest.auditoryScore, kinestheticScore: learningStyleLatest.kinestheticScore, type: learningStyleLatest.type }
+      : { done: false, visualScore: 0, auditoryScore: 0, kinestheticScore: 0, type: "" },
+    decisionDone: !!decisionLatest,
+    sjtDone: !!sjtLatest,
+    wellbeingDone: !!wellbeingLatest,
+    interpersonalDone: !!interpersonalLatest,
+    riskDone: !!riskLatest,
+    cognitiveLabDone: !!cognitiveLabLatest,
+    chronotypeDone: !!chronotypeLatest,
+    brainDominanceDone: !!brainDominanceLatest,
+    learningStyleDone: !!learningStyleLatest,
     talent: jobFit.roles.slice(0, 3).map((r) => ({ key: r.role.key, nameEn: r.role.nameEn, nameZh: r.role.nameZh, fitScore: r.fitScore })),
     growth: {
       inProgress: progress.filter((p) => p.status === "in-progress").length,
       done: progress.filter((p) => p.status === "done").length,
       saved: progress.filter((p) => p.status === "saved").length,
+    },
+    today: {
+      streak,
+      reviewDue: reviewDays < 0 || reviewDays >= 7,
+      reviewDaysAgo: Math.max(0, reviewDays),
+      nextLesson,
+      nextAssessment: nextMissingAssessment
+        ? { key: nextMissingAssessment.key, labelEn: nextMissingAssessment.labelEn, labelZh: nextMissingAssessment.labelZh }
+        : null,
+      allCoreDone: integrated.completion === 6,
     },
     shareActive: Boolean(share),
   });

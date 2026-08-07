@@ -13,6 +13,7 @@ export async function GET() {
   const values = db.values.findLatest(session.id);
   const eq = db.eq.findLatest(session.id);
   const capability = db.capability.findLatest(session.id);
+  const resilience = db.resilience.findLatest(session.id);
 
   const input: IntegratedInput = {
     bigFive: bf
@@ -89,5 +90,16 @@ export async function GET() {
       : null,
   };
 
-  return NextResponse.json(buildIntegratedReport(input));
+  return NextResponse.json({
+    ...buildIntegratedReport(input),
+    resilience: resilience
+      ? {
+          done: true,
+          growthMindset: resilience.growthMindset,
+          learningAgility: resilience.learningAgility,
+          resilience: resilience.resilience,
+          perseverance: resilience.perseverance,
+        }
+      : null,
+  });
 }

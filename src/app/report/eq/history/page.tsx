@@ -5,7 +5,8 @@ import Link from "next/link";
 import AppHeader from "@/components/app-header";
 import { eqDimensions } from "@/lib/questions/eq";
 import { getEQInsights } from "@/lib/eq-report";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useLang } from "@/lib/i18n";
+import { EQ_JA } from "@/lib/report-ja";
 import { EQAssessment, HistoryData } from "@/lib/api-types";
 import { ArrowRight } from "lucide-react";
 
@@ -35,9 +36,24 @@ const en: typeof zh = {
   latestReportLink: "Latest Report",
 };
 
+const ja: typeof zh = {
+  latestReport: "最新レポート",
+  error: "履歴を読み込めませんでした。",
+  takeAssessment: "評価を受ける",
+  title: "EQの履歴",
+  subtitle: "{n}回の評価 - 6つのスキル",
+  takeAgain: "もう一度受ける",
+  empty: "完了した評価はまだありません。",
+  emptyLink: "EQ評価を受ける",
+  allAssessments: "すべての評価",
+  latestReportLink: "最新レポート",
+};
+
 export default function EQHistoryPage() {
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
   const zhMode = t === zh;
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
   const [data, setData] = useState<HistoryData<EQAssessment> | null>(null);
 
   useEffect(() => {
@@ -74,7 +90,7 @@ export default function EQHistoryPage() {
               const scores = a as unknown as Record<string, number>;
               const top = getEQInsights(scores, 3);
               return (
-                <div key={a.id} className="p-4 rounded-lg bg-navy-900/80 border border-navy-800/50">
+                <div key={a.id} className="p-4 rounded-lg mq-surface">
                   <div className="flex items-center justify-between mb-3">
                     <p className="text-xs text-slate-400">{new Date(a.createdAt).toLocaleString()}</p>
                     <Link href="/report/eq/latest" className="text-xs text-cyan-400 hover:text-cyan-300">{t.latestReportLink}</Link>
@@ -84,13 +100,13 @@ export default function EQHistoryPage() {
                       const pct = Math.round((scores[d.key] || 3) * 20);
                       return (
                         <div key={d.key} className="rounded-lg bg-navy-850/50 border border-navy-800/50 p-2 text-center">
-                          <p className="text-[10px] text-slate-500 truncate">{zhMode ? d.labelZh : d.label}</p>
+                          <p className="text-[10px] text-slate-500 truncate">{jaMode ? d.labelJa : zhMode ? d.labelZh : d.label}</p>
                           <p className="text-sm font-mono text-cyan-400">{pct}%</p>
                         </div>
                       );
                     })}
                   </div>
-                  <p className="text-[10px] text-slate-500 mt-3">{top.map((v) => zhMode ? v.titleZh : v.titleEn).join(" · ")}</p>
+                  <p className="text-[10px] text-slate-500 mt-3">{top.map((v) => jaMode ? (EQ_JA[v.key]?.title || v.titleEn) : zhMode ? v.titleZh : v.titleEn).join(" · ")}</p>
                 </div>
               );
             })}

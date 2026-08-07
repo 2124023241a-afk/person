@@ -162,3 +162,26 @@ export function checkCognitiveQuality(
     contradictoryDimensions: [],
   };
 }
+
+export interface ForcedChoiceQualityResult {
+  valid: boolean;
+  warnings: string[];
+}
+
+export function checkForcedChoiceQuality(sides: Array<"left" | "right">): ForcedChoiceQualityResult {
+  const warnings: string[] = [];
+  if (sides.length > 0 && sides.every((side) => side === "left")) {
+    warnings.push("Every answer chose the left option. Results may not reflect your real preference.");
+  } else if (sides.length > 0 && sides.every((side) => side === "right")) {
+    warnings.push("Every answer chose the right option. Results may not reflect your real preference.");
+  }
+  return { valid: warnings.length === 0, warnings };
+}
+
+export function checkUniformChoices(choices: Array<string | number>, label: string): ForcedChoiceQualityResult {
+  const warnings: string[] = [];
+  if (choices.length > 1 && choices.every((c) => c === choices[0])) {
+    warnings.push(`Every answer selected the same option (${label}). Results may not reflect your real preference.`);
+  }
+  return { valid: warnings.length === 0, warnings };
+}

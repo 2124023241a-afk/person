@@ -130,5 +130,6 @@ export async function POST(req: Request) {
       author: maskAuthor(session.name),
       createdAt: story.createdAt,
     },
+    streak: db.growthActivities.streak(session.id),
   });
 }

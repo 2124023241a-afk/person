@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppHeader from "@/components/app-header";
 import AssessmentInfoSection from "@/components/assessment-info-section";
+import QualityWarning from "@/components/quality-warning";
 import { CAPABILITY_INFO } from "@/lib/assessment-info";
 import { capabilityDimensions } from "@/lib/questions/capability";
 import { getCapabilityGrowth, getCapabilityStrengths } from "@/lib/capability-report";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useLang } from "@/lib/i18n";
+import { CAP_JA } from "@/lib/report-ja";
 import { CapabilityLatestData } from "@/lib/api-types";
 import { ArrowRight, Dumbbell, History, Languages, Printer, RotateCcw, Sparkles, TrendingUp } from "lucide-react";
 
@@ -67,9 +69,39 @@ const en: typeof zh = {
   notProvided: "Not provided",
 };
 
+const ja: typeof zh = {
+  dashboard: "ダッシュボード",
+  title: "総合能力プロフィールレポート",
+  subtitle: "身体 · 言語 · 仕事",
+  withComparison: " · 前回と比較",
+  of: "第",
+  print: "印刷",
+  history: "履歴",
+  retake: "再受験",
+  integratedBanner: "複合評価の総合アドバイスを見る",
+  bodyMetrics: "身体ベースライン",
+  body: "身体・運動",
+  language: "言語・コミュニケーション",
+  work: "仕事・遂行",
+  strengths: "強みの能力",
+  growth: "成長領域",
+  actions: "推奨アクション",
+  noAssessment: "評価記録が見つかりませんでした。",
+  takeAssessment: "評価を受ける",
+  height: "身長",
+  weight: "体重",
+  age: "年齢",
+  sleep: "睡眠",
+  exercise: "運動/週",
+  steps: "1日の歩数",
+  notProvided: "未入力",
+};
+
 export default function CapabilityReport() {
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
   const zhMode = t === zh;
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
   const [data, setData] = useState<CapabilityLatestData | { error: string } | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -122,6 +154,8 @@ export default function CapabilityReport() {
           </div>
         </div>
 
+        <QualityWarning warnings={data.quality?.warnings || []} />
+
         <section className="mb-8">
           <h2 className="text-sm font-semibold mb-4">{t.bodyMetrics}</h2>
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
@@ -136,7 +170,7 @@ export default function CapabilityReport() {
 
         <section className="space-y-6 mb-10">
           {sections.map((s) => (
-            <div key={s.key} className="bg-navy-900/80 border border-navy-800/50 rounded-xl p-5">
+            <div key={s.key} className="mq-surface rounded-xl p-5">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-8 h-8 rounded-lg bg-navy-800 text-slate-300 flex items-center justify-center">{s.icon}</div>
                 <h2 className="text-sm font-semibold">{s.title}</h2>
@@ -147,7 +181,7 @@ export default function CapabilityReport() {
                   return (
                     <div key={d.key}>
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-xs text-slate-300">{zhMode ? d.labelZh : d.label}</span>
+                        <span className="text-xs text-slate-300">{jaMode ? d.labelJa : zhMode ? d.labelZh : d.label}</span>
                         <span className="text-xs font-mono text-slate-500">{pct}%</span>
                       </div>
                       <div className="h-1.5 bg-navy-850/50 rounded-full overflow-hidden">
@@ -164,21 +198,27 @@ export default function CapabilityReport() {
         <section className="mb-10">
           <h2 className="text-sm font-semibold mb-4">{t.strengths}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {strengths.map((item) => (
-              <div key={item.key} className="p-4 rounded-xl bg-navy-900/80 border border-navy-800/50">
+            {strengths.map((item) => {
+              const itemJa = CAP_JA[item.key];
+              const title = jaMode ? (itemJa?.title || item.titleEn) : zhMode ? item.titleZh : item.titleEn;
+              const description = jaMode ? (itemJa?.description || item.descriptionEn) : zhMode ? item.descriptionZh : item.descriptionEn;
+              const actions = jaMode ? (itemJa?.actions || item.actionsEn) : zhMode ? item.actionsZh : item.actionsEn;
+              return (
+              <div key={item.key} className="p-4 rounded-xl mq-surface">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-sm font-semibold">{zhMode ? item.titleZh : item.titleEn}</span>
+                  <span className="text-sm font-semibold">{title}</span>
                   <span className="text-xs font-mono text-emerald-400">{item.score}%</span>
                 </div>
-                <p className="text-xs text-slate-500 mb-2">{zhMode ? item.descriptionZh : item.descriptionEn}</p>
+                <p className="text-xs text-slate-500 mb-2">{description}</p>
                 <p className="text-[10px] text-slate-500 mb-1">{t.actions}</p>
                 <ul className="space-y-1">
-                  {(zhMode ? item.actionsZh : item.actionsEn).map((a, i) => (
+                  {actions.map((a, i) => (
                     <li key={i} className="flex items-start gap-1.5 text-xs text-slate-300 leading-relaxed"><span className="w-1 h-1 rounded-full bg-rose-400 mt-1.5 shrink-0" />{a}</li>
                   ))}
                 </ul>
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 
@@ -186,15 +226,20 @@ export default function CapabilityReport() {
           <section className="mb-10">
             <h2 className="text-sm font-semibold mb-4">{t.growth}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {growth.map((item) => (
-                <div key={item.key} className="p-4 rounded-xl bg-navy-900/80 border border-navy-800/50">
+              {growth.map((item) => {
+                const itemJa = CAP_JA[item.key];
+                const title = jaMode ? (itemJa?.title || item.titleEn) : zhMode ? item.titleZh : item.titleEn;
+                const description = jaMode ? (itemJa?.description || item.descriptionEn) : zhMode ? item.descriptionZh : item.descriptionEn;
+                return (
+                <div key={item.key} className="p-4 rounded-xl mq-surface">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm font-semibold">{zhMode ? item.titleZh : item.titleEn}</span>
+                    <span className="text-sm font-semibold">{title}</span>
                     <span className="text-xs font-mono text-slate-500">{item.score}%</span>
                   </div>
-                  <p className="text-xs text-slate-500 leading-relaxed">{zhMode ? item.descriptionZh : item.descriptionEn}</p>
+                  <p className="text-xs text-slate-500 leading-relaxed">{description}</p>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}

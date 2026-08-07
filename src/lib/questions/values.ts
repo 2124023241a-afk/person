@@ -16,17 +16,17 @@ export interface ValueQuestion {
   dimension: ValueKey;
 }
 
-export const valueDimensions: Array<{ key: ValueKey; label: string; labelZh: string }> = [
-  { key: "selfDirection", label: "Self-Direction", labelZh: "自我导向" },
-  { key: "stimulation", label: "Stimulation", labelZh: "刺激" },
-  { key: "hedonism", label: "Hedonism", labelZh: "享乐" },
-  { key: "achievement", label: "Achievement", labelZh: "成就" },
-  { key: "power", label: "Power", labelZh: "权力" },
-  { key: "security", label: "Security", labelZh: "安全" },
-  { key: "conformity", label: "Conformity", labelZh: "遵从" },
-  { key: "tradition", label: "Tradition", labelZh: "传统" },
-  { key: "benevolence", label: "Benevolence", labelZh: "仁爱" },
-  { key: "universalism", label: "Universalism", labelZh: "普世关怀" },
+export const valueDimensions: Array<{ key: ValueKey; label: string; labelZh: string; labelJa: string }> = [
+  { key: "selfDirection", label: "Self-Direction", labelZh: "自我导向", labelJa: "自己決定" },
+  { key: "stimulation", label: "Stimulation", labelZh: "刺激", labelJa: "刺激" },
+  { key: "hedonism", label: "Hedonism", labelZh: "享乐", labelJa: "快楽" },
+  { key: "achievement", label: "Achievement", labelZh: "成就", labelJa: "達成" },
+  { key: "power", label: "Power", labelZh: "权力", labelJa: "権力" },
+  { key: "security", label: "Security", labelZh: "安全", labelJa: "安全" },
+  { key: "conformity", label: "Conformity", labelZh: "遵从", labelJa: "従順" },
+  { key: "tradition", label: "Tradition", labelZh: "传统", labelJa: "伝統" },
+  { key: "benevolence", label: "Benevolence", labelZh: "仁爱", labelJa: "慈愛" },
+  { key: "universalism", label: "Universalism", labelZh: "普世关怀", labelJa: "普遍主義" },
 ];
 
 export const valueQuestions: ValueQuestion[] = [

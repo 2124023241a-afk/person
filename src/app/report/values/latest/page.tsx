@@ -13,10 +13,12 @@ import {
 import AppHeader from "@/components/app-header";
 import { useAuth } from "@/components/providers";
 import AssessmentInfoSection from "@/components/assessment-info-section";
+import QualityWarning from "@/components/quality-warning";
 import { VALUES_INFO } from "@/lib/assessment-info";
 import { valueDimensions } from "@/lib/questions/values";
 import { getValuesBalance, getValuesInsights } from "@/lib/values-report";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useLang } from "@/lib/i18n";
+import { VALUE_JA } from "@/lib/report-ja";
 import { ValuesLatestData } from "@/lib/api-types";
 import { ArrowRight, Compass, History, Printer, RotateCcw, Sparkles } from "lucide-react";
 
@@ -60,9 +62,31 @@ const en: typeof zh = {
   proActionsCta: "Unlock actions with Pro",
 };
 
+const ja: typeof zh = {
+  dashboard: "ダッシュボード",
+  title: "価値観レポート",
+  subtitle: "シュワルツの価値理論",
+  withComparison: " · 前回と比較",
+  of: "第",
+  print: "印刷",
+  history: "履歴",
+  retake: "再受験",
+  integratedBanner: "複合評価の総合アドバイスを見る",
+  profile: "価値観プロフィール",
+  topValues: "中核となる価値観",
+  balance: "優先度の低い価値観",
+  actions: "推奨アクション",
+  noAssessment: "評価記録が見つかりませんでした。",
+  takeAssessment: "評価を受ける",
+  note: "価値観は「良い・悪い」ではなく優先順位を表します。高得点はあなたの決断で最も重視すること、低得点は単に中心ではないことを示します。",
+  proActionsCta: "Proでアクションを解除",
+};
+
 export default function ValuesReport() {
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
   const zhMode = t === zh;
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
   const { user } = useAuth();
   const isPro = user?.plan === "pro";
   const [data, setData] = useState<ValuesLatestData | { error: string } | null>(null);
@@ -87,7 +111,7 @@ export default function ValuesReport() {
   const currentScores = current as unknown as Record<string, number>;
   const previousScores = previous ? (previous as unknown as Record<string, number>) : null;
   const chartData = valueDimensions.map((d) => ({
-    dimension: zhMode ? d.labelZh : d.label,
+    dimension: jaMode ? d.labelJa : zhMode ? d.labelZh : d.label,
     score: Math.round((currentScores[d.key] || 3) * 20),
     ...(previousScores ? { previous: Math.round((previousScores[d.key] || 3) * 20) } : {}),
   }));
@@ -113,15 +137,17 @@ export default function ValuesReport() {
           </div>
         </div>
 
-        <div className="bg-navy-900/80 border border-navy-800/50 rounded-xl p-8 mb-10">
+        <QualityWarning warnings={data.quality?.warnings || []} />
+
+        <div className="mq-surface rounded-xl p-8 mb-10">
           <h2 className="text-sm font-semibold mb-6">{t.profile}</h2>
           <ResponsiveContainer width="100%" height={420}>
-            <RadarChart data={chartData}>
+            <RadarChart data={chartData} cx="50%" cy="50%" outerRadius="72%" margin={{ top: 40, right: 40, bottom: 40, left: 40 }}>
               <PolarGrid stroke="#24252a" />
               <PolarAngleAxis dataKey="dimension" tick={{ fill: "#9b9ca1", fontSize: 10 }} />
               <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
               <Radar name={t.topValues} dataKey="score" stroke="#ec4899" fill="#ec4899" fillOpacity={0.25} />
-              {previous && <Radar name={zhMode ? "上次" : "Previous"} dataKey="previous" stroke="#52525b" fill="#52525b" fillOpacity={0.15} strokeDasharray="4 4" />}
+              {previous && <Radar name={jaMode ? "前回" : zhMode ? "上次" : "Previous"} dataKey="previous" stroke="#52525b" fill="#52525b" fillOpacity={0.15} strokeDasharray="4 4" />}
             </RadarChart>
           </ResponsiveContainer>
           <p className="text-xs text-slate-500 text-center mt-3">{t.note}</p>
@@ -130,21 +156,26 @@ export default function ValuesReport() {
         <section className="mb-10">
           <h2 className="text-sm font-semibold mb-4">{t.topValues}</h2>
           <div className="space-y-3">
-            {insights.map((item) => (
-              <div key={item.key} className="p-5 rounded-xl bg-navy-900/80 border border-navy-800/50">
+            {insights.map((item) => {
+              const itemJa = VALUE_JA[item.key];
+              const title = jaMode ? (itemJa?.title || item.titleEn) : zhMode ? item.titleZh : item.titleEn;
+              const description = jaMode ? (itemJa?.description || item.descriptionEn) : zhMode ? item.descriptionZh : item.descriptionEn;
+              const actions = jaMode ? (itemJa?.actions || item.actionsEn) : zhMode ? item.actionsZh : item.actionsEn;
+              return (
+              <div key={item.key} className="p-5 rounded-xl mq-surface">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-lg bg-pink-500/15 text-pink-400 flex items-center justify-center"><Compass className="w-4 h-4" /></div>
-                    <span className="text-sm font-semibold">{zhMode ? item.titleZh : item.titleEn}</span>
+                    <span className="text-sm font-semibold">{title}</span>
                   </div>
                   <span className="text-xs font-mono text-pink-400">{item.score}%</span>
                 </div>
-                <p className="text-xs text-slate-400 mb-3">{zhMode ? item.descriptionZh : item.descriptionEn}</p>
+                <p className="text-xs text-slate-400 mb-3">{description}</p>
                 {isPro ? (
                   <>
                     <p className="text-[10px] text-slate-500 mb-1">{t.actions}</p>
                     <ul className="space-y-1.5">
-                      {(zhMode ? item.actionsZh : item.actionsEn).map((a, i) => (
+                      {actions.map((a, i) => (
                         <li key={i} className="flex items-start gap-2 text-xs text-slate-300 leading-relaxed">
                           <span className="w-1.5 h-1.5 rounded-full bg-pink-400 mt-1.5 shrink-0" />
                           {a}
@@ -156,7 +187,8 @@ export default function ValuesReport() {
                   <Link href="/pricing" className="inline-flex items-center gap-1 text-[10px] text-pink-400 hover:text-pink-300">{t.proActionsCta}<ArrowRight className="w-3 h-3" /></Link>
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 
@@ -164,15 +196,20 @@ export default function ValuesReport() {
           <section className="mb-10">
             <h2 className="text-sm font-semibold mb-4">{t.balance}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {balance.map((item) => (
-                <div key={item.key} className="p-4 rounded-xl bg-navy-900/80 border border-navy-800/50">
+              {balance.map((item) => {
+                const itemJa = VALUE_JA[item.key];
+                const title = jaMode ? (itemJa?.title || item.titleEn) : zhMode ? item.titleZh : item.titleEn;
+                const description = jaMode ? (itemJa?.description || item.descriptionEn) : zhMode ? item.descriptionZh : item.descriptionEn;
+                return (
+                <div key={item.key} className="p-4 rounded-xl mq-surface">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm font-semibold">{zhMode ? item.titleZh : item.titleEn}</span>
+                    <span className="text-sm font-semibold">{title}</span>
                     <span className="text-xs font-mono text-slate-500">{item.score}%</span>
                   </div>
-                  <p className="text-xs text-slate-500 leading-relaxed">{zhMode ? item.descriptionZh : item.descriptionEn}</p>
+                  <p className="text-xs text-slate-500 leading-relaxed">{description}</p>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}

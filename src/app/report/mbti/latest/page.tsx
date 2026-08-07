@@ -109,7 +109,7 @@ export default function MBTIReport() {
               <div className="h-full bg-gradient-to-r from-purple-500 to-indigo-400 rounded-full" style={{ width: Math.min(100, 50 + Math.round(report.letters.reduce((a, l) => a + l.clarity, 0) / 2)) + "%" }} />
             </div>
           </div>
-          <div className="bg-navy-900/80 border border-navy-800/50 rounded-xl p-6">
+          <div className="mq-surface rounded-xl p-6">
             <div className="flex items-center gap-2 mb-3">
               <TrendingUp className="w-4 h-4 text-emerald-400" />
               <h2 className="text-sm font-semibold">{t.clarity}</h2>
@@ -125,7 +125,7 @@ export default function MBTIReport() {
           </div>
         </section>
 
-        <section className="bg-navy-900/80 border border-navy-800/50 rounded-xl p-6 mb-8">
+        <section className="mq-surface rounded-xl p-6 mb-8">
           <h2 className="text-sm font-semibold mb-5">{t.preferences}</h2>
           <div className="space-y-4">
             {report.letters.map((l) => {
@@ -179,7 +179,7 @@ export default function MBTIReport() {
                 const role = CAREER_ROLES.find((r) => r.key === key);
                 if (!role) return null;
                 return (
-                  <Link key={key} href={`/report/talent/${key}`} className="flex items-center justify-between gap-3 p-4 rounded-xl bg-navy-900/80 border border-navy-800/50 hover:border-purple-500/30 transition-colors">
+                  <Link key={key} href={`/report/talent/${key}`} className="flex items-center justify-between gap-3 p-4 rounded-xl mq-surface hover:border-purple-500/30 transition-colors">
                     <div>
                       <p className="text-sm font-semibold">{role.nameEn}<span className="text-slate-500 ml-1.5">{role.nameZh}</span></p>
                       <p className="text-xs text-slate-500 mt-0.5">{zhMode ? role.taglineZh : role.taglineEn}</p>

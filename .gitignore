@@ -49,3 +49,4 @@ next-env.d.ts
 /dev.db-shm
 /dev.db-wal
 /backups/
+/logs/

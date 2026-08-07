@@ -73,6 +73,195 @@ export interface EQAssessment {
   createdAt: string;
 }
 
+export interface ResilienceAssessment {
+  id: string;
+  growthMindset: number;
+  learningAgility: number;
+  resilience: number;
+  perseverance: number;
+  createdAt: string;
+}
+
+export interface LifestyleAssessment {
+  id: string;
+  sleepHours: number;
+  sleepQuality: number;
+  sleepRegular: number;
+  exerciseDays: number;
+  moderateMinutes: number;
+  vigorousMinutes: number;
+  stepsPerDay: number;
+  sedentaryHours: number;
+  stressDays: number;
+  recoveryQuality: number;
+  restBreaks: number;
+  energyAfterWork: number;
+  workHours: number;
+  screenHours: number;
+  pressureLevel: number;
+  sleepScore: number;
+  activityScore: number;
+  recoveryScore: number;
+  loadScore: number;
+  energyIndex: number;
+  metMinutes: number;
+  createdAt: string;
+}
+
+export interface FinancialAssessment {
+  id: string;
+  emergencyFundMonths: number;
+  savingsRatePercent: number;
+  debtToIncomePercent: number;
+  monthlySurplusPercent: number;
+  incomeStability: number;
+  budgetTracking: number;
+  insuranceCoverage: number;
+  contingencyPlan: number;
+  financialStress: number;
+  investmentDiversification: number;
+  longTermPlan: number;
+  retirementPlanning: number;
+  bufferScore: number;
+  cashflowScore: number;
+  protectionScore: number;
+  progressScore: number;
+  financialHealthIndex: number;
+  createdAt: string;
+}
+
+export interface DecisionAssessment {
+  id: string;
+  correct: number;
+  total: number;
+  accuracy: number;
+  avgConfidence: number;
+  calibrationScore: number;
+  overconfidence: number;
+  patientChoices: number;
+  totalChoices: number;
+  timePreferenceScore: number;
+  decisionIndex: number;
+  createdAt: string;
+}
+
+export interface CriticalThinkingAssessment {
+  id: string;
+  correct: number;
+  total: number;
+  overallScore: number;
+  assumptions: number;
+  deductions: number;
+  inferences: number;
+  arguments: number;
+  createdAt: string;
+}
+
+export interface DiscAssessment {
+  id: string;
+  d: number;
+  i: number;
+  s: number;
+  c: number;
+  dominant: "D" | "I" | "S" | "C";
+  secondary: "D" | "I" | "S" | "C";
+  balance: number;
+  createdAt: string;
+}
+
+export interface SjtAssessment {
+  id: string;
+  overallScore: number;
+  communicationScore: number;
+  conflictScore: number;
+  executionScore: number;
+  collaborationScore: number;
+  customerScore: number;
+  delegationScore: number;
+  createdAt: string;
+}
+
+export interface WellbeingAssessment {
+  id: string;
+  stressRaw: number;
+  stressScore: number;
+  satisfactionRaw: number;
+  satisfactionScore: number;
+  meaningRaw: number;
+  meaningScore: number;
+  positiveAffect: number;
+  negativeAffect: number;
+  emotionalBalance: number;
+  wellbeingIndex: number;
+  createdAt: string;
+}
+
+export interface InterpersonalAssessment {
+  id: string;
+  empathyPerspectiveTaking: number;
+  empathyEmpathicConcern: number;
+  empathyPersonalDistress: number;
+  empathyFantasy: number;
+  empathyBalance: number;
+  conflictCompeting: number;
+  conflictCollaborating: number;
+  conflictCompromising: number;
+  conflictAvoiding: number;
+  conflictAccommodating: number;
+  dominantStyle: string;
+  secondaryStyle: string;
+  styleBalance: number;
+  createdAt: string;
+}
+
+export interface RiskAssessment {
+  id: string;
+  financialScore: number;
+  healthScore: number;
+  recreationalScore: number;
+  socialScore: number;
+  ethicalScore: number;
+  overallScore: number;
+  createdAt: string;
+}
+
+export interface ChronotypeAssessment {
+  id: string;
+  score: number;
+  type: "morning" | "intermediate" | "evening";
+  createdAt: string;
+}
+
+export interface BrainDominanceAssessment {
+  id: string;
+  leftScore: number;
+  rightScore: number;
+  type: "left" | "right" | "balanced";
+  createdAt: string;
+}
+
+export interface LearningStyleAssessment {
+  id: string;
+  visualScore: number;
+  auditoryScore: number;
+  kinestheticScore: number;
+  type: "visual" | "auditory" | "kinesthetic" | "mixed";
+  createdAt: string;
+}
+
+export interface CognitiveLabAssessment {
+  id: string;
+  stroopAccuracy: number;
+  stroopScore: number;
+  sartCommission: number;
+  sartOmission: number;
+  sartScore: number;
+  reasoningAccuracy: number;
+  reasoningScore: number;
+  overallScore: number;
+  createdAt: string;
+}
+
 export interface CapabilityAssessment {
   id: string;
   heightCm: number;
@@ -174,6 +363,88 @@ export interface MBTILatestData {
   previous: MBTIAssessment | null;
   totalAssessments: number;
   quality: QualityReport | null;
+}
+
+export interface ResilienceLatestData {
+  current: ResilienceAssessment;
+  previous: ResilienceAssessment | null;
+  totalAssessments: number;
+  quality: QualityReport | null;
+}
+
+export interface LifestyleLatestData {
+  current: LifestyleAssessment;
+  previous: LifestyleAssessment | null;
+  totalAssessments: number;
+}
+
+export interface FinancialLatestData {
+  current: FinancialAssessment;
+  previous: FinancialAssessment | null;
+  totalAssessments: number;
+  quality: { valid: boolean; warnings: string[] } | null;
+}
+
+export interface DecisionLatestData {
+  current: DecisionAssessment;
+  previous: DecisionAssessment | null;
+  totalAssessments: number;
+  quality: QualityReport | null;
+}
+
+export interface SjtLatestData {
+  current: SjtAssessment;
+  previous: SjtAssessment | null;
+  totalAssessments: number;
+  quality: QualityReport | null;
+}
+
+export interface WellbeingLatestData {
+  current: WellbeingAssessment;
+  previous: WellbeingAssessment | null;
+  quality: { valid: boolean; warnings: string[] } | null;
+  totalAssessments: number;
+}
+
+export interface InterpersonalLatestData {
+  current: InterpersonalAssessment;
+  previous: InterpersonalAssessment | null;
+  quality: { valid: boolean; warnings: string[] } | null;
+  totalAssessments: number;
+}
+
+export interface RiskLatestData {
+  current: RiskAssessment;
+  previous: RiskAssessment | null;
+  totalAssessments: number;
+  quality: QualityReport | null;
+}
+
+export interface ChronotypeLatestData {
+  current: ChronotypeAssessment;
+  previous: ChronotypeAssessment | null;
+  totalAssessments: number;
+  quality: QualityReport | null;
+}
+
+export interface BrainDominanceLatestData {
+  current: BrainDominanceAssessment;
+  previous: BrainDominanceAssessment | null;
+  totalAssessments: number;
+  quality: QualityReport | null;
+}
+
+export interface LearningStyleLatestData {
+  current: LearningStyleAssessment;
+  previous: LearningStyleAssessment | null;
+  totalAssessments: number;
+  quality: QualityReport | null;
+}
+
+export interface CognitiveLabLatestData {
+  current: CognitiveLabAssessment;
+  previous: CognitiveLabAssessment | null;
+  totalAssessments: number;
 }
 
 export interface HistoryData<T> {

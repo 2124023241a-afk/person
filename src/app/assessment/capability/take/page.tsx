@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { capabilityQuestions } from "@/lib/questions/capability";
+import { showToast } from "@/lib/toast";
+import { capabilityDimensions } from "@/lib/questions/capability";
 import { capabilityDimensionZh, capabilityQuestionsZh } from "@/lib/questions/capability-zh";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useLang } from "@/lib/i18n";
 import { createStorageStore, useStorageValue } from "@/lib/local-storage";
 import AppHeader from "@/components/app-header";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -35,6 +37,7 @@ const progressStore = createStorageStore<CapabilityProgress>(
 
 const scaleLabelsEn = ["Not at all", "Slightly", "Moderately", "Quite a bit", "Very much"];
 const scaleLabelsZh = ["完全不符合", "不太符合", "一般", "比较符合", "非常符合"];
+const scaleLabelsJa = ["まったく当てはまらない", "あまり当てはまらない", "どちらでもない", "かなり当てはまる", "非常に当てはまる"];
 
 const zh = {
   back: "返回",
@@ -84,11 +87,37 @@ const en: typeof zh = {
   submitFailed: "Failed to submit.",
 };
 
+const ja: typeof zh = {
+  back: "検査",
+  title: "総合能力プロフィール",
+  bodyTitle: "身体ベースライン（任意）",
+  bodyDesc: "入力するとレポートに参考情報として表示されます。能力スコアには含まれません。",
+  startQuestions: "質問を開始",
+  height: "身長（cm）",
+  weight: "体重（kg）",
+  age: "年齢",
+  sleep: "平均睡眠（時間）",
+  exercise: "週あたりの運動回数",
+  steps: "1日の歩数",
+  resumeTitle: "前回のセッションを再開",
+  resumeDesc: "未完了の総合能力プロフィールがあります（{n}/{total}問完了）。",
+  resume: "再開",
+  startFresh: "最初からやり直す",
+  exit: "ダッシュボードへ",
+  previous: "前へ",
+  next: "次へ",
+  submitting: "送信中...",
+  submit: "送信して結果を見る",
+  submitFailed: "送信に失敗しました。",
+};
+
 export default function CapabilityTake() {
   const router = useRouter();
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
   const zhMode = t === zh;
-  const scaleLabels = zhMode ? scaleLabelsZh : scaleLabelsEn;
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
+  const scaleLabels = jaMode ? scaleLabelsJa : zhMode ? scaleLabelsZh : scaleLabelsEn;
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [body, setBody] = useState<Record<string, string>>(emptyBody);
@@ -163,7 +192,7 @@ export default function CapabilityTake() {
       progressStore.write(null);
       router.push("/report/capability/latest");
     } else {
-      alert(t.submitFailed);
+      showToast(t.submitFailed, "error");
     }
     setSubmitting(false);
   }
@@ -225,8 +254,8 @@ export default function CapabilityTake() {
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-2 text-xs text-slate-500"><span>{t.title}</span><span>{current + 1} / {capabilityQuestions.length}</span></div>
         <div className="w-full h-1.5 bg-navy-850/50 rounded-full mb-8"><div className="h-full bg-rose-500 rounded-full transition-all" style={{ width: progress + "%" }} /></div>
-        <div className="mb-2 text-[10px] text-slate-500 uppercase tracking-wider">{zhMode ? capabilityDimensionZh[question.dimension] || question.dimension : question.dimension}</div>
-        <h2 className="text-xl font-medium mb-10 leading-relaxed">{zhMode ? capabilityQuestionsZh[question.id] || question.text : question.text}</h2>
+        <div className="mb-2 text-[10px] text-slate-500 uppercase tracking-wider">{jaMode ? capabilityDimensions.find((d) => d.key === question.dimension)?.labelJa || question.dimension : zhMode ? capabilityDimensionZh[question.dimension] || question.dimension : question.dimension}</div>
+        <h2 className="text-xl font-medium mb-10 leading-relaxed">{jaMode ? question.text : zhMode ? capabilityQuestionsZh[question.id] || question.text : question.text}</h2>
         <div className="space-y-2 mb-8">
           {[1, 2, 3, 4, 5].map((score) => (
             <button key={score} onClick={() => selectAnswer(score)} className={"w-full text-left px-4 py-3 rounded-lg border transition-colors text-sm " + (answers[question.id] === score ? "border-rose-500 bg-rose-500/10 text-white" : "border-slate-600 bg-navy-900 text-slate-400 hover:border-slate-500")}>

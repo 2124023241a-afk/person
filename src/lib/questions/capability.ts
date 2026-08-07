@@ -17,18 +17,18 @@ export interface CapabilityQuestion {
   dimension: CapabilityKey;
 }
 
-export const capabilityDimensions: Array<{ key: CapabilityKey; label: string; labelZh: string; section: "body" | "language" | "work" }> = [
-  { key: "strength", label: "Strength", labelZh: "力量", section: "body" },
-  { key: "endurance", label: "Endurance", labelZh: "耐力", section: "body" },
-  { key: "flexibility", label: "Flexibility", labelZh: "柔韧", section: "body" },
-  { key: "coordination", label: "Coordination", labelZh: "协调", section: "body" },
-  { key: "vocabulary", label: "Vocabulary", labelZh: "词汇", section: "language" },
-  { key: "expression", label: "Expression", labelZh: "表达", section: "language" },
-  { key: "comprehension", label: "Comprehension", labelZh: "理解", section: "language" },
-  { key: "planning", label: "Planning", labelZh: "计划", section: "work" },
-  { key: "focus", label: "Focus", labelZh: "专注", section: "work" },
-  { key: "collaboration", label: "Collaboration", labelZh: "协作", section: "work" },
-  { key: "adaptability", label: "Adaptability", labelZh: "适应", section: "work" },
+export const capabilityDimensions: Array<{ key: CapabilityKey; label: string; labelZh: string; labelJa: string; section: "body" | "language" | "work" }> = [
+  { key: "strength", label: "Strength", labelZh: "力量", labelJa: "筋力", section: "body" },
+  { key: "endurance", label: "Endurance", labelZh: "耐力", labelJa: "持久力", section: "body" },
+  { key: "flexibility", label: "Flexibility", labelZh: "柔韧", labelJa: "柔軟性", section: "body" },
+  { key: "coordination", label: "Coordination", labelZh: "协调", labelJa: "協調性", section: "body" },
+  { key: "vocabulary", label: "Vocabulary", labelZh: "词汇", labelJa: "語彙", section: "language" },
+  { key: "expression", label: "Expression", labelZh: "表达", labelJa: "表現", section: "language" },
+  { key: "comprehension", label: "Comprehension", labelZh: "理解", labelJa: "理解", section: "language" },
+  { key: "planning", label: "Planning", labelZh: "计划", labelJa: "計画", section: "work" },
+  { key: "focus", label: "Focus", labelZh: "专注", labelJa: "集中", section: "work" },
+  { key: "collaboration", label: "Collaboration", labelZh: "协作", labelJa: "協働", section: "work" },
+  { key: "adaptability", label: "Adaptability", labelZh: "适应", labelJa: "適応", section: "work" },
 ];
 
 export const capabilityQuestions: CapabilityQuestion[] = [

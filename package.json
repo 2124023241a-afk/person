@@ -8,22 +8,28 @@
     "start": "next start -p 3005",
     "lint": "eslint",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/*.test.mjs\"",
+    "test:e2e": "node scripts/e2e-smoke.mjs",
     "check": "npm run lint && npm test && npm run build",
     "db:init": "node scripts/init-db.mjs",
     "db:reset": "node scripts/reset-db.mjs",
     "db:migrate": "node scripts/migrate-json-to-sqlite.mjs",
-    "db:plan": "node scripts/set-plan.mjs"
+    "db:plan": "node scripts/set-plan.mjs",
+    "db:trial": "node scripts/start-trial.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.28.0",
+    "motion": "^13.0.0",
     "next": "^16.2.12",
+    "nodemailer": "^9.0.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "recharts": "^3.10.1"
+    "recharts": "^3.10.1",
+    "stripe": "^22.4.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { bigFiveQuestions } from "@/lib/questions/big-five";
+import { showToast } from "@/lib/toast";
 import { bigFiveQuestionsJa, bigFiveQuestionsZh } from "@/lib/questions/big-five-zh";
 import { useI18n, useLang } from "@/lib/i18n";
 import { createStorageStore, useStorageValue } from "@/lib/local-storage";
@@ -31,6 +32,7 @@ const progressStore = createStorageStore<BigFiveProgress>(
 
 const scaleLabelsEn = ["Strongly Disagree", "Disagree", "Neutral", "Agree", "Strongly Agree"];
 const scaleLabelsZh = ["非常不同意", "不同意", "中立", "同意", "非常同意"];
+const scaleLabelsJa = ["強く反対", "反対", "どちらでもない", "賛成", "強く賛成"];
 
 const dimZh: Record<string, string> = {
   openness: "经验开放性",
@@ -38,6 +40,14 @@ const dimZh: Record<string, string> = {
   extraversion: "外向性",
   agreeableness: "宜人性",
   neuroticism: "情绪稳定性",
+};
+
+const dimJa: Record<string, string> = {
+  openness: "経験への開放性",
+  conscientiousness: "誠実性",
+  extraversion: "外向性",
+  agreeableness: "協調性",
+  neuroticism: "感情的安定性",
 };
 
 const zh = {
@@ -72,13 +82,29 @@ const en: typeof zh = {
   submitFailed: "Failed to submit. Please try again.",
 };
 
+const ja: typeof zh = {
+  back: "検査",
+  title: "ビッグファイブ性格検査",
+  resumeTitle: "前回のセッションを再開",
+  resumeDesc: "未完了のビッグファイブ検査があります（{n}/{total}問完了）。",
+  resume: "再開",
+  startFresh: "最初からやり直す",
+  exit: "ダッシュボードへ",
+  attentionCheck: "注意力チェック",
+  previous: "前へ",
+  next: "次へ",
+  submitting: "送信中...",
+  submit: "送信して結果を見る",
+  submitFailed: "送信に失敗しました。もう一度お試しください。",
+};
+
 export default function BigFiveTake() {
   const router = useRouter();
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
   const { lang } = useLang();
   const zhMode = t === zh;
   const jaMode = lang === "ja";
-  const scaleLabels = zhMode ? scaleLabelsZh : scaleLabelsEn;
+  const scaleLabels = jaMode ? scaleLabelsJa : zhMode ? scaleLabelsZh : scaleLabelsEn;
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -116,7 +142,7 @@ export default function BigFiveTake() {
     const payload = bigFiveQuestions.map(q => ({ questionId: q.id, dimension: q.dimension, score: q.reversed ? 6 - answers[q.id] : answers[q.id], rawScore: answers[q.id], reversed: q.reversed, attentionCheck: !!q.attentionCheck, expectedScore: q.expectedScore }));
     const res = await fetch("/api/assessment/big-five", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: payload }) });
     if (res.ok) { progressStore.write(null); router.push("/report/big-five/latest"); }
-    else alert(t.submitFailed);
+    else showToast(t.submitFailed, "error");
     setSubmitting(false);
   }
 
@@ -148,7 +174,7 @@ export default function BigFiveTake() {
         {question.attentionCheck ? (
           <div className="mb-3"><span className="inline-block text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wider">{t.attentionCheck}</span></div>
         ) : (
-          <div className="mb-2 text-[10px] text-slate-500 uppercase tracking-wider">{zhMode ? dimZh[question.dimension] || question.dimension : question.dimension}</div>
+          <div className="mb-2 text-[10px] text-slate-500 uppercase tracking-wider">{jaMode ? dimJa[question.dimension] || question.dimension : zhMode ? dimZh[question.dimension] || question.dimension : question.dimension}</div>
         )}
         <h2 className="text-xl font-medium mb-10 leading-relaxed">{jaMode ? bigFiveQuestionsJa[question.id] || question.text : zhMode ? bigFiveQuestionsZh[question.id] || question.text : question.text}</h2>
         <div className="space-y-2 mb-8">

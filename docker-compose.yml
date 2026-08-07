@@ -1,0 +1,14 @@
+services:
+  mindquest:
+    build: .
+    ports:
+      - "3005:3005"
+    env_file: .env
+    environment:
+      DB_PATH: /app/data/dev.db
+    volumes:
+      - mindquest-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  mindquest-data:

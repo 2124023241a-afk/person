@@ -26,6 +26,7 @@ const zh = {
   speedDesc: "24 道快速符号比较题，判断两组符号是否相同。每题 3 秒。",
   time: "总时长约 15-20 分钟。",
   note: "本测评客观测量认知表现。请尽可能准确地作答。",
+  deviceHint: "建议在电脑或大屏设备上完成；计时任务需要稳定、快速的输入。",
   start: "开始认知测评",
 };
 
@@ -45,11 +46,32 @@ const en: typeof zh = {
   speedDesc: "24 rapid symbol comparisons. Determine if two symbol strings match. 3 seconds per item.",
   time: "Total time: approximately 15-20 minutes.",
   note: "This assessment measures cognitive performance objectively. Answer as accurately as you can.",
+  deviceHint: "Best completed on a computer or large screen; timed tasks need stable, fast input.",
   start: "Start Cognitive Assessment",
 };
 
+const ja: typeof zh = {
+  back: "戻る",
+  title: "認知能力検査",
+  sub: "論理的推論、作業記憶、処理速度を測定する3つのインタラクティブな下位テスト。",
+  retakeClear: "再受験できます",
+  retakeWait: "公平な比較のため、少し待ってから再受験してください",
+  retakeText: "前回完了：{d}。反復受験は練習効果でスコアが高くなることがあるため、前回から30日後（{w}）に再受験することをおすすめします。",
+  proHint: "Proなら再受験無制限",
+  logic: "論理的推論",
+  logicDesc: "3×3のグリッドに欠けたピースを見つけるマトリックス問題24問。各45秒。",
+  memory: "作業記憶",
+  memoryDesc: "桁スパンテスト。増加する桁数の数列を順方向に記憶します。適応的な難易度。",
+  speed: "処理速度",
+  speedDesc: "2つの記号列が一致するかを判断する高速比較24問。各3秒。",
+  time: "合計時間：約15〜20分。",
+  note: "この検査は認知パフォーマンスを客観的に測定します。できるだけ正確に回答してください。",
+  deviceHint: "パソコンまたは大きな画面での受験をおすすめします。時間制限のあるタスクでは素早く正確な入力が必要です。",
+  start: "認知検査を開始",
+};
+
 export default function CognitiveIntro() {
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
   const { user } = useAuth();
   const isPro = user?.plan === "pro";
   const [lastAttempt, setLastAttempt] = useState<{ createdAt: string } | null>(null);
@@ -103,6 +125,7 @@ export default function CognitiveIntro() {
         <div className="text-xs text-slate-400 mb-8 space-y-1">
           <p>{t.time}</p>
           <p>{t.note}</p>
+          <p className="text-amber-400/80">{t.deviceHint}</p>
         </div>
 
         <AssessmentInfoSection info={COGNITIVE_INFO} />

@@ -1,0 +1,103 @@
+export const COURSE_TITLE_JA: Record<string, string> = {
+  "product-management": "プロダクトマネジメント基礎",
+  "data-analysis": "SQLとデータ可視化分析",
+  "software-engineering": "コンピュータサイエンス入門",
+  negotiation: "交渉と影響力",
+  "teaching-communication": "教育とプレゼンテーション",
+  "people-management": "新任マネージャー養成",
+  "ux-design": "UXデザイン入門",
+  operations: "オペレーションとプロセス改善",
+  coaching: "コーチングスキル",
+  "research-methods": "研究方法と批判的思考",
+  "creative-writing": "ライティングとコンテンツ制作",
+  "lean-startup": "リーンスタートアップと検証",
+  "emotional-intelligence": "職場のEQとストレス管理",
+  "learning-to-learn": "効率的な学習と集中",
+};
+
+export const COURSE_META_JA: Record<string, { providerJa: string; levelJa: string; durationJa: string; whyJa: string }> = {
+  "product-management": {
+    providerJa: "リフォージ",
+    levelJa: "初級〜中級",
+    durationJa: "4〜6週間",
+    whyJa: "プロダクトマネージャーのマッチに必要なコミュニケーション、優先順位付け、実行習慣を強化します。",
+  },
+  "data-analysis": {
+    providerJa: "Googleキャリア認定",
+    levelJa: "初級",
+    durationJa: "8週間",
+    whyJa: "数値推論の強みを、意思決定系の役割に使える実践ツールに変えます。",
+  },
+  "software-engineering": {
+    providerJa: "CS50 / ハーバード",
+    levelJa: "初級",
+    durationJa: "10〜12週間",
+    whyJa: "技術系・分析系の役割が頼りにする構造的問題解決と集中力を育てます。",
+  },
+  negotiation: {
+    providerJa: "イェール大学オンライン",
+    levelJa: "中級",
+    durationJa: "4週間",
+    whyJa: "顧客対応やリーダーシップに必要なコミュニケーションと関係構築力を強化します。",
+  },
+  "teaching-communication": {
+    providerJa: "コーセラ",
+    levelJa: "初級〜中級",
+    durationJa: "5週間",
+    whyJa: "教える・研修・知識労働の背景にある説明力と共感力を磨きます。",
+  },
+  "people-management": {
+    providerJa: "マネージャーツールズ",
+    levelJa: "中級",
+    durationJa: "6週間",
+    whyJa: "協働と対立処理の強みを、再現可能なマネジメントの習慣に変えます。",
+  },
+  "ux-design": {
+    providerJa: "Google UX認定",
+    levelJa: "初級",
+    durationJa: "6週間",
+    whyJa: "空間思考と開放性を、実践的なデザインプロセスに変換します。",
+  },
+  operations: {
+    providerJa: "ウォートンオンライン",
+    levelJa: "中級",
+    durationJa: "4週間",
+    whyJa: "計画性と誠実性を土台に、プロセスをより安定して高効率にします。",
+  },
+  coaching: {
+    providerJa: "ICF準拠プログラム",
+    levelJa: "中級",
+    durationJa: "5週間",
+    whyJa: "アドバイザリーや人材育成の役割に必要な共感と自己認識を深めます。",
+  },
+  "research-methods": {
+    providerJa: "MITオープンコースウェア",
+    levelJa: "中級",
+    durationJa: "8週間",
+    whyJa: "研究志向の道に向けて、厳密な問いの設定と深い分析力を強化します。",
+  },
+  "creative-writing": {
+    providerJa: "マスタークラス",
+    levelJa: "初級〜中級",
+    durationJa: "6週間",
+    whyJa: "言語と表現の強みを、継続的な執筆習慣に変えます。",
+  },
+  "lean-startup": {
+    providerJa: "スタンフォードオンライン",
+    levelJa: "中級",
+    durationJa: "5週間",
+    whyJa: "自己決定と達成意欲を、規律ある検証方法で支えます。",
+  },
+  "emotional-intelligence": {
+    providerJa: "コーセラ",
+    levelJa: "初級",
+    durationJa: "4週間",
+    whyJa: "協働とリーダーシップを支える感情調整と自己認識を高めます。",
+  },
+  "learning-to-learn": {
+    providerJa: "コーセラ",
+    levelJa: "初級",
+    durationJa: "4週間",
+    whyJa: "どのキャリアにも効く集中力と記憶の習慣を高めます。",
+  },
+};

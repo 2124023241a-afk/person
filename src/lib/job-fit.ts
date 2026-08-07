@@ -1,4 +1,5 @@
 import type { IntegratedInput } from "./integrated";
+import { JOB_ROLE_JA, TRAIT_LABELS_JA } from "./job-fit-ja.ts";
 
 export interface RoleTrait {
   key: string;
@@ -22,6 +23,7 @@ export interface TraitInsight {
   key: string;
   labelEn: string;
   labelZh: string;
+  labelJa: string;
   score: number;
 }
 
@@ -42,8 +44,10 @@ export interface JobFitReport {
   profileGaps: TraitInsight[];
   enterpriseSummaryEn: string;
   enterpriseSummaryZh: string;
+  enterpriseSummaryJa: string;
   directionsEn: string[];
   directionsZh: string[];
+  directionsJa: string[];
 }
 
 export const TRAIT_LABELS: Record<string, { en: string; zh: string }> = {
@@ -415,9 +419,9 @@ function buildTraits(input: IntegratedInput): Record<string, number> {
   return out;
 }
 
-function label(key: string): { labelEn: string; labelZh: string } {
+function label(key: string): { labelEn: string; labelZh: string; labelJa: string } {
   const l = TRAIT_LABELS[key];
-  return { labelEn: l?.en || key, labelZh: l?.zh || key };
+  return { labelEn: l?.en || key, labelZh: l?.zh || key, labelJa: TRAIT_LABELS_JA[key] || key };
 }
 
 function computeRoleFit(role: CareerRole, traits: Record<string, number>): RoleFit | null {
@@ -467,6 +471,7 @@ function aggregateInsights(roles: RoleFit[], pick: (r: RoleFit) => TraitInsight[
       key: item.key,
       labelEn: item.labelEn,
       labelZh: item.labelZh,
+      labelJa: item.labelJa,
       score: item.score,
     }));
 }
@@ -492,8 +497,10 @@ export function computeJobFit(input: IntegratedInput): JobFitReport {
       profileGaps: [],
       enterpriseSummaryEn: "",
       enterpriseSummaryZh: "",
+      enterpriseSummaryJa: "",
       directionsEn: [],
       directionsZh: [],
+      directionsJa: [],
     };
   }
 
@@ -514,10 +521,14 @@ export function computeJobFit(input: IntegratedInput): JobFitReport {
   const enterpriseSummaryZh = topRole
     ? `最佳匹配：${topRole.role.nameZh}（${topRole.fitScore}）${second ? `、${second.role.nameZh}（${second.fitScore}）` : ""}。核心优势：${signatureZh}。`
     : "";
+  const enterpriseSummaryJa = topRole
+    ? `最適マッチ：${JOB_ROLE_JA[topRole.role.key]?.nameJa || topRole.role.nameEn}（${topRole.fitScore}）${second ? `、${JOB_ROLE_JA[second.role.key]?.nameJa || second.role.nameEn}（${second.fitScore}）` : ""}。中核の強み：${topRole.strengths.slice(0, 3).map((s) => s.labelJa).join("、")}。`
+    : "";
 
   const topThree = roles.slice(0, 3);
   const directionsEn = topThree.map((r) => `${r.role.nameEn} (${r.fitScore}%): ${r.role.summaryEn} Start with ${r.role.directionsEn[0]}.`);
   const directionsZh = topThree.map((r) => `${r.role.nameZh}（${r.fitScore}%）：${r.role.summaryZh} 第一步：${r.role.directionsZh[0]}。`);
+  const directionsJa = topThree.map((r) => `${JOB_ROLE_JA[r.role.key]?.nameJa || r.role.nameEn}（${r.fitScore}%）：${JOB_ROLE_JA[r.role.key]?.summaryJa || r.role.summaryEn} 最初の一歩：${JOB_ROLE_JA[r.role.key]?.directionsJa?.[0] || r.role.directionsEn[0]}。`);
 
   return {
     completion,
@@ -528,7 +539,9 @@ export function computeJobFit(input: IntegratedInput): JobFitReport {
     profileGaps,
     enterpriseSummaryEn,
     enterpriseSummaryZh,
+    enterpriseSummaryJa,
     directionsEn,
     directionsZh,
+    directionsJa,
   };
 }

@@ -13,5 +13,16 @@ export async function GET() {
     eq: !!db.eq.findLatest(session.id),
     capability: !!db.capability.findLatest(session.id),
     mbti: !!db.mbti.findLatest(session.id),
+    resilience: !!db.resilience.findLatest(session.id),
+    lifestyle: !!db.lifestyle.findLatest(session.id),
+    decision: !!db.decision.findLatest(session.id),
+    sjt: !!db.sjt.findLatest(session.id),
+    wellbeing: !!db.wellbeing.findLatest(session.id),
+    interpersonal: !!db.interpersonal.findLatest(session.id),
+    risk: !!db.risk.findLatest(session.id),
+    cognitiveLab: !!db.cognitiveLab.findLatest(session.id),
+    chronotype: !!db.chronotype.findLatest(session.id),
+    brainDominance: !!db.brainDominance.findLatest(session.id),
+    learningStyle: !!db.learningStyle.findLatest(session.id),
   });
 }

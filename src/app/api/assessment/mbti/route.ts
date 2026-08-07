@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { computeMBTIScores } from "@/lib/mbti";
 import { checkResponseQuality } from "@/lib/norms";
 import { mbtiQuestions } from "@/lib/mbti";
+import { validateLikertAnswers } from "@/lib/answer-validation";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
@@ -10,10 +11,9 @@ export async function POST(req: Request) {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
     const { answers } = await req.json();
-    if (!Array.isArray(answers) || answers.length !== mbtiQuestions.length) {
-      return NextResponse.json({ error: "Invalid data" }, { status: 400 });
-    }
-    const items = answers as Array<{ questionId: number; dimension: string; score: number }>;
+    const validated = validateLikertAnswers(answers, mbtiQuestions, 1, 5);
+    if (!validated.ok) return NextResponse.json({ error: validated.error }, { status: 400 });
+    const items = validated.items;
     const quality = checkResponseQuality(
       items.map((a) => ({ dimension: a.dimension, score: a.score })),
       ["EI", "SN", "TF", "JP"]

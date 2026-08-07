@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { LangToggle, useI18n } from "@/lib/i18n";
+import { LangToggle, useI18n, useLang } from "@/lib/i18n";
+import ThemeToggle from "@/components/theme-toggle";
 import type { JobFitReport } from "@/lib/job-fit";
+import { JOB_ROLE_JA } from "@/lib/job-fit-ja";
 import { Briefcase, Building2, CheckCircle2, Sparkles, Target, TrendingUp, UserRound } from "lucide-react";
 
 const zh = {
@@ -33,9 +35,11 @@ const en: typeof zh = {
 
 export default function ShareProfileView({ name, sharedAt, report }: { name: string; sharedAt: string; report: JobFitReport }) {
   const t = useI18n(zh, en);
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
   const zhMode = t === zh;
   const top = report.topRole;
-  const sharedDate = new Date(sharedAt).toLocaleDateString(zhMode ? "zh-CN" : "en-US", { year: "numeric", month: "short", day: "numeric" });
+  const sharedDate = new Date(sharedAt).toLocaleDateString(jaMode ? "ja-JP" : zhMode ? "zh-CN" : "en-US", { year: "numeric", month: "short", day: "numeric" });
 
   return (
     <div className="min-h-screen bg-navy-950 text-white">
@@ -45,7 +49,10 @@ export default function ShareProfileView({ name, sharedAt, report }: { name: str
             <div className="w-7 h-7 rounded-md bg-indigo-500 flex items-center justify-center text-[10px] font-bold text-white">MQ</div>
             <span className="text-sm font-medium text-slate-300">MindQuest</span>
           </Link>
-          <LangToggle />
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <LangToggle />
+          </div>
         </div>
       </header>
 
@@ -62,7 +69,7 @@ export default function ShareProfileView({ name, sharedAt, report }: { name: str
             </div>
             <div className="text-right">
               <p className="text-[10px] text-slate-500 mb-1">{t.summary}</p>
-              <p className="text-sm text-slate-300 max-w-md leading-relaxed">{zhMode ? report.enterpriseSummaryZh : report.enterpriseSummaryEn}</p>
+              <p className="text-sm text-slate-300 max-w-md leading-relaxed">{jaMode ? report.enterpriseSummaryJa : zhMode ? report.enterpriseSummaryZh : report.enterpriseSummaryEn}</p>
             </div>
           </div>
         </section>
@@ -76,8 +83,8 @@ export default function ShareProfileView({ name, sharedAt, report }: { name: str
               </div>
               <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
                 <div>
-                  <p className="text-xl font-bold">{top.role.nameEn}<span className="text-slate-500 text-sm font-medium ml-2">/ {top.role.nameZh}</span></p>
-                  <p className="text-xs text-slate-400 mt-1">{top.role.taglineEn} · {top.role.taglineZh}</p>
+                  <p className="text-xl font-bold">{jaMode ? (JOB_ROLE_JA[top.role.key]?.nameJa || top.role.nameEn) : top.role.nameEn}{!jaMode && <span className="text-slate-500 text-sm font-medium ml-2">/ {top.role.nameZh}</span>}</p>
+                  <p className="text-xs text-slate-400 mt-1">{jaMode ? (JOB_ROLE_JA[top.role.key]?.taglineJa || top.role.taglineEn) : `${top.role.taglineEn} · ${top.role.taglineZh}`}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-3xl font-bold text-indigo-400">{top.fitScore}<span className="text-sm text-slate-500 font-medium">%</span></p>
@@ -95,7 +102,7 @@ export default function ShareProfileView({ name, sharedAt, report }: { name: str
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {top.strengths.map((s) => (
-                  <span key={s.key} className="text-[10px] px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">{zhMode ? s.labelZh : s.labelEn}</span>
+                  <span key={s.key} className="text-[10px] px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">{jaMode ? s.labelJa : zhMode ? s.labelZh : s.labelEn}</span>
                 ))}
               </div>
             </div>
@@ -105,7 +112,7 @@ export default function ShareProfileView({ name, sharedAt, report }: { name: str
         <section className="bg-navy-900/80 border border-navy-800/50 rounded-xl p-6 mb-6">
           <div className="flex items-center gap-2 mb-4">
             <Briefcase className="w-4 h-4 text-amber-400" />
-            <h2 className="text-sm font-semibold">{zhMode ? "岗位匹配" : "Role Fit"}</h2>
+            <h2 className="text-sm font-semibold">{jaMode ? "役割適合" : zhMode ? "岗位匹配" : "Role Fit"}</h2>
           </div>
           <div className="space-y-4">
             {report.roles.slice(0, 6).map((r, i) => (
@@ -113,7 +120,7 @@ export default function ShareProfileView({ name, sharedAt, report }: { name: str
                 <span className="w-5 text-xs text-slate-500 font-medium text-right shrink-0">{i + 1}</span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-3 mb-1">
-                    <p className="text-xs font-medium truncate">{r.role.nameEn}<span className="text-slate-500 ml-1.5">/ {r.role.nameZh}</span></p>
+                    <p className="text-xs font-medium truncate">{jaMode ? (JOB_ROLE_JA[r.role.key]?.nameJa || r.role.nameEn) : r.role.nameEn}{!jaMode && <span className="text-slate-500 ml-1.5">/ {r.role.nameZh}</span>}</p>
                     <span className="text-xs font-semibold text-indigo-400">{r.fitScore}%</span>
                   </div>
                   <div className="h-1.5 bg-navy-850/50 rounded-full overflow-hidden">
@@ -132,7 +139,7 @@ export default function ShareProfileView({ name, sharedAt, report }: { name: str
               <h2 className="text-sm font-semibold">{t.directions}</h2>
             </div>
             <ul className="space-y-2">
-              {(zhMode ? report.directionsZh : report.directionsEn).slice(0, 3).map((d, i) => (
+              {(jaMode ? report.directionsJa : zhMode ? report.directionsZh : report.directionsEn).slice(0, 3).map((d, i) => (
                 <li key={i} className="text-xs text-slate-400 leading-relaxed flex gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />{d}
                 </li>

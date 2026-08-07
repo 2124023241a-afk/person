@@ -1,0 +1,11 @@
+node_modules
+.next
+dev.db
+dev.db-shm
+dev.db-wal
+.git
+logs
+backups
+data.json
+.env
+npm-debug.log

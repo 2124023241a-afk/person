@@ -1,7 +1,8 @@
 "use client";
 
 import { AssessmentInfo, assessmentInfoZh } from "@/lib/assessment-info";
-import { useI18n } from "@/lib/i18n";
+import { assessmentInfoJa } from "@/lib/assessment-info-ja";
+import { useI18n, useLang } from "@/lib/i18n";
 
 const zh = {
   label: "方法论与局限",
@@ -29,14 +30,29 @@ const en: typeof zh = {
   disclaimer: "Disclaimer",
 };
 
+const ja: typeof zh = {
+  label: "方法論と限界",
+  show: "表示",
+  hide: "閉じる",
+  framework: "理論的枠組み",
+  items: "項目構成",
+  scoring: "採点方法",
+  validity: "妥当性と解釈",
+  limitations: "限界",
+  references: "参考文献",
+  disclaimer: "免責事項",
+};
+
 export default function AssessmentInfoSection({ info }: { info: AssessmentInfo }) {
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
+  const { lang } = useLang();
   const infoZh = assessmentInfoZh[info.key];
+  const infoJa = assessmentInfoJa[info.key];
   const zhMode = t === zh;
-  const i = zhMode && infoZh ? infoZh : info;
+  const i = lang === "ja" && infoJa ? infoJa : zhMode && infoZh ? infoZh : info;
 
   return (
-    <details className="group mb-10 rounded-xl bg-navy-900/80 border border-navy-800/50">
+    <details className="group mb-10 rounded-xl mq-surface">
       <summary className="cursor-pointer select-none px-6 py-4 text-sm font-semibold text-slate-200 flex items-center justify-between">
         <span>{t.label}</span>
         <span className="text-[10px] text-slate-500 group-open:hidden uppercase tracking-wider">{t.show}</span>

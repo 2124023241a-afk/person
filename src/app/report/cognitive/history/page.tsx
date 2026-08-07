@@ -54,8 +54,31 @@ const en: typeof zh = {
   memoryLine: "Memory (span x10)",
 };
 
+const ja: typeof zh = {
+  latestReport: "最新レポート",
+  error: "履歴を読み込めませんでした。",
+  takeAssessment: "評価を受ける",
+  title: "認知能力の履歴",
+  subtitle: "{n}回の評価 - 推理 + 記憶 + 速度",
+  takeAgain: "もう一度受ける",
+  empty: "完了した評価はまだありません。",
+  emptyLink: "認知能力評価を受ける",
+  trend: "評価間の推移",
+  trendNote: "練習効果が再受験スコアを押し上げることがあります。上昇傾向は予想通りであり、能力の向上を必ずしも意味しません。",
+  allAssessments: "すべての評価",
+  latestReportLink: "最新レポート",
+  overall: "総合",
+  logic: "論理",
+  memory: "記憶",
+  memorySpan: "記憶スパン",
+  speed: "速度",
+  verbal: "言語",
+  numerical: "数理",
+  memoryLine: "記憶（スパン×10）",
+};
+
 export default function CognitiveHistoryPage() {
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
   const [data, setData] = useState<HistoryData<CognitiveAssessment> | null>(null);
 
   useEffect(() => {
@@ -96,7 +119,7 @@ export default function CognitiveHistoryPage() {
         ) : (
           <>
             {assessments.length > 1 && (
-              <div className="bg-navy-900/80 border border-navy-800/50 rounded-xl p-6 mb-8">
+              <div className="mq-surface rounded-xl p-6 mb-8">
                 <h2 className="text-sm font-semibold mb-6">{t.trend}</h2>
                 <ResponsiveContainer width="100%" height={300}>
                   <LineChart data={chartData} margin={{ top: 5, right: 10, bottom: 5, left: -20 }}>
@@ -106,7 +129,7 @@ export default function CognitiveHistoryPage() {
                     <Tooltip contentStyle={{ background: "#0d1220", border: "1px solid #24252a", borderRadius: 8, fontSize: 12 }} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
                     <Line type="monotone" dataKey="overall" name={t.overall + " %"} stroke="#f5a623" strokeWidth={2} dot={{ r: 3 }} />
-                    <Line type="monotone" dataKey="logic" name={t.logic} stroke="#5e6ad2" strokeWidth={2} dot={{ r: 3 }} />
+                    <Line type="monotone" dataKey="logic" name={t.logic} stroke="#24b3a6" strokeWidth={2} dot={{ r: 3 }} />
                     <Line type="monotone" dataKey="memory" name={t.memoryLine} stroke="#4cb782" strokeWidth={2} dot={{ r: 3 }} />
                     <Line type="monotone" dataKey="speed" name={t.speed} stroke="#4da8da" strokeWidth={2} dot={{ r: 3 }} />
                   </LineChart>
@@ -118,7 +141,7 @@ export default function CognitiveHistoryPage() {
             <div className="space-y-3">
               <h2 className="text-sm font-semibold">{t.allAssessments}</h2>
               {assessments.map((a) => (
-                <div key={a.id} className="p-4 rounded-lg bg-navy-900/80 border border-navy-800/50">
+                <div key={a.id} className="p-4 rounded-lg mq-surface">
                   <div className="flex items-center justify-between mb-3">
                     <p className="text-xs text-slate-400">{new Date(a.createdAt).toLocaleString()}</p>
                     <Link href="/report/cognitive/latest" className="text-xs text-amber-400 hover:text-amber-300">{t.latestReportLink}</Link>

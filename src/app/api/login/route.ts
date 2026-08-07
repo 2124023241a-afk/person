@@ -30,7 +30,7 @@ export async function POST(req: Request) {
   if (!result.ok) return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
   if (result.needsRehash) db.users.updatePassword(user.id, await hashPassword(password));
 
-  const token = await createToken({ id: user.id, name: user.name, email: user.email });
+  const token = await createToken({ id: user.id, name: user.name, email: user.email }, user.sessionVersion);
   const res = NextResponse.json({ success: true });
   res.cookies.set("auth-token", token, {
     httpOnly: true,

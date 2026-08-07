@@ -4,10 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import AppHeader from "@/components/app-header";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useLang } from "@/lib/i18n";
 import { COURSE_LIBRARY, CourseRecommendation } from "@/lib/courses";
 import { CAREER_ROLES, JobFitReport, RoleFit } from "@/lib/job-fit";
+import { JOB_ROLE_JA } from "@/lib/job-fit-ja";
 import { getRolePath } from "@/lib/role-paths";
+import { ROLE_PATHS_JA } from "@/lib/role-paths-ja";
+import { COURSE_TITLE_JA, COURSE_META_JA } from "@/lib/courses-ja";
 import {
   ArrowLeft,
   ArrowRight,
@@ -91,6 +94,8 @@ function Skeleton() {
 
 export default function RoleDetailPage() {
   const t = useI18n(zh, en);
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
   const zhMode = t === zh;
   const params = useParams<{ roleKey: string }>();
   const roleKey = params?.roleKey || "";
@@ -164,12 +169,12 @@ export default function RoleDetailPage() {
               <Compass className="w-4 h-4 text-indigo-400" />
               <h2 className="text-sm font-semibold">{t.overviewTitle}</h2>
             </div>
-            <h1 className="text-2xl font-bold mb-1">{roleMeta.nameEn}<span className="text-slate-500 text-base font-medium ml-2">/ {roleMeta.nameZh}</span></h1>
-            <p className="text-sm text-slate-400 mb-2">{roleMeta.taglineEn} · {roleMeta.taglineZh}</p>
-            <p className="text-xs text-slate-500 leading-relaxed">{zhMode ? roleMeta.summaryZh : roleMeta.summaryEn}</p>
+            <h1 className="text-2xl font-bold mb-1">{jaMode ? (JOB_ROLE_JA[roleKey]?.nameJa || roleMeta.nameEn) : roleMeta.nameEn}{!jaMode && <span className="text-slate-500 text-base font-medium ml-2">/ {roleMeta.nameZh}</span>}</h1>
+            <p className="text-sm text-slate-400 mb-2">{jaMode ? (JOB_ROLE_JA[roleKey]?.taglineJa || roleMeta.taglineEn) : `${roleMeta.taglineEn} · ${roleMeta.taglineZh}`}</p>
+            <p className="text-xs text-slate-500 leading-relaxed">{jaMode ? (JOB_ROLE_JA[roleKey]?.summaryJa || roleMeta.summaryEn) : zhMode ? roleMeta.summaryZh : roleMeta.summaryEn}</p>
           </div>
 
-          <div className="bg-navy-900/80 border border-navy-800/50 rounded-xl p-6">
+          <div className="mq-surface rounded-xl p-6">
             <div className="flex items-center gap-2 mb-3">
               <TrendingUp className="w-4 h-4 text-emerald-400" />
               <h2 className="text-sm font-semibold">{t.yourFit}</h2>
@@ -185,7 +190,7 @@ export default function RoleDetailPage() {
                     <p className="text-[10px] uppercase tracking-wider text-slate-500 mb-2">{t.strengths}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {fit.strengths.map((s) => (
-                        <span key={s.key} className="text-[10px] px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">{zhMode ? s.labelZh : s.labelEn}</span>
+                        <span key={s.key} className="text-[10px] px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">{jaMode ? (s.labelJa || s.labelEn) : zhMode ? s.labelZh : s.labelEn}</span>
                       ))}
                     </div>
                   </div>
@@ -195,7 +200,7 @@ export default function RoleDetailPage() {
                     <p className="text-[10px] uppercase tracking-wider text-slate-500 mb-2">{t.gaps}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {fit.gaps.map((g) => (
-                        <span key={g.key} className="text-[10px] px-2 py-1 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20">{zhMode ? g.labelZh : g.labelEn}</span>
+                        <span key={g.key} className="text-[10px] px-2 py-1 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20">{jaMode ? (g.labelJa || g.labelEn) : zhMode ? g.labelZh : g.labelEn}</span>
                       ))}
                     </div>
                   </div>
@@ -215,25 +220,28 @@ export default function RoleDetailPage() {
             </div>
             <p className="text-xs text-slate-500 mb-5">{t.pathDesc}</p>
             <div className="space-y-4">
-              {path.stages.map((s, i) => (
-                <div key={i} className="bg-navy-900/80 border border-navy-800/50 rounded-xl p-5">
-                  <div className="flex flex-wrap items-center gap-3 mb-3">
-                    <span className="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center text-xs font-bold">{i + 1}</span>
-                    <div>
-                      <p className="text-sm font-semibold">{zhMode ? s.titleZh : s.titleEn}</p>
-                      <p className="text-[10px] text-slate-500 flex items-center gap-1"><CalendarDays className="w-3 h-3" />{zhMode ? s.monthZh : s.monthEn}</p>
+              {path.stages.map((s, i) => {
+                const stageJa = ROLE_PATHS_JA[roleKey]?.[i];
+                return (
+                  <div key={i} className="mq-surface rounded-xl p-5">
+                    <div className="flex flex-wrap items-center gap-3 mb-3">
+                      <span className="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center text-xs font-bold">{i + 1}</span>
+                      <div>
+                        <p className="text-sm font-semibold">{jaMode && stageJa ? stageJa.titleJa : zhMode ? s.titleZh : s.titleEn}</p>
+                        <p className="text-[10px] text-slate-500 flex items-center gap-1"><CalendarDays className="w-3 h-3" />{jaMode && stageJa ? stageJa.monthJa : zhMode ? s.monthZh : s.monthEn}</p>
+                      </div>
+                    </div>
+                    <p className="text-xs text-slate-300 mb-3">{jaMode && stageJa ? stageJa.focusJa : zhMode ? s.focusZh : s.focusEn}</p>
+                    <div className="space-y-2">
+                      {(jaMode && stageJa ? stageJa.actionsJa : zhMode ? s.actionsZh : s.actionsEn).map((a, j) => (
+                        <p key={j} className="text-xs text-slate-400 flex gap-2 leading-relaxed">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />{a}
+                        </p>
+                      ))}
                     </div>
                   </div>
-                  <p className="text-xs text-slate-300 mb-3">{zhMode ? s.focusZh : s.focusEn}</p>
-                  <div className="space-y-2">
-                    {(zhMode ? s.actionsZh : s.actionsEn).map((a, j) => (
-                      <p key={j} className="text-xs text-slate-400 flex gap-2 leading-relaxed">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />{a}
-                      </p>
-                    ))}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}
@@ -247,15 +255,15 @@ export default function RoleDetailPage() {
             <p className="text-xs text-slate-500 mb-5">{t.coursesDesc}</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {relatedCourses.map((c) => (
-                <div key={c.id} className="bg-navy-900/80 border border-navy-800/50 rounded-xl p-5 hover:border-navy-700/50 transition-colors">
+                <div key={c.id} className="mq-surface rounded-xl p-5 hover:border-navy-700/50 transition-colors">
                   <div className="flex items-start justify-between gap-3 mb-2">
-                    <h3 className="text-sm font-semibold">{zhMode ? c.titleZh : c.titleEn}</h3>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 whitespace-nowrap shrink-0">{zhMode ? c.providerZh : c.providerEn}</span>
+                    <h3 className="text-sm font-semibold">{jaMode ? (COURSE_TITLE_JA[c.id] || c.titleEn) : zhMode ? c.titleZh : c.titleEn}</h3>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 whitespace-nowrap shrink-0">{jaMode ? (COURSE_META_JA[c.id]?.providerJa || c.providerEn) : zhMode ? c.providerZh : c.providerEn}</span>
                   </div>
-                  <p className="text-xs text-slate-400 leading-relaxed mb-3">{zhMode ? c.whyZh : c.whyEn}</p>
+                  <p className="text-xs text-slate-400 leading-relaxed mb-3">{jaMode ? (COURSE_META_JA[c.id]?.whyJa || c.whyEn) : zhMode ? c.whyZh : c.whyEn}</p>
                   <div className="flex flex-wrap gap-3 text-[10px] text-slate-500">
-                    <span>{t.courseLevel}: {zhMode ? c.levelZh : c.levelEn}</span>
-                    <span>{t.courseDuration}: {zhMode ? c.durationZh : c.durationEn}</span>
+                    <span>{t.courseLevel}: {jaMode ? (COURSE_META_JA[c.id]?.levelJa || c.levelEn) : zhMode ? c.levelZh : c.levelEn}</span>
+                    <span>{t.courseDuration}: {jaMode ? (COURSE_META_JA[c.id]?.durationJa || c.durationEn) : zhMode ? c.durationZh : c.durationEn}</span>
                   </div>
                 </div>
               ))}

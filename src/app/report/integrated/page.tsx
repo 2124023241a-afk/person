@@ -3,10 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppHeader from "@/components/app-header";
+import AddGoalButton from "@/components/add-goal-button";
+import ReportSummary from "@/components/report-summary";
+import ReportToc from "@/components/report-toc";
 import { useAuth } from "@/components/providers";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useLang } from "@/lib/i18n";
 import { buildGrowthPlan, IntegratedReport } from "@/lib/integrated";
+import { DIMENSION_JA, GROWTH_WEEK_TITLE_JA, PERSONA_JA, THEME_DESC_JA, THEME_TITLE_JA } from "@/lib/integrated-ja";
 import { recommendationsZh, recommendationTypeZh } from "@/lib/recommendations-zh";
+import { recommendationsJa, recommendationTypeJa } from "@/lib/recommendations-ja";
 import {
   ArrowRight,
   BookOpen,
@@ -21,6 +26,7 @@ import {
   Lock,
   Ruler,
   Sparkles,
+  Sprout,
   Target,
   TrendingUp,
   UserRound,
@@ -35,10 +41,20 @@ const zh = {
   partialBadge: "已完成 {n}/6",
   emptyBadge: "暂无测评数据",
   separateNote: "每项测评保持独立结论：人格看倾向，智能看风格，价值观看优先级，EQ 看关系能力，能力档案看日常表现，认知看当前水平。",
+  summaryTitle: "执行摘要",
+  summaryOverall: "综合得分",
+  summaryPersona: "交叉洞察",
+  summaryTheme: "首要主题",
+  summaryStrength: "核心优势",
+  summaryGap: "发展空间",
+  summaryNote: "把行动清单加入你的成长目标，30 天后重测对比变化。",
   overall: "综合得分",
   personaTitle: "交叉洞察",
   crossNote: "交叉洞察用于综合视角，不替代单项测评结论。",
   pillarsTitle: "六大能力支柱",
+  resilienceTitle: "成长韧性",
+  resilienceDesc: "成长心态、学习敏捷、心理韧性与坚毅，决定了你能否把计划稳定执行下去。",
+  resilienceCta: "查看韧性报告",
   bigFive: "人格",
   bigFiveDesc: "行为与人格倾向",
   mi: "智能",
@@ -84,10 +100,20 @@ const en: typeof zh = {
   partialBadge: "{n}/6 completed",
   emptyBadge: "No assessment data yet",
   separateNote: "Each assessment keeps its own conclusion: personality shows tendencies, intelligence shows style, values show priorities, EQ shows relationship skills, capability shows everyday performance, cognition shows current level.",
+  summaryTitle: "Executive Summary",
+  summaryOverall: "Overall Score",
+  summaryPersona: "Cross-Assessment Insight",
+  summaryTheme: "Top Theme",
+  summaryStrength: "Core Strength",
+  summaryGap: "Growth Area",
+  summaryNote: "Add actions to your goals and re-assess after 30 days to compare the change.",
   overall: "Overall Score",
   personaTitle: "Cross-assessment Insights",
   crossNote: "Cross-assessment insights complement, not replace, individual reports.",
   pillarsTitle: "Six Ability Pillars",
+  resilienceTitle: "Growth & Resilience",
+  resilienceDesc: "Growth mindset, learning agility, resilience, and perseverance determine how steadily you can execute your plan.",
+  resilienceCta: "View resilience report",
   bigFive: "Personality",
   bigFiveDesc: "Behavior & personality tendencies",
   mi: "Intelligence",
@@ -141,6 +167,10 @@ const categoryIcon: Record<string, React.ReactNode> = {
   wellbeing: <Sparkles className="w-4 h-4" />,
 };
 
+const resOrder = ["growthMindset", "learningAgility", "resilience", "perseverance"];
+const resLabelsEn: Record<string, string> = { growthMindset: "Mindset", learningAgility: "Learning", resilience: "Recovery", perseverance: "Persistence" };
+const resLabelsZh: Record<string, string> = { growthMindset: "心态", learningAgility: "学习", resilience: "恢复", perseverance: "坚持" };
+
 const resourceIcon: Record<string, React.ReactNode> = {
   book: <BookOpen className="w-4 h-4" />,
   course: <GraduationCap className="w-4 h-4" />,
@@ -150,6 +180,8 @@ const resourceIcon: Record<string, React.ReactNode> = {
 
 export default function IntegratedReportPage() {
   const t = useI18n(zh, en);
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
   const zhMode = t === zh;
   const { user } = useAuth();
   const isPro = user?.plan === "pro";
@@ -173,14 +205,32 @@ export default function IntegratedReportPage() {
 
   const report = data;
   const text = (item: { en: string; zh: string }) => (zhMode ? item.zh : item.en);
+  const jaText = (item: { en: string; zh: string }) => (jaMode ? (DIMENSION_JA[item.en] || item.en) : text(item));
+  const summaryItems = [
+    { label: t.summaryOverall, value: report.overallScore != null ? `${Math.round(report.overallScore)}/100` : "—", tone: "info" as const },
+    { label: t.summaryPersona, value: text(report.persona), tone: "info" as const },
+    { label: t.summaryTheme, value: report.themes[0] ? text(report.themes[0]) : t.noThemes, tone: "info" as const },
+    { label: t.summaryStrength, value: report.strengths[0] ? jaText(report.strengths[0]) : "—", tone: "good" as const },
+    { label: t.summaryGap, value: report.development[0] ? jaText(report.development[0]) : "—", tone: "warn" as const },
+  ];
   const missingLabel = (key: string) => key === "bigFive" ? t.bigFive : key === "multipleIntelligence" ? t.mi : key === "values" ? t.values : key === "eq" ? t.eq : key === "capability" ? t.capability : t.cognitive;
   const priorityClass = (p: string) => p === "high" ? "text-red-400 border-red-500/20 bg-red-500/10" : p === "medium" ? "text-amber-400 border-amber-500/20 bg-amber-500/10" : "text-slate-400 border-slate-600/30 bg-slate-500/10";
   const priorityLabel = (p: string) => p === "high" ? t.priorityHigh : p === "medium" ? t.priorityMedium : t.priorityLow;
+  const tocItems = [
+    { id: "summary", label: t.summaryTitle },
+    { id: "persona", label: t.personaTitle },
+    { id: "pillars", label: t.pillarsTitle },
+    { id: "themes", label: t.themesTitle },
+    { id: "growth", label: t.growthTitle },
+    { id: "strengths", label: t.strengthsTitle },
+    { id: "advice", label: t.adviceTitle },
+    { id: "resources", label: t.resourcesTitle },
+  ];
 
   return (
     <div className="min-h-screen bg-navy-950 text-white">
       <AppHeader showUser backTo="/dashboard" backLabel={t.dashboard} />
-      <main className="max-w-5xl mx-auto px-6 py-8 animate-fade-in">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 animate-fade-in">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
           <div>
             <div className="flex items-center gap-2 mb-2">
@@ -194,10 +244,15 @@ export default function IntegratedReportPage() {
           </span>
         </div>
 
-        <p className="text-xs text-slate-500 mb-8">{t.separateNote}</p>
+        <ReportToc items={tocItems} />
 
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-10">
-          <div className="bg-navy-900/80 border border-navy-800/50 rounded-xl p-6 lg:col-span-1">
+        <section id="summary" className="mb-10">
+          <ReportSummary title={t.summaryTitle} items={summaryItems} note={t.summaryNote} />
+          <p className="text-xs text-slate-500 mt-6">{t.separateNote}</p>
+        </section>
+
+        <section id="persona" className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-10">
+          <div className="mq-surface rounded-xl p-6 lg:col-span-1">
             <p className="text-xs text-slate-400 uppercase tracking-wider mb-3">{t.overall}</p>
             <div className="flex items-end gap-3 mb-4">
               <p className="text-5xl font-bold text-indigo-400">{report.overallScore ?? "—"}</p>
@@ -208,24 +263,24 @@ export default function IntegratedReportPage() {
             </div>
           </div>
 
-          <div className="bg-navy-900/80 border border-navy-800/50 rounded-xl p-6 lg:col-span-2">
+          <div className="mq-surface rounded-xl p-6 lg:col-span-2">
             <div className="flex items-center gap-2 mb-3">
               <Lightbulb className="w-4 h-4 text-amber-400" />
               <h2 className="text-sm font-semibold">{t.personaTitle}</h2>
             </div>
-            <p className="text-lg font-semibold text-slate-100 mb-2">{text(report.persona)}</p>
-            <p className="text-xs text-slate-400 leading-relaxed">{report.themes[0] ? text(report.themes[0]) : t.noThemes}</p>
+            <p className="text-lg font-semibold text-slate-100 mb-2">{jaMode ? (PERSONA_JA[report.persona.en] || report.persona.en) : text(report.persona)}</p>
+            <p className="text-xs text-slate-400 leading-relaxed">{report.themes[0] ? (jaMode ? (THEME_TITLE_JA[report.themes[0].en] || report.themes[0].en) : text(report.themes[0])) : t.noThemes}</p>
             <p className="text-[10px] text-slate-500 mt-3">{t.crossNote}</p>
           </div>
         </section>
 
-        <section className="mb-10">
+        <section id="pillars" className="mb-10">
           <h2 className="text-sm font-semibold mb-4">{t.pillarsTitle}</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             {report.pillars.map((pillar) => {
               const meta = pillarMeta[pillar.key];
               return (
-                <div key={pillar.key} className="p-4 rounded-xl bg-navy-900/80 border border-navy-800/50">
+                <div key={pillar.key} className="p-4 rounded-xl mq-surface">
                   <div className="flex items-center justify-between mb-4">
                     <div className={"w-9 h-9 rounded-lg flex items-center justify-center " + meta.accent}>{meta.icon}</div>
                     <span className={"text-[10px] px-2 py-0.5 rounded-full border " + (pillar.available ? "text-emerald-400 border-emerald-500/20 bg-emerald-500/10" : "text-slate-500 border-slate-700 bg-navy-850/50")}>
@@ -246,22 +301,49 @@ export default function IntegratedReportPage() {
           </div>
         </section>
 
-        <section className="mb-10">
+        {report.resilience?.done && (
+          <section id="resilience" className="mb-10">
+            <div className="flex flex-wrap items-center gap-2 mb-4">
+              <div className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><Sprout className="w-4 h-4" /></div>
+              <div>
+                <h2 className="text-sm font-semibold">{t.resilienceTitle}</h2>
+                <p className="text-xs text-slate-500">{t.resilienceDesc}</p>
+              </div>
+              <Link href="/report/resilience/latest" className="ml-auto inline-flex items-center gap-1 text-xs text-emerald-400 hover:text-emerald-300 transition-colors">{t.resilienceCta}<ArrowRight className="w-3 h-3" /></Link>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              {resOrder.map((key) => {
+                const pct = Math.round(((report.resilience as unknown as Record<string, number>)[key] || 3) * 20);
+                return (
+                  <div key={key} className="p-4 rounded-xl mq-surface">
+                    <p className="text-[10px] text-slate-500 mb-1.5">{zhMode ? resLabelsZh[key] : resLabelsEn[key]}</p>
+                    <div className="h-1.5 bg-navy-850/50 rounded-full overflow-hidden mb-2">
+                      <div className="h-full bg-emerald-500 rounded-full" style={{ width: pct + "%" }} />
+                    </div>
+                    <p className="text-xs font-mono text-emerald-400">{pct}%</p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        <section id="themes" className="mb-10">
           <h2 className="text-sm font-semibold mb-4">{t.themesTitle}</h2>
           {report.themes.length === 0 ? (
-            <div className="p-6 rounded-xl bg-navy-900/60 border border-navy-800/50 text-sm text-slate-500">{t.noThemes}</div>
+            <div className="p-6 rounded-xl mq-surface text-sm text-slate-500">{t.noThemes}</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {report.themes.map((themeItem) => (
-                <div key={themeItem.key} className="p-4 rounded-xl bg-navy-900/80 border border-navy-800/50">
+                <div key={themeItem.key} className="p-4 rounded-xl mq-surface">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-semibold">{text(themeItem)}</span>
+                    <span className="text-sm font-semibold">{jaMode ? (THEME_TITLE_JA[themeItem.en] || themeItem.en) : text(themeItem)}</span>
                     <span className="text-xs font-mono text-indigo-400">{themeItem.score}%</span>
                   </div>
                   <div className="h-1.5 bg-navy-850/50 rounded-full overflow-hidden mb-3">
                     <div className="h-full bg-indigo-500 rounded-full" style={{ width: themeItem.score + "%" }} />
                   </div>
-                  <p className="text-xs text-slate-400 leading-relaxed">{zhMode ? themeItem.descriptionZh : themeItem.descriptionEn}</p>
+                  <p className="text-xs text-slate-400 leading-relaxed">{jaMode ? (THEME_DESC_JA[themeItem.descriptionEn] || themeItem.descriptionEn) : (zhMode ? themeItem.descriptionZh : themeItem.descriptionEn)}</p>
                 </div>
               ))}
             </div>
@@ -269,15 +351,15 @@ export default function IntegratedReportPage() {
         </section>
 
         {isPro && (
-          <section className="mb-10">
+          <section id="growth" className="mb-10">
             <h2 className="text-sm font-semibold mb-2">{t.growthTitle}</h2>
             <p className="text-xs text-slate-400 mb-4">{t.growthSub}</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {buildGrowthPlan(report).map((week) => (
-                <div key={week.week} className="p-5 rounded-xl bg-navy-900/80 border border-navy-800/50">
+                <div key={week.week} className="p-5 rounded-xl mq-surface">
                   <div className="flex items-center justify-between gap-3 mb-2">
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-400 border border-pink-500/20 font-medium">Week {week.week}</span>
-                    <h3 className="text-sm font-semibold">{zhMode ? week.titleZh : week.titleEn}</h3>
+                    <h3 className="text-sm font-semibold">{jaMode ? (GROWTH_WEEK_TITLE_JA[week.titleEn] || week.titleEn) : (zhMode ? week.titleZh : week.titleEn)}</h3>
                   </div>
                   <p className="text-xs text-slate-400 mb-3">{zhMode ? week.focusZh : week.focusEn}</p>
                   <ul className="space-y-1.5">
@@ -294,14 +376,14 @@ export default function IntegratedReportPage() {
           </section>
         )}
 
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
-          <div className="rounded-xl bg-navy-900/80 border border-navy-800/50 p-5">
+        <section id="strengths" className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
+          <div className="rounded-xl mq-surface p-5">
             <h3 className="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-4">{t.strengthsTitle}</h3>
             {report.strengths.length === 0 ? <p className="text-xs text-slate-500">{t.noThemes}</p> : (
               <div className="space-y-3">
                 {report.strengths.map((s) => (
                   <div key={s.dimension} className="flex items-center gap-3">
-                    <span className="text-xs text-slate-300 w-28 truncate">{text(s)}</span>
+                    <span className="text-xs text-slate-300 w-28 truncate">{jaText(s)}</span>
                     <div className="flex-1 h-1.5 bg-navy-850/50 rounded-full overflow-hidden">
                       <div className="h-full bg-emerald-500 rounded-full" style={{ width: s.score + "%" }} />
                     </div>
@@ -311,13 +393,13 @@ export default function IntegratedReportPage() {
               </div>
             )}
           </div>
-          <div className="rounded-xl bg-navy-900/80 border border-navy-800/50 p-5">
+          <div className="rounded-xl mq-surface p-5">
             <h3 className="text-xs font-semibold text-amber-400 uppercase tracking-wider mb-4">{t.developmentTitle}</h3>
             {report.development.length === 0 ? <p className="text-xs text-slate-500">—</p> : (
               <div className="space-y-3">
                 {report.development.map((d) => (
                   <div key={d.dimension} className="flex items-center gap-3">
-                    <span className="text-xs text-slate-300 w-28 truncate">{text(d)}</span>
+                    <span className="text-xs text-slate-300 w-28 truncate">{jaText(d)}</span>
                     <div className="flex-1 h-1.5 bg-navy-850/50 rounded-full overflow-hidden">
                       <div className="h-full bg-amber-500 rounded-full" style={{ width: Math.min(100, d.score) + "%" }} />
                     </div>
@@ -330,11 +412,11 @@ export default function IntegratedReportPage() {
         </section>
 
         {isPro && report.advice.length > 0 && (
-          <section className="mb-10">
+          <section id="advice" className="mb-10">
             <h2 className="text-sm font-semibold mb-4">{t.adviceTitle}</h2>
             <div className="space-y-3">
               {report.advice.map((item) => (
-                <div key={item.id} className="p-5 rounded-xl bg-navy-900/80 border border-navy-800/50">
+                <div key={item.id} className="p-5 rounded-xl mq-surface">
                   <div className="flex items-start justify-between gap-4 mb-3">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">{categoryIcon[item.category]}</div>
@@ -349,7 +431,8 @@ export default function IntegratedReportPage() {
                     {item.actions.map((a, i) => (
                       <li key={i} className="flex items-start gap-2 text-xs text-slate-300 leading-relaxed">
                         <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 mt-1.5 shrink-0" />
-                        {text(a)}
+                        <span className="flex-1">{text(a)}</span>
+                        <AddGoalButton title={text(a)} className="ml-auto shrink-0" />
                       </li>
                     ))}
                   </ul>
@@ -360,21 +443,23 @@ export default function IntegratedReportPage() {
         )}
 
         {isPro && report.resources.length > 0 && (
-          <section className="mb-10">
+          <section id="resources" className="mb-10">
             <h2 className="text-sm font-semibold mb-4">{t.resourcesTitle}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {report.resources.map((rec, i) => {
                 const recZh = recommendationsZh[rec.title];
+                const recJa = jaMode ? recommendationsJa[rec.title] : null;
                 const typeZh = recommendationTypeZh[rec.type];
+                const recText = recJa ? recJa : zhMode && recZh ? recZh : null;
                 return (
-                  <div key={i} className="p-4 rounded-xl bg-navy-900/80 border border-navy-800/50 flex items-start gap-3">
+                  <div key={i} className="p-4 rounded-xl mq-surface flex items-start gap-3">
                     <div className="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0">{resourceIcon[rec.type]}</div>
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-500/20 text-slate-400">{zhMode ? typeZh : rec.type}</span>
-                        <span className="text-xs font-medium">{zhMode && recZh ? recZh.title : rec.title}</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-500/20 text-slate-400">{jaMode ? recommendationTypeJa[rec.type] : zhMode ? typeZh : rec.type}</span>
+                        <span className="text-xs font-medium">{recText ? recText.title : rec.title}</span>
                       </div>
-                      <p className="text-xs text-slate-500 leading-relaxed">{zhMode && recZh ? recZh.description : rec.description}</p>
+                      <p className="text-xs text-slate-500 leading-relaxed">{recText ? recText.description : rec.description}</p>
                     </div>
                   </div>
                 );
@@ -416,7 +501,7 @@ export default function IntegratedReportPage() {
           </section>
         )}
 
-        <section className="rounded-xl bg-navy-900/60 border border-navy-800/50 p-5 flex items-start gap-3">
+        <section className="rounded-xl mq-surface p-5 flex items-start gap-3">
           <Info className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
           <div>
             <p className="text-xs font-medium text-slate-300 mb-1">{t.disclaimerTitle}</p>

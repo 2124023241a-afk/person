@@ -28,12 +28,22 @@ const en: typeof zh = {
   start: "Start Assessment",
 };
 
+const ja: typeof zh = {
+  back: "戻る",
+  title: "多重知能検査",
+  sub: "ハワード・ガードナーの理論に基づき、8つの異なる知能の可能性を識別します。",
+  dims: "8つの次元",
+  meta1: "40のステートメント。所要時間は約8分。",
+  meta2: "各ステートメントが自分にどの程度当てはまるかを正直に評価してください。",
+  start: "検査を開始",
+};
+
 export default function MIIntro() {
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
   const zhMode = t === zh;
   const { lang } = useLang();
   const jaMode = lang === "ja";
-  const dims = miDimensions.map(d => ({ key: d.key, main: jaMode ? d.labelJa : zhMode ? d.labelZh : d.label, sub: jaMode ? d.label : zhMode ? d.label : d.labelZh }));
+  const dims = miDimensions.map(d => ({ key: d.key, main: jaMode ? d.labelJa : zhMode ? d.labelZh : d.label, sub: jaMode ? "" : zhMode ? d.label : d.labelZh }));
 
   return (
     <div className="min-h-screen bg-navy-950 text-white">
@@ -47,7 +57,7 @@ export default function MIIntro() {
             {dims.map(d => (
               <div key={d.key} className="flex items-start gap-2 text-sm">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 mt-1.5 shrink-0" />
-                <div><span className="font-medium text-slate-100">{d.main}</span><span className="text-slate-400 ml-2 text-xs">{d.sub}</span></div>
+                <div><span className="font-medium text-slate-100">{d.main}</span>{d.sub && <span className="text-slate-400 ml-2 text-xs">{d.sub}</span>}</div>
               </div>
             ))}
           </div>

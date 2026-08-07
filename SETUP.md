@@ -52,6 +52,26 @@ node scripts/restore-db.mjs backups/2026-08-03T12-00-00/dev.db
 
 Restore stops short of the running server: restart MindQuest after restoring.
 
+## Production deployment (Docker)
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+```
+
+The container listens on `http://localhost:3005`. SQLite data is stored in the
+`mindquest-data` Docker volume via `DB_PATH=/app/data/dev.db`.
+
+### Monetization environment
+
+- `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, and `STRIPE_WEBHOOK_SECRET` enable
+  real Pro subscriptions through Stripe Checkout and the Customer Portal.
+- Add the webhook endpoint `https://your-domain.example/api/payment/webhook` in
+  Stripe and subscribe to `checkout.session.completed`,
+  `customer.subscription.created`, `customer.subscription.updated`, and
+  `customer.subscription.deleted`.
+- `PRO_ACTIVATION_KEY` remains the fallback for local and demo deployments.
+
 ## Useful commands
 
 ```bash

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { createToken } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { hashPassword } from "@/lib/password";
+import { hashPassword, validatePassword } from "@/lib/password";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
@@ -13,12 +14,27 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { name, email, password } = await req.json();
+    const { name, email, password, ref } = await req.json();
     if (!name || !email || !password) return NextResponse.json({ error: "All fields required" }, { status: 400 });
-    if (password.length < 6) return NextResponse.json({ error: "Password too short" }, { status: 400 });
+    const passwordError = validatePassword(password);
+    if (passwordError) return NextResponse.json({ error: passwordError }, { status: 400 });
     if (db.users.findByEmail(email)) return NextResponse.json({ error: "Email already registered" }, { status: 400 });
-    db.users.create({ name, email, password: await hashPassword(password) });
-    return NextResponse.json({ success: true }, { status: 201 });
+    const referrer = typeof ref === "string" && ref.trim() ? db.users.findByReferralCode(ref.trim()) : null;
+    const user = db.users.create({ name, email, password: await hashPassword(password), referredBy: referrer?.id });
+    if (referrer && referrer.plan !== "pro") {
+      db.users.startTrial(user.id, 7);
+      db.users.startTrial(referrer.id, 7);
+    }
+    const token = await createToken({ id: user.id, name: user.name, email: user.email }, user.sessionVersion);
+    const res = NextResponse.json({ success: true }, { status: 201 });
+    res.cookies.set("auth-token", token, {
+      httpOnly: true,
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    });
+    return res;
   } catch (err) {
     console.error(err);
     return NextResponse.json({ error: "Server error" }, { status: 500 });

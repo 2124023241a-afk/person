@@ -5,12 +5,12 @@ import Link from "next/link";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import AppHeader from "@/components/app-header";
 import { bigFiveDimensions } from "@/lib/questions/big-five";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useLang } from "@/lib/i18n";
 import { BigFiveAssessment, HistoryData } from "@/lib/api-types";
 import { ArrowRight } from "lucide-react";
 
 const colors: Record<string, string> = {
-  Openness: "#5e6ad2",
+  Openness: "#24b3a6",
   Conscientiousness: "#4cb782",
   Extraversion: "#f5a623",
   Agreeableness: "#e57cd8",
@@ -47,9 +47,26 @@ const en: typeof zh = {
   latestReportLink: "Latest Report",
 };
 
+const ja: typeof zh = {
+  latestReport: "最新レポート",
+  error: "履歴を読み込めませんでした。",
+  takeAssessment: "評価を受ける",
+  title: "ビッグファイブの履歴",
+  subtitle: "{n}回の評価 - OCEANモデル",
+  takeAgain: "もう一度受ける",
+  empty: "完了した評価はまだありません。",
+  emptyLink: "ビッグファイブ評価を受ける",
+  trend: "評価間の推移",
+  trendNote: "スコアは0-100に正規化されています。受験間の小さな変化は通常、測定ノイズです。",
+  allAssessments: "すべての評価",
+  latestReportLink: "最新レポート",
+};
+
 export default function BigFiveHistoryPage() {
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
   const zhMode = t === zh;
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
   const [data, setData] = useState<HistoryData<BigFiveAssessment> | null>(null);
 
   useEffect(() => {
@@ -63,7 +80,7 @@ export default function BigFiveHistoryPage() {
   }
 
   const assessments = data.assessments || [];
-  const dimKey = (d: (typeof bigFiveDimensions)[number]) => (zhMode ? d.labelZh : d.label);
+  const dimKey = (d: (typeof bigFiveDimensions)[number]) => (jaMode ? d.labelJa : zhMode ? d.labelZh : d.label);
   const chartData = [...assessments].reverse().map((a) => {
     const scores = a as unknown as Record<string, number>;
     const row: Record<string, number | string> = { date: new Date(a.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" }) };
@@ -93,7 +110,7 @@ export default function BigFiveHistoryPage() {
         ) : (
           <>
             {assessments.length > 1 && (
-              <div className="bg-navy-900/80 border border-navy-800/50 rounded-xl p-6 mb-8">
+              <div className="mq-surface rounded-xl p-6 mb-8">
                 <h2 className="text-sm font-semibold mb-6">{t.trend}</h2>
                 <ResponsiveContainer width="100%" height={300}>
                   <LineChart data={chartData} margin={{ top: 5, right: 10, bottom: 5, left: -20 }}>
@@ -114,7 +131,7 @@ export default function BigFiveHistoryPage() {
               {assessments.map((a) => {
                 const scores = a as unknown as Record<string, number>;
                 return (
-                  <div key={a.id} className="p-4 rounded-lg bg-navy-900/80 border border-navy-800/50">
+                  <div key={a.id} className="p-4 rounded-lg mq-surface">
                     <div className="flex items-center justify-between mb-3">
                       <p className="text-xs text-slate-400">{new Date(a.createdAt).toLocaleString()}</p>
                       <Link href="/report/big-five/latest" className="text-xs text-indigo-400 hover:text-indigo-300">{t.latestReportLink}</Link>
@@ -124,7 +141,7 @@ export default function BigFiveHistoryPage() {
                         const pct = Math.round((scores[d.key] || 3) * 20);
                         return (
                           <div key={d.key} className="rounded-lg bg-navy-850/50 border border-navy-800/50 p-2 text-center">
-                            <p className="text-[10px] text-slate-500 truncate">{zhMode ? d.labelZh : d.label}</p>
+                            <p className="text-[10px] text-slate-500 truncate">{jaMode ? d.labelJa : zhMode ? d.labelZh : d.label}</p>
                             <p className="text-sm font-mono" style={{ color: colors[d.label] }}>{pct}%</p>
                           </div>
                         );

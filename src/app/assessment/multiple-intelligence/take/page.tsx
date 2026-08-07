@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { miQuestions } from "@/lib/questions/multiple-intelligence";
+import { showToast } from "@/lib/toast";
 import { miQuestionsJa, miQuestionsZh } from "@/lib/questions/multiple-intelligence-zh";
 import { useI18n, useLang } from "@/lib/i18n";
 import { createStorageStore, useStorageValue } from "@/lib/local-storage";
@@ -31,6 +32,7 @@ const progressStore = createStorageStore<MIProgress>(
 
 const scaleLabelsEn = ["Not at all", "Slightly", "Moderately", "Quite a bit", "Very much"];
 const scaleLabelsZh = ["完全不符合", "不太符合", "一般", "比较符合", "非常符合"];
+const scaleLabelsJa = ["まったく当てはまらない", "あまり当てはまらない", "どちらでもない", "かなり当てはまる", "非常に当てはまる"];
 
 const dimZh: Record<string, string> = {
   linguistic: "语言智能",
@@ -41,6 +43,17 @@ const dimZh: Record<string, string> = {
   interpersonal: "人际智能",
   intrapersonal: "内省智能",
   naturalistic: "自然观察智能",
+};
+
+const dimJa: Record<string, string> = {
+  linguistic: "言語的知能",
+  logicalMathematical: "論理数学的知能",
+  spatial: "空間的知能",
+  musical: "音楽的知能",
+  bodilyKinesthetic: "身体運動的知能",
+  interpersonal: "対人的知能",
+  intrapersonal: "内省的知能",
+  naturalistic: "自然観察的知能",
 };
 
 const zh = {
@@ -73,13 +86,28 @@ const en: typeof zh = {
   submitFailed: "Failed to submit.",
 };
 
+const ja: typeof zh = {
+  back: "検査",
+  title: "多重知能検査",
+  resumeTitle: "前回のセッションを再開",
+  resumeDesc: "未完了の多重知能検査があります（{n}/{total}問完了）。",
+  resume: "再開",
+  startFresh: "最初からやり直す",
+  exit: "ダッシュボードへ",
+  previous: "前へ",
+  next: "次へ",
+  submitting: "送信中...",
+  submit: "送信して結果を見る",
+  submitFailed: "送信に失敗しました。",
+};
+
 export default function MITake() {
   const router = useRouter();
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
   const { lang } = useLang();
   const zhMode = t === zh;
   const jaMode = lang === "ja";
-  const scaleLabels = zhMode ? scaleLabelsZh : scaleLabelsEn;
+  const scaleLabels = jaMode ? scaleLabelsJa : zhMode ? scaleLabelsZh : scaleLabelsEn;
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -111,7 +139,7 @@ export default function MITake() {
     const payload = miQuestions.map(q => ({ questionId: q.id, dimension: q.dimension, score: answers[q.id] }));
     const res = await fetch("/api/assessment/multiple-intelligence", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: payload }) });
     if (res.ok) { progressStore.write(null); router.push("/report/multiple-intelligence/latest"); }
-    else alert(t.submitFailed);
+    else showToast(t.submitFailed, "error");
     setSubmitting(false);
   }
 
@@ -136,7 +164,7 @@ export default function MITake() {
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-2 text-xs text-slate-500"><span>{t.title}</span><span>{current + 1} / {miQuestions.length}</span></div>
         <div className="w-full h-1.5 bg-navy-850/50 rounded-full mb-8"><div className="h-full bg-emerald-500 rounded-full transition-all" style={{ width: progress + "%" }} /></div>
-        <div className="mb-2 text-[10px] text-slate-500 uppercase tracking-wider">{zhMode ? dimZh[question.dimension] || question.dimension : question.dimension}</div>
+        <div className="mb-2 text-[10px] text-slate-500 uppercase tracking-wider">{jaMode ? dimJa[question.dimension] || question.dimension : zhMode ? dimZh[question.dimension] || question.dimension : question.dimension}</div>
         <h2 className="text-xl font-medium mb-10 leading-relaxed">{jaMode ? miQuestionsJa[question.id] || question.text : zhMode ? miQuestionsZh[question.id] || question.text : question.text}</h2>
         <div className="space-y-2 mb-8">
           {[1, 2, 3, 4, 5].map(score => (

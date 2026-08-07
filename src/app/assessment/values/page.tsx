@@ -5,7 +5,7 @@ import AppHeader from "@/components/app-header";
 import AssessmentInfoSection from "@/components/assessment-info-section";
 import { VALUES_INFO } from "@/lib/assessment-info";
 import { valueDimensions } from "@/lib/questions/values";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useLang } from "@/lib/i18n";
 import { ArrowRight } from "lucide-react";
 
 const zh = {
@@ -28,10 +28,22 @@ const en: typeof zh = {
   start: "Start Assessment",
 };
 
+const ja: typeof zh = {
+  back: "戻る",
+  title: "価値観・動機検査",
+  sub: "シュワルツの基本的価値理論に基づき、あなたの決断と行動を動かす10の価値タイプを特定します。",
+  dims: "10の価値タイプ",
+  meta1: "40のステートメント。所要時間は約8分。",
+  meta2: "最初の直感で回答してください。正解はなく、優先順位があるだけです。",
+  start: "検査を開始",
+};
+
 export default function ValuesIntro() {
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
   const zhMode = t === zh;
-  const dims = valueDimensions.map((d) => ({ key: d.key, main: zhMode ? d.labelZh : d.label, sub: zhMode ? d.label : d.labelZh }));
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
+  const dims = valueDimensions.map((d) => ({ key: d.key, main: jaMode ? d.labelJa : zhMode ? d.labelZh : d.label, sub: jaMode ? "" : zhMode ? d.label : d.labelZh }));
 
   return (
     <div className="min-h-screen bg-navy-950 text-white">
@@ -45,7 +57,7 @@ export default function ValuesIntro() {
             {dims.map((d) => (
               <div key={d.key} className="flex items-start gap-2 text-sm">
                 <span className="w-2 h-2 rounded-full bg-pink-400 mt-1.5 shrink-0" />
-                <div><span className="font-medium text-slate-100">{d.main}</span><span className="text-slate-400 ml-2 text-xs">{d.sub}</span></div>
+                <div><span className="font-medium text-slate-100">{d.main}</span>{d.sub && <span className="text-slate-400 ml-2 text-xs">{d.sub}</span>}</div>
               </div>
             ))}
           </div>

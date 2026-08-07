@@ -4,6 +4,7 @@ import { useEffectEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { matrixItems, numericalItems, symbolItems, verbalItems } from "@/lib/questions/cognitive";
+import { showToast } from "@/lib/toast";
 import { LangToggle, useI18n } from "@/lib/i18n";
 import { createStorageStore, useStorageValue } from "@/lib/local-storage";
 import { ArrowRight, Clock } from "lucide-react";
@@ -25,6 +26,7 @@ interface DigitAttempt {
 interface SymbolAnswer {
   itemId: number;
   correct: boolean;
+  same?: boolean;
   time: number;
 }
 
@@ -444,7 +446,7 @@ export default function CognitiveTake() {
     setSubmitting(true);
     const allAnswers = [
       ...matrixAnswers.map((a, i) => ({ questionId: i + 1, dimension: "matrix", score: a, time: 0 })),
-      ...symList.map((a, i) => ({ questionId: i + 100, dimension: "symbol", score: a.correct ? 1 : 0, time: a.time })),
+      ...symList.map((a, i) => ({ questionId: i + 100, dimension: "symbol", score: a.correct ? 1 : 0, time: a.time, same: a.same })),
       ...verbalList.map((a, i) => ({ questionId: i + 1000, dimension: "verbal", score: a, time: 0 })),
       ...numericalList.map((a, i) => ({ questionId: i + 2000, dimension: "numerical", score: a, time: 0 })),
     ];
@@ -462,7 +464,7 @@ export default function CognitiveTake() {
         progressStore.write(null);
         setRetakeBlocked(t.retakeBlocked.replace("{n}", String(data.retryInDays)));
       } else {
-        alert(t.submitFailed);
+        showToast(t.submitFailed, "error");
       }
     }
     setSubmitting(false);
@@ -490,7 +492,7 @@ export default function CognitiveTake() {
     if (symTimerRef.current) clearInterval(symTimerRef.current);
     const item = symbolItems[symIdx];
     const time = currentTimeMs() - symStartRef.current;
-    const next = [...symAnswers, { itemId: item.id, correct: same === item.same, time }];
+    const next = [...symAnswers, { itemId: item.id, correct: same === item.same, same, time }];
     setSymAnswers(next);
     const nextIdx = symIdx + 1;
     setSymTimer(3);

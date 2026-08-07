@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { mbtiQuestions } from "@/lib/mbti";
+import { showToast } from "@/lib/toast";
 import { mbtiDimensionJa, mbtiDimensionZh, mbtiQuestionsJa, mbtiQuestionsZh } from "@/lib/questions/mbti-zh";
 import { useI18n, useLang } from "@/lib/i18n";
 import { createStorageStore, useStorageValue } from "@/lib/local-storage";
@@ -127,7 +128,7 @@ export default function MBTITake() {
       progressStore.write(null);
       router.push("/report/mbti/latest");
     } else {
-      alert(t.submitFailed);
+      showToast(t.submitFailed, "error");
     }
     setSubmitting(false);
   }

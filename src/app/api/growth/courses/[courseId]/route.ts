@@ -1,0 +1,32 @@
+import { NextResponse } from "next/server";
+import { getSession } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { COURSE_LIBRARY } from "@/lib/courses";
+import { getCourseContent } from "@/lib/course-content";
+
+export async function GET(_req: Request, context: RouteContext<"/api/growth/courses/[courseId]">) {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const { courseId } = await context.params;
+  const course = COURSE_LIBRARY.find((c) => c.id === courseId);
+  const content = getCourseContent(courseId);
+  if (!course || !content) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  const lessonProgress = db.courseLessonProgress.list(session.id, courseId);
+  const completedLessons = lessonProgress.filter((p) => p.completed).map((p) => p.lessonId);
+  const courseXp = lessonProgress.filter((p) => p.completed).reduce((sum, p) => sum + p.xp, 0);
+  const lessonNotes: Record<string, string> = {};
+  for (const p of lessonProgress) {
+    if (p.notes) lessonNotes[p.lessonId] = p.notes;
+  }
+  const courseStatus = db.courseProgress.list(session.id).find((p) => p.courseId === courseId)?.status || "saved";
+
+  return NextResponse.json({
+    course,
+    content,
+    completedLessons,
+    lessonNotes,
+    courseStatus,
+    courseXp,
+  });
+}

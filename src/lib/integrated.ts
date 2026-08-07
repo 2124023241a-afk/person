@@ -103,6 +103,14 @@ export interface IntegratedPillar {
   available: boolean;
 }
 
+export interface ResilienceSupplement {
+  done: boolean;
+  growthMindset: number;
+  learningAgility: number;
+  resilience: number;
+  perseverance: number;
+}
+
 export interface IntegratedReport {
   completion: number;
   missing: string[];
@@ -115,6 +123,7 @@ export interface IntegratedReport {
   development: Array<BilingualText & { score: number; dimension: string }>;
   advice: IntegratedAdvice[];
   resources: Recommendation[];
+  resilience?: ResilienceSupplement | null;
 }
 
 const HIGH = 3.5;

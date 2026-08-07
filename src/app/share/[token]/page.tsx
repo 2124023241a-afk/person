@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { computeJobFit } from "@/lib/job-fit";
 import { buildIntegratedInput } from "@/lib/report-input";
+import { isShareExpired } from "@/lib/share";
 import ShareProfileView from "./share-view";
 
 function InvalidShare() {
@@ -17,7 +18,7 @@ function InvalidShare() {
 export default async function SharePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const share = db.shareProfiles.findByToken(token);
-  const valid = share && (!share.expiresAt || share.expiresAt >= new Date().toISOString());
+  const valid = share && !isShareExpired(share);
   if (!valid || !share) return <InvalidShare />;
   const user = db.users.findById(share.userId);
   if (!user) return <InvalidShare />;

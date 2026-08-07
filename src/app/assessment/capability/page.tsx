@@ -5,7 +5,7 @@ import AppHeader from "@/components/app-header";
 import AssessmentInfoSection from "@/components/assessment-info-section";
 import { CAPABILITY_INFO } from "@/lib/assessment-info";
 import { capabilityDimensions } from "@/lib/questions/capability";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useLang } from "@/lib/i18n";
 import { ArrowRight } from "lucide-react";
 
 const zh = {
@@ -28,10 +28,22 @@ const en: typeof zh = {
   start: "Start Assessment",
 };
 
+const ja: typeof zh = {
+  back: "戻る",
+  title: "総合能力プロフィール",
+  sub: "身体・運動、言語・コミュニケーション、仕事・遂行の能力を1つのプロフィールで定量化します。",
+  dims: "11の日常能力",
+  meta1: "33の自己報告項目＋任意の身体ベースライン。所要時間は約8分。",
+  meta2: "直近1か月の実際のパフォーマンスに基づいて回答してください。",
+  start: "検査を開始",
+};
+
 export default function CapabilityIntro() {
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
   const zhMode = t === zh;
-  const dims = capabilityDimensions.map((d) => ({ key: d.key, main: zhMode ? d.labelZh : d.label, sub: zhMode ? d.label : d.labelZh }));
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
+  const dims = capabilityDimensions.map((d) => ({ key: d.key, main: jaMode ? d.labelJa : zhMode ? d.labelZh : d.label, sub: jaMode ? "" : zhMode ? d.label : d.labelZh }));
 
   return (
     <div className="min-h-screen bg-navy-950 text-white">
@@ -45,7 +57,7 @@ export default function CapabilityIntro() {
             {dims.map((d) => (
               <div key={d.key} className="flex items-start gap-2 text-sm">
                 <span className="w-2 h-2 rounded-full bg-rose-400 mt-1.5 shrink-0" />
-                <div><span className="font-medium text-slate-100">{d.main}</span><span className="text-slate-400 ml-2 text-xs">{d.sub}</span></div>
+                <div><span className="font-medium text-slate-100">{d.main}</span>{d.sub && <span className="text-slate-400 ml-2 text-xs">{d.sub}</span>}</div>
               </div>
             ))}
           </div>

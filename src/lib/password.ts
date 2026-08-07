@@ -5,6 +5,18 @@ const pbkdf2 = promisify(crypto.pbkdf2);
 const PREFIX = "pbkdf2_sha512";
 const CURRENT_ITERATIONS = 600000;
 
+export const MIN_PASSWORD_LENGTH = 8;
+export const MAX_PASSWORD_LENGTH = 128;
+
+export function validatePassword(password: unknown): string | null {
+  if (typeof password !== "string" || password.length === 0) return "Password is required";
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
+  }
+  if (password.length > MAX_PASSWORD_LENGTH) return "Password is too long";
+  return null;
+}
+
 export async function hashPassword(password: string): Promise<string> {
   const salt = crypto.randomBytes(16).toString("hex");
   const hash = (await pbkdf2(password, salt, CURRENT_ITERATIONS, 64, "sha512")) as Buffer;

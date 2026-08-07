@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppHeader from "@/components/app-header";
 import { miDimensions } from "@/lib/questions/multiple-intelligence";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useLang } from "@/lib/i18n";
 import { HistoryData, MIAssessment } from "@/lib/api-types";
 import { ArrowRight } from "lucide-react";
 
 const colors: Record<string, string> = {
-  Language: "#5e6ad2",
+  Language: "#24b3a6",
   "Logic & Math": "#4cb782",
   Spatial: "#f5a623",
   Musical: "#e57cd8",
@@ -47,9 +47,25 @@ const en: typeof zh = {
   strongest: "Strongest",
 };
 
+const ja: typeof zh = {
+  latestReport: "最新レポート",
+  error: "履歴を読み込めませんでした。",
+  takeAssessment: "評価を受ける",
+  title: "多重知能の履歴",
+  subtitle: "{n}回の評価 - ガードナーの8次元",
+  takeAgain: "もう一度受ける",
+  empty: "完了した評価はまだありません。",
+  emptyLink: "多重知能評価を受ける",
+  allAssessments: "すべての評価",
+  latestReportLink: "最新レポート",
+  strongest: "最強",
+};
+
 export default function MIHistoryPage() {
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
   const zhMode = t === zh;
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
   const [data, setData] = useState<HistoryData<MIAssessment> | null>(null);
 
   useEffect(() => {
@@ -64,7 +80,7 @@ export default function MIHistoryPage() {
 
   const assessments = data.assessments || [];
   const sub = t.subtitle.replace("{n}", String(assessments.length)).replace("{s}", assessments.length === 1 ? "" : "s");
-  const labelOf = (d: (typeof miDimensions)[number]) => (zhMode ? d.labelZh : d.label);
+  const labelOf = (d: (typeof miDimensions)[number]) => (jaMode ? d.labelJa : zhMode ? d.labelZh : d.label);
 
   return (
     <div className="min-h-screen bg-navy-950 text-white">
@@ -87,7 +103,7 @@ export default function MIHistoryPage() {
               const scores = a as unknown as Record<string, number>;
               const ranked = miDimensions.map(d => ({ key: d.key, label: labelOf(d), pct: Math.round((scores[d.key] || 3) * 20) })).sort((x, y) => y.pct - x.pct);
               return (
-                <div key={a.id} className="p-4 rounded-lg bg-navy-900/80 border border-navy-800/50">
+                <div key={a.id} className="p-4 rounded-lg mq-surface">
                   <div className="flex items-center justify-between mb-3">
                     <p className="text-xs text-slate-400">{new Date(a.createdAt).toLocaleString()}</p>
                     <div className="flex items-center gap-3">

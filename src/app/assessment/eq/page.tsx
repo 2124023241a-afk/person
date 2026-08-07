@@ -5,7 +5,7 @@ import AppHeader from "@/components/app-header";
 import AssessmentInfoSection from "@/components/assessment-info-section";
 import { EQ_INFO } from "@/lib/assessment-info";
 import { eqDimensions } from "@/lib/questions/eq";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useLang } from "@/lib/i18n";
 import { ArrowRight } from "lucide-react";
 
 const zh = {
@@ -28,10 +28,22 @@ const en: typeof zh = {
   start: "Start Assessment",
 };
 
+const ja: typeof zh = {
+  back: "戻る",
+  title: "感情的・社会的コンピテンス",
+  sub: "自己認識、感情調整、共感、コミュニケーション、対立解決、協働の6つの実践スキルを測定します。",
+  dims: "6つのスキル",
+  meta1: "30の自己報告項目。所要時間は約6分。",
+  meta2: "最近の実際の行動に基づいて回答してください。スキルは練習で向上します。",
+  start: "検査を開始",
+};
+
 export default function EQIntro() {
-  const t = useI18n(zh, en);
+  const t = useI18n(zh, en, ja);
   const zhMode = t === zh;
-  const dims = eqDimensions.map((d) => ({ key: d.key, main: zhMode ? d.labelZh : d.label, sub: zhMode ? d.label : d.labelZh }));
+  const { lang } = useLang();
+  const jaMode = lang === "ja";
+  const dims = eqDimensions.map((d) => ({ key: d.key, main: jaMode ? d.labelJa : zhMode ? d.labelZh : d.label, sub: jaMode ? "" : zhMode ? d.label : d.labelZh }));
 
   return (
     <div className="min-h-screen bg-navy-950 text-white">
@@ -45,7 +57,7 @@ export default function EQIntro() {
             {dims.map((d) => (
               <div key={d.key} className="flex items-start gap-2 text-sm">
                 <span className="w-2 h-2 rounded-full bg-cyan-400 mt-1.5 shrink-0" />
-                <div><span className="font-medium text-slate-100">{d.main}</span><span className="text-slate-400 ml-2 text-xs">{d.sub}</span></div>
+                <div><span className="font-medium text-slate-100">{d.main}</span>{d.sub && <span className="text-slate-400 ml-2 text-xs">{d.sub}</span>}</div>
               </div>
             ))}
           </div>
