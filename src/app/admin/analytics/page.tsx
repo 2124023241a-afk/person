@@ -36,6 +36,14 @@ const zh = {
   coursesCompleted: "课程完成排行",
   course: "课程",
   completedCount: "完成数",
+  ratingImpact: "课程评分影响",
+  ratingBaselineCount: "起点评分",
+  ratingOutcomeCount: "成果评分",
+  ratingBothCount: "前后对比",
+  ratingAvgDelta: "平均变化",
+  ratingCourse: "课程",
+  ratingDelta: "变化",
+  ratingCount: "样本",
   recent: "最近事件",
   event: "事件",
   path: "路径",
@@ -74,6 +82,14 @@ const en: typeof zh = {
   coursesCompleted: "Course completion",
   course: "Course",
   completedCount: "Completed",
+  ratingImpact: "Course rating impact",
+  ratingBaselineCount: "Baseline ratings",
+  ratingOutcomeCount: "Outcome ratings",
+  ratingBothCount: "Paired ratings",
+  ratingAvgDelta: "Average change",
+  ratingCourse: "Course",
+  ratingDelta: "Change",
+  ratingCount: "Samples",
   recent: "Recent events",
   event: "Event",
   path: "Path",
@@ -112,6 +128,14 @@ const ja: typeof zh = {
   coursesCompleted: "コース完了ランキング",
   course: "コース",
   completedCount: "完了数",
+  ratingImpact: "コース評価のインパクト",
+  ratingBaselineCount: "開始時評価",
+  ratingOutcomeCount: "成果評価",
+  ratingBothCount: "前後ペア",
+  ratingAvgDelta: "平均変化",
+  ratingCourse: "コース",
+  ratingDelta: "変化",
+  ratingCount: "サンプル",
   recent: "最近のイベント",
   event: "イベント",
   path: "パス",
@@ -309,6 +333,55 @@ export default function AdminAnalyticsPage() {
                 ))}
                 {data.courseStats.length === 0 && (
                   <tr><td colSpan={2} className="px-5 py-8 text-center text-slate-500">—</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="mq-surface rounded-xl overflow-hidden mb-8">
+          <div className="px-5 py-4 border-b border-white/10">
+            <h2 className="text-sm font-semibold">{t.ratingImpact}</h2>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-5 border-b border-white/10">
+            <div>
+              <p className="text-[10px] text-slate-500 mb-1">{t.ratingBaselineCount}</p>
+              <p className="text-xl font-semibold mq-numeral">{data.courseRatings.withBaseline}</p>
+            </div>
+            <div>
+              <p className="text-[10px] text-slate-500 mb-1">{t.ratingOutcomeCount}</p>
+              <p className="text-xl font-semibold mq-numeral">{data.courseRatings.withOutcome}</p>
+            </div>
+            <div>
+              <p className="text-[10px] text-slate-500 mb-1">{t.ratingBothCount}</p>
+              <p className="text-xl font-semibold mq-numeral">{data.courseRatings.withBoth}</p>
+            </div>
+            <div>
+              <p className="text-[10px] text-slate-500 mb-1">{t.ratingAvgDelta}</p>
+              <p className="text-xl font-semibold mq-numeral">
+                {data.courseRatings.avgDelta == null ? "—" : (data.courseRatings.avgDelta > 0 ? "+" : "") + data.courseRatings.avgDelta}
+              </p>
+            </div>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-white/10 text-slate-500">
+                  <th className="px-5 py-3 font-medium">{t.ratingCourse}</th>
+                  <th className="px-5 py-3 font-medium text-right">{t.ratingDelta}</th>
+                  <th className="px-5 py-3 font-medium text-right">{t.ratingCount}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.courseRatings.bestCourses.map((row) => (
+                  <tr key={row.courseId} className="border-b border-white/5 last:border-0">
+                    <td className="px-5 py-3 text-slate-300">{row.courseId}</td>
+                    <td className="px-5 py-3 text-right mq-numeral text-emerald-400">{(row.avgDelta > 0 ? "+" : "") + row.avgDelta}</td>
+                    <td className="px-5 py-3 text-right mq-numeral text-slate-400">{row.count}</td>
+                  </tr>
+                ))}
+                {data.courseRatings.bestCourses.length === 0 && (
+                  <tr><td colSpan={3} className="px-5 py-8 text-center text-slate-500">—</td></tr>
                 )}
               </tbody>
             </table>

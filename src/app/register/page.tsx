@@ -90,7 +90,7 @@ export default function RegisterPage() {
             <input name="name" placeholder={t.namePlaceholder} aria-label={t.namePlaceholder} autoComplete="name" required className="mq-input" />
             <input name="email" type="email" placeholder={t.emailPlaceholder} aria-label={t.emailPlaceholder} autoComplete="email" required className="mq-input" />
             <div className="relative">
-              <input name="password" type={showPassword ? "text" : "password"} placeholder={t.passwordPlaceholder} aria-label={t.passwordPlaceholder} autoComplete="new-password" required minLength={6} className="mq-input pr-11" />
+              <input name="password" type={showPassword ? "text" : "password"} placeholder={t.passwordPlaceholder} aria-label={t.passwordPlaceholder} autoComplete="new-password" required minLength={8} className="mq-input pr-11" />
               <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? t.hidePassword : t.showPassword} className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-500 hover:text-slate-300 transition-colors">
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>

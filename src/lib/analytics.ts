@@ -104,6 +104,13 @@ export interface AnalyticsSummary {
   funnel: Array<{ key: string; count: number; rate: number }>;
   cohortRetention: Array<{ cohort: string; signups: number; weeks: number[] }>;
   courseStats: Array<{ courseId: string; completed: number }>;
+  courseRatings: {
+    withBaseline: number;
+    withOutcome: number;
+    withBoth: number;
+    avgDelta: number | null;
+    bestCourses: Array<{ courseId: string; avgDelta: number; count: number }>;
+  };
   recentEvents: AnalyticsEventRow[];
 }
 
@@ -185,6 +192,32 @@ export function analyticsSummary(limit = 100): AnalyticsSummary {
     `SELECT courseId, COUNT(*) AS completed FROM "CourseProgress" WHERE status = 'done' GROUP BY courseId ORDER BY completed DESC LIMIT 20`
   ).map((r) => ({ courseId: String(r.courseId), completed: Number(r.completed) }));
 
+  const ratingRows = rows(
+    `SELECT courseId, baselineRating, outcomeRating FROM "CourseProgress" WHERE baselineRating IS NOT NULL OR outcomeRating IS NOT NULL`
+  ) as Array<{ courseId: string; baselineRating: number | null; outcomeRating: number | null }>;
+  const withBaseline = ratingRows.filter((r) => r.baselineRating != null).length;
+  const withOutcome = ratingRows.filter((r) => r.outcomeRating != null).length;
+  const withBoth = ratingRows.filter((r) => r.baselineRating != null && r.outcomeRating != null);
+  const deltas = withBoth.map((r) => Number(r.outcomeRating) - Number(r.baselineRating));
+  const avgDelta = deltas.length
+    ? Math.round((deltas.reduce((sum, delta) => sum + delta, 0) / deltas.length) * 10) / 10
+    : null;
+  const ratingByCourse = new Map<string, { sum: number; count: number }>();
+  for (const row of withBoth) {
+    const current = ratingByCourse.get(row.courseId) || { sum: 0, count: 0 };
+    current.sum += Number(row.outcomeRating) - Number(row.baselineRating);
+    current.count += 1;
+    ratingByCourse.set(row.courseId, current);
+  }
+  const bestCourses = [...ratingByCourse.entries()]
+    .map(([courseId, value]) => ({
+      courseId,
+      avgDelta: Math.round((value.sum / value.count) * 10) / 10,
+      count: value.count,
+    }))
+    .sort((a, b) => b.avgDelta - a.avgDelta)
+    .slice(0, 5);
+
   const funnelSteps = [
     { key: "signups", count: users },
     { key: "core_assessment", count: coreAssessments },
@@ -214,6 +247,7 @@ export function analyticsSummary(limit = 100): AnalyticsSummary {
     funnel,
     cohortRetention,
     courseStats,
+    courseRatings: { withBaseline, withOutcome, withBoth: withBoth.length, avgDelta, bestCourses },
     recentEvents: recentAnalyticsEvents(limit),
   };
 }

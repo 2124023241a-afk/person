@@ -58,7 +58,7 @@ function ResetContent() {
     <div className="w-full max-w-sm mq-surface rounded-2xl p-6 sm:p-8">
       <h1 className="text-xl font-semibold text-center mb-6">{t.title}</h1>
       <div className="relative mb-4">
-        <input value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t.password} aria-label={t.password} type={showPassword ? "text" : "password"} autoComplete="new-password" minLength={6} className="mq-input pr-11" />
+        <input value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t.password} aria-label={t.password} type={showPassword ? "text" : "password"} autoComplete="new-password" minLength={8} className="mq-input pr-11" />
         <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? t.hidePassword : t.showPassword} className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-500 hover:text-slate-300 transition-colors">
           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
         </button>

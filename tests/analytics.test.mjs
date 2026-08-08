@@ -38,3 +38,21 @@ test("analytics: summary counts active users from growth activity", () => {
   assert.ok(summary.totals.active7 >= 1);
   assert.ok(summary.totals.active30 >= 1);
 });
+
+test("analytics: course ratings aggregate baseline, outcome, and delta", () => {
+  const user = db.users.create({
+    name: "Rating Probe",
+    email: "rating-" + Date.now() + "@example.com",
+    password: "password123",
+  });
+  db.courseProgress.setRating(user.id, "product-management", "baseline", 2);
+  db.courseProgress.setRating(user.id, "product-management", "outcome", 4);
+
+  const summary = analyticsSummary();
+  assert.equal(summary.courseRatings.withBaseline, 1);
+  assert.equal(summary.courseRatings.withOutcome, 1);
+  assert.equal(summary.courseRatings.withBoth, 1);
+  assert.equal(summary.courseRatings.avgDelta, 2);
+  assert.equal(summary.courseRatings.bestCourses[0]?.courseId, "product-management");
+  assert.equal(summary.courseRatings.bestCourses[0]?.avgDelta, 2);
+});

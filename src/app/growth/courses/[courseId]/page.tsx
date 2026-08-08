@@ -10,7 +10,7 @@ import type { CourseLesson, CourseUnit } from "@/lib/course-content";
 import { COURSE_LIBRARY } from "@/lib/courses";
 import { COURSE_TITLE_JA, COURSE_META_JA } from "@/lib/courses-ja";
 import { showToast } from "@/lib/toast";
-import { ArrowRight, BookOpen, CheckCircle2, Circle, Lock } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Circle, Lock, Star } from "lucide-react";
 
 interface CoursePageData {
   course: {
@@ -37,6 +37,8 @@ interface CoursePageData {
   lessonNotes: Record<string, string>;
   courseStatus: "saved" | "in-progress" | "done";
   courseXp: number;
+  baselineRating: number | null;
+  outcomeRating: number | null;
 }
 
 const zh = {
@@ -57,6 +59,13 @@ const zh = {
   upgrade: "升级 Pro",
   done: "课程已完成",
   courseDone: "全部课时完成，可以去成长页复盘并设置下一步。",
+  ratingTitle: "学习前后自评",
+  ratingBefore: "学习前",
+  ratingAfter: "学习后",
+  ratingPrompt: "课程已学完，回来给成果打个分吧。",
+  ratingHint: "评分已同步到账号，用来帮你回顾变化。",
+  ratingSaved: "已保存",
+  ratingError: "评分保存失败，已留在本机。",
   continueLearning: "继续学习",
   startLearning: "开始学习",
   nextCourse: "下一门推荐课程",
@@ -108,6 +117,13 @@ const en: typeof zh = {
   upgrade: "Upgrade to Pro",
   done: "Course completed",
   courseDone: "All lessons are complete. Return to Growth to review and set your next step.",
+  ratingTitle: "Before & after self-rating",
+  ratingBefore: "Before",
+  ratingAfter: "After",
+  ratingPrompt: "Course complete. Rate your outcome now.",
+  ratingHint: "Saved to your account so you can review change across devices.",
+  ratingSaved: "Saved",
+  ratingError: "Couldn't sync rating; kept on this device.",
   continueLearning: "Continue learning",
   startLearning: "Start learning",
   nextCourse: "Next recommended course",
@@ -159,6 +175,13 @@ const ja: typeof zh = {
   upgrade: "Proにアップグレード",
   done: "コース完了",
   courseDone: "すべてのレッスンが完了しました。成長ページに戻って振り返りと次のステップを設定しましょう。",
+  ratingTitle: "学習前後の自己評価",
+  ratingBefore: "学習前",
+  ratingAfter: "学習後",
+  ratingPrompt: "コース完了。成果を評価しましょう。",
+  ratingHint: "アカウントに同期され、変化の振り返りに使われます。",
+  ratingSaved: "保存しました",
+  ratingError: "評価の同期に失敗しました。この端末に保存されています。",
   continueLearning: "学習を続ける",
   startLearning: "学習を始める",
   nextCourse: "次のおすすめコース",
@@ -262,6 +285,29 @@ export default function CoursePage() {
     }
   }
 
+  async function saveRating(kind: "baseline" | "outcome", value: number) {
+    try {
+      const res = await fetch(`/api/growth/courses/${encodeURIComponent(courseId)}/rating`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind, value }),
+      });
+      if (!res.ok) {
+        showToast(t.ratingError, "error");
+        return;
+      }
+      const result = await res.json();
+      setData((prev) => prev ? {
+        ...prev,
+        baselineRating: typeof result.baselineRating === "number" ? result.baselineRating : prev.baselineRating,
+        outcomeRating: typeof result.outcomeRating === "number" ? result.outcomeRating : prev.outcomeRating,
+      } : prev);
+      showToast(t.ratingSaved, "success");
+    } catch {
+      showToast(t.ratingError, "error");
+    }
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-navy-950 text-white">
@@ -291,6 +337,9 @@ export default function CoursePage() {
   const pct = Math.round((doneCount / total) * 100);
   const nextLesson = content.lessons.find((lesson) => !completedLessons.includes(lesson.id)) || content.lessons[0];
   const nextCourse = COURSE_LIBRARY.find((c) => c.id !== courseId && c.category === course.category) || COURSE_LIBRARY.find((c) => c.id !== courseId);
+  const baseline = data.baselineRating;
+  const outcome = data.outcomeRating;
+  const ratingDelta = baseline != null && outcome != null ? outcome - baseline : null;
 
   return (
     <div className="min-h-screen bg-navy-950 text-white">
@@ -324,6 +373,50 @@ export default function CoursePage() {
             </button>
           </div>
         </section>
+
+        {(baseline != null || outcome != null || doneCount === total) && (
+          <section className="mb-8 mq-surface rounded-xl p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <Star className="w-4 h-4 text-emerald-400" />
+              <h2 className="text-sm font-semibold">{t.ratingTitle}</h2>
+            </div>
+            <div className="grid grid-cols-2 gap-3 mb-4">
+              <div className="rounded-lg border border-white/10 bg-white/[0.02] p-3">
+                <p className="text-[10px] text-slate-500 mb-1">{t.ratingBefore}</p>
+                <p className="text-xl font-semibold mq-numeral">{baseline != null ? baseline + "/5" : "—"}</p>
+              </div>
+              <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3">
+                <p className="text-[10px] text-emerald-400 mb-1">{t.ratingAfter}</p>
+                <p className="text-xl font-semibold mq-numeral">{outcome != null ? outcome + "/5" : "—"}</p>
+              </div>
+            </div>
+            {ratingDelta != null && (
+              <p className="text-xs text-slate-400">
+                {baseline} → {outcome}
+                <span className={"ml-2 font-semibold " + (ratingDelta > 0 ? "text-emerald-400" : ratingDelta < 0 ? "text-rose-400" : "text-slate-500")}>
+                  {ratingDelta > 0 ? "+" + ratingDelta : ratingDelta}
+                </span>
+              </p>
+            )}
+            {doneCount === total && outcome == null && (
+              <div className="mt-4">
+                <p className="text-xs text-slate-400 mb-2">{t.ratingPrompt}</p>
+                <div className="flex flex-wrap gap-2">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                      key={n}
+                      onClick={() => saveRating("outcome", n)}
+                      className={"w-9 h-9 rounded-lg border text-sm font-semibold transition-colors " + (outcome === n ? "bg-emerald-500 text-white border-emerald-500" : "text-slate-400 border-slate-700 hover:border-emerald-500/50 hover:text-emerald-300")}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <p className="text-[10px] text-slate-500 mt-3">{t.ratingHint}</p>
+          </section>
+        )}
 
         <section className="mb-8">
           <div className="flex items-center gap-2 mb-4">
