@@ -3,6 +3,7 @@
 import { useI18n } from "@/lib/i18n";
 import { Download, Image as ImageIcon } from "lucide-react";
 import InviteRow from "@/components/invite-row";
+import ShareCopyRow from "@/components/share-copy-row";
 
 interface ScoreCardRow {
   key: string;
@@ -159,6 +160,17 @@ function drawCard(
 export default function ScoreShareCard(props: ScoreShareCardProps) {
   const t = useI18n(zh, en);
   const zhMode = t === zh;
+  const headline = {
+    zh: props.overallScore != null
+      ? `我的 MindQuest 综合分是 ${props.overallScore}${props.mbti ? `，类型 ${props.mbti}` : ""}`
+      : `我完成了 ${props.completed}/6 项 MindQuest 测评`,
+    en: props.overallScore != null
+      ? `My MindQuest overall score is ${props.overallScore}${props.mbti ? `, type ${props.mbti}` : ""}`
+      : `I completed ${props.completed}/6 MindQuest assessments`,
+    ja: props.overallScore != null
+      ? `MindQuest の総合スコアは ${props.overallScore}${props.mbti ? `、タイプ ${props.mbti}` : ""}`
+      : `MindQuest の評価を ${props.completed}/6 完了しました`,
+  };
 
   function download() {
     const canvas = document.createElement("canvas");
@@ -221,6 +233,19 @@ export default function ScoreShareCard(props: ScoreShareCardProps) {
         <p className="text-[10px] text-slate-600 mt-4">{t.generated}</p>
       </div>
       <InviteRow />
+      <ShareCopyRow
+        headline={headline}
+        detail={{
+          zh: "你猜自己会得多少分？测完记得告诉我。",
+          en: "Guess your own score and tell me when you are done.",
+          ja: "あなたは何点だと思いますか？",
+        }}
+        hashtags={{
+          zh: "#MindQuest #自我探索 #六维测评",
+          en: "#MindQuest #SelfDiscovery #SixDimensions",
+          ja: "#MindQuest #自己発見 #6次元テスト",
+        }}
+      />
     </section>
   );
 }

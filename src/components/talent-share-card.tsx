@@ -5,6 +5,7 @@ import type { JobFitReport } from "@/lib/job-fit";
 import { JOB_ROLE_JA } from "@/lib/job-fit-ja";
 import { Download, Image as ImageIcon } from "lucide-react";
 import InviteRow from "@/components/invite-row";
+import ShareCopyRow from "@/components/share-copy-row";
 
 const zh = {
   title: "成绩单分享卡片",
@@ -102,6 +103,18 @@ export default function TalentShareCard({ report }: { report: JobFitReport }) {
   const jaMode = lang === "ja";
   const zhMode = t === zh;
   const top = report.topRole;
+  const roleNameJa = top ? (JOB_ROLE_JA[top.role.key]?.nameJa || top.role.nameEn) : "";
+  const headline = {
+    zh: top
+      ? `我的最佳岗位匹配是 ${top.role.nameZh}（${top.role.nameEn}），匹配度 ${top.fitScore}%`
+      : "我完成了 MindQuest 人才档案测评",
+    en: top
+      ? `My top role match is ${top.role.nameEn} (${top.role.nameZh}) at ${top.fitScore}% fit`
+      : "I completed the MindQuest talent profile",
+    ja: top
+      ? `私のベストマッチは${roleNameJa}（${top.fitScore}%）`
+      : "MindQuest 人材プロファイルを完了しました",
+  };
 
   function download() {
     const canvas = document.createElement("canvas");
@@ -159,6 +172,19 @@ export default function TalentShareCard({ report }: { report: JobFitReport }) {
         )}
       </div>
       <InviteRow />
+      <ShareCopyRow
+        headline={headline}
+        detail={{
+          zh: "这个结果你信几分？测完告诉我你的匹配结果。",
+          en: "How believable is this? Take it and tell me your match.",
+          ja: "この結果、どのくらい当たっていますか？",
+        }}
+        hashtags={{
+          zh: "#MindQuest #职业匹配 #人才档案",
+          en: "#MindQuest #CareerFit #TalentProfile",
+          ja: "#MindQuest #キャリア #人材プロファイル",
+        }}
+      />
     </section>
   );
 }
