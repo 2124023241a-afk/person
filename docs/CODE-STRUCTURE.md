@@ -67,6 +67,15 @@ Dictionaries live in `src/lib/growth-strings.ts`; shared types live in `src/lib/
 
 Dictionaries live in `src/lib/integrated-report-strings.ts`.
 
+### Talent report
+
+`src/app/report/talent/page.tsx` owns data loading and share-link state. Sections live under `src/components/report/`:
+
+- `talent-overview.tsx` - header, strengths/gaps, top role, directions, gap plan, comparison, ranking, courses.
+- `talent-actions.tsx` - share card, share controls, print, methodology.
+
+Dictionaries live in `src/lib/talent-report-strings.ts`.
+
 ## Conventions for new modules
 
 - Add a new assessment by following `assessment-repo` + `assessment-route` + `route-shaping` instead of duplicating handlers.
