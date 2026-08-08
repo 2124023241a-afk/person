@@ -10,7 +10,7 @@ import type { CourseLesson, CourseUnit } from "@/lib/course-content";
 import { COURSE_LIBRARY } from "@/lib/courses";
 import { COURSE_TITLE_JA, COURSE_META_JA } from "@/lib/courses-ja";
 import { showToast } from "@/lib/toast";
-import { ArrowRight, CheckCircle2, Circle, Lock } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Circle, Lock } from "lucide-react";
 
 interface CoursePageData {
   course: {
@@ -327,7 +327,7 @@ export default function CoursePage() {
 
         <section className="mb-8">
           <div className="flex items-center gap-2 mb-4">
-            <span className="mq-index">00</span>
+            <BookOpen className="w-4 h-4 text-indigo-400" />
             <h2 className="text-sm font-semibold">{t.curriculum}</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -401,7 +401,7 @@ export default function CoursePage() {
                     return (
                       <details key={lesson.id} id={lesson.id} className={"mq-surface rounded-xl " + (locked ? "opacity-80" : "")} open={!completed && index === 0 && ui === 0}>
                         <summary className="cursor-pointer select-none flex items-center gap-3 px-5 py-4">
-                          <span className="mq-index">{String(index + 1).padStart(2, "0")}</span>
+                          <span className="w-6 h-6 rounded-md bg-navy-850/70 text-slate-400 flex items-center justify-center text-[10px] font-semibold">{index + 1}</span>
                           <span className="min-w-0 flex-1">
                             <span className="block text-sm font-semibold truncate">{zhMode ? lesson.titleZh : lesson.titleEn}</span>
                             <span className="block text-[10px] text-slate-500 mt-0.5">{typeLabel} · {t.minutes.replace("{n}", String(lesson.minutes))}</span>
