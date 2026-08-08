@@ -7,6 +7,7 @@ import { avgPct, summarizeScore } from "@/lib/overview";
 import { computeStreak } from "@/lib/growth";
 import { getCourseContent } from "@/lib/course-content";
 import { COURSE_LIBRARY } from "@/lib/courses";
+import { collectCourseReviewsDue } from "@/lib/spaced-review";
 import { getCharacterStrengthsInsights } from "@/lib/character-strengths-report";
 import { buildBadges } from "@/lib/badges";
 import { NextResponse } from "next/server";
@@ -49,6 +50,17 @@ export async function GET() {
   const learningStyleLatest = db.learningStyle.findLatest(session.id);
   const characterStrengthsLatest = db.characterStrengths.findLatest(session.id);
   const progress = db.courseProgress.list(session.id);
+  const courseReviewsDue = collectCourseReviewsDue(db.courseLessonProgress.listAll(session.id), (courseId, lessonId) => {
+    const course = COURSE_LIBRARY.find((c) => c.id === courseId);
+    const lesson = getCourseContent(courseId)?.lessons.find((l) => l.id === lessonId);
+    if (!course || !lesson) return null;
+    return {
+      courseTitleEn: course.titleEn,
+      courseTitleZh: course.titleZh,
+      lessonTitleEn: lesson.titleEn,
+      lessonTitleZh: lesson.titleZh,
+    };
+  });
   const reviews = db.growthReviews.list(session.id);
   const activityDays = db.growthActivities.days(session.id);
   const streak = computeStreak(activityDays);
@@ -268,6 +280,7 @@ export async function GET() {
       reviewDue: reviewDays < 0 || reviewDays >= 7,
       reviewDaysAgo: Math.max(0, reviewDays),
       nextLesson,
+      courseReviewsDue,
       nextAssessment: nextMissingAssessment
         ? { key: nextMissingAssessment.key, labelEn: nextMissingAssessment.labelEn, labelZh: nextMissingAssessment.labelZh, labelJa: nextMissingAssessment.labelJa }
         : null,

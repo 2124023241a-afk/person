@@ -44,6 +44,15 @@ export interface OverviewData {
     reviewDue: boolean;
     reviewDaysAgo: number;
     nextLesson: { courseId: string; courseTitleEn: string; courseTitleZh: string; lessonTitleEn: string; lessonTitleZh: string } | null;
+    courseReviewsDue: Array<{
+      courseId: string;
+      courseTitleEn: string;
+      courseTitleZh: string;
+      lessonTitleEn: string;
+      lessonTitleZh: string;
+      dueKey: string;
+      dueDays: number;
+    }>;
     nextAssessment: { key: string; labelEn: string; labelZh: string; labelJa: string } | null;
     allCoreDone: boolean;
   };

@@ -190,6 +190,7 @@ export default function LessonPage() {
   const [step, setStep] = useState(0);
   const [notes, setNotes] = useState("");
   const [quizState, setQuizState] = useState<{ selected: number | null; checked: boolean }>({ selected: null, checked: false });
+  const [quizTries, setQuizTries] = useState(0);
   const [completed, setCompleted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -205,6 +206,7 @@ export default function LessonPage() {
         setCompleted((d.completedLessons || []).includes(lessonId));
         setBaseline(d.baselineRating ?? readCourseRating(courseId).baseline);
         setOutcome(d.outcomeRating ?? readCourseRating(courseId).outcome);
+        setQuizTries(0);
         setLoading(false);
       })
       .catch(() => {
@@ -240,6 +242,18 @@ export default function LessonPage() {
       }
     } finally {
       showToast(synced ? t.ratingSaved : t.ratingError, synced ? "success" : "error");
+    }
+  }
+
+  async function saveQuizResult(correct: number, total: number, attempts: number) {
+    try {
+      await fetch(`/api/growth/courses/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lessonId)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quizCorrect: correct, quizTotal: total, quizAttempts: attempts }),
+      });
+    } catch {
+      // The local answer stays visible even if sync fails.
     }
   }
 
@@ -437,7 +451,19 @@ export default function LessonPage() {
                     })}
                   </div>
                   {!quizState.checked ? (
-                    <button onClick={() => setQuizState((s) => ({ ...s, checked: true }))} disabled={quizState.selected == null} className="mq-primary-btn px-4 py-2 mt-4 disabled:opacity-40">{t.check}</button>
+                    <button
+                      onClick={() => {
+                        const correct = quizState.selected === lesson.quiz.answer ? 1 : 0;
+                        const nextAttempts = quizTries + 1;
+                        setQuizState((s) => ({ ...s, checked: true }));
+                        setQuizTries(nextAttempts);
+                        void saveQuizResult(correct, 1, nextAttempts);
+                      }}
+                      disabled={quizState.selected == null}
+                      className="mq-primary-btn px-4 py-2 mt-4 disabled:opacity-40"
+                    >
+                      {t.check}
+                    </button>
                   ) : (
                     <div className="mt-4">
                       <p className={"text-sm font-medium " + (quizState.selected === lesson.quiz.answer ? "text-emerald-400" : "text-amber-400")}>

@@ -19,7 +19,7 @@ import type {
 } from "./db.ts";
 import { buildIntegratedInput } from "./report-input.ts";
 import { computeJobFit, type JobFitReport, type RoleFit, type TraitInsight } from "./job-fit.ts";
-import { recommendCourses, type CourseRecommendation } from "./courses.ts";
+import { COURSE_LIBRARY, recommendCourses, type CourseRecommendation } from "./courses.ts";
 import { getResilienceGrowth, type ResilienceInsight } from "./resilience-report.ts";
 import {
   getCharacterStrengthsGrowth,
@@ -41,6 +41,7 @@ export interface CoachState {
   characterGrowth: CharacterStrengthsInsight[];
   activeGoals: GrowthGoalRecord[];
   inProgressCourse: CourseProgressRecord | null;
+  courseProgress: CourseProgressRecord[];
   courseById: Map<string, CourseRecommendation>;
   streak: number;
   history: CoachHistoryMessage[];
@@ -177,6 +178,7 @@ export function loadCoachState(sessionId: string, question: string, lang: CoachL
     characterGrowth,
     activeGoals,
     inProgressCourse,
+    courseProgress: progress,
     courseById,
     streak,
     history,
@@ -248,6 +250,19 @@ export function buildCoachContext(state: CoachState): CoachContext {
         }
       : null,
     courses: state.courses.slice(0, 5).map((c) => ({ titleEn: c.titleEn, titleZh: c.titleZh })),
+    courseRatings: state.courseProgress
+      .filter((p) => p.baselineRating != null || p.outcomeRating != null)
+      .map((p) => {
+        const course = COURSE_LIBRARY.find((c) => c.id === p.courseId);
+        return {
+          courseId: p.courseId,
+          titleEn: course?.titleEn || p.courseId,
+          titleZh: course?.titleZh || p.courseId,
+          baselineRating: p.baselineRating,
+          outcomeRating: p.outcomeRating,
+        };
+      })
+      .slice(0, 5),
     activeGoals: state.activeGoals.map((g) => g.title),
     inProgressCourse:
       state.inProgressCourse && state.courseById.has(state.inProgressCourse.courseId)

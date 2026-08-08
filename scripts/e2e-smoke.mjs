@@ -138,6 +138,14 @@ assert(lesson.status === 200, "course lesson completion");
 
 const progress = await (await req("/api/growth/progress", {}, cookie)).json();
 assert(progress.lessonProgress?.["product-management"]?.completed === 1, "course progress");
+assert(progress.reviewsDue?.some((item) => item.courseId === "product-management"), "course review due surfaced");
+
+const quiz = await req("/api/growth/courses/product-management/lessons/start", {
+  method: "POST",
+  body: JSON.stringify({ quizCorrect: 1, quizTotal: 1, quizAttempts: 1 }),
+}, cookie);
+const quizData = await quiz.json();
+assert(quiz.status === 200 && quizData.quiz?.correct === 1 && quizData.quiz.attempts === 1, "lesson quiz result saved");
 
 const ratingPost = await req("/api/growth/courses/product-management/rating", {
   method: "POST",

@@ -230,6 +230,7 @@ export default function CoursePage() {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [savingNote, setSavingNote] = useState<string | null>(null);
   const [quizState, setQuizState] = useState<Record<string, { selected: number | null; checked: boolean }>>({});
+  const [quizTries, setQuizTries] = useState<Record<string, number>>({});
   const [today] = useState(() => new Date().toLocaleDateString());
 
   const load = useCallback(() => {
@@ -305,6 +306,18 @@ export default function CoursePage() {
       showToast(t.ratingSaved, "success");
     } catch {
       showToast(t.ratingError, "error");
+    }
+  }
+
+  async function saveQuizResult(lessonId: string, correct: number, total: number, attempts: number) {
+    try {
+      await fetch(`/api/growth/courses/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lessonId)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quizCorrect: correct, quizTotal: total, quizAttempts: attempts }),
+      });
+    } catch {
+      // Keep the local answer visible even if sync fails.
     }
   }
 
@@ -583,7 +596,13 @@ export default function CoursePage() {
                                 </div>
                                 {!quizState[lesson.id]?.checked ? (
                                   <button
-                                    onClick={() => setQuizState((prev) => ({ ...prev, [lesson.id]: { selected: prev[lesson.id]?.selected ?? null, checked: true } }))}
+                                    onClick={() => {
+                                      const selected = quizState[lesson.id]?.selected ?? null;
+                                      const nextAttempts = (quizTries[lesson.id] || 0) + 1;
+                                      setQuizState((prev) => ({ ...prev, [lesson.id]: { selected, checked: true } }));
+                                      setQuizTries((prev) => ({ ...prev, [lesson.id]: nextAttempts }));
+                                      void saveQuizResult(lesson.id, selected === lesson.quiz.answer ? 1 : 0, 1, nextAttempts);
+                                    }}
                                     disabled={quizState[lesson.id]?.selected == null}
                                     className="mq-ghost-btn px-3 py-1.5 mt-2 disabled:opacity-40"
                                   >

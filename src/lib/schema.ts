@@ -733,6 +733,10 @@ CREATE TABLE IF NOT EXISTS "CourseLessonProgress" (
   updatedAt TEXT NOT NULL,
   notes TEXT,
   xp INTEGER NOT NULL DEFAULT 0,
+  quizCorrect INTEGER,
+  quizTotal INTEGER,
+  quizAttempts INTEGER,
+  quizUpdatedAt TEXT,
   UNIQUE ("userId", "courseId", "lessonId"),
   FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
 );

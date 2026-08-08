@@ -43,6 +43,13 @@ export interface CoachContext {
     directionsZh: string[];
   } | null;
   courses: Array<{ titleEn: string; titleZh: string }>;
+  courseRatings: Array<{
+    courseId: string;
+    titleEn: string;
+    titleZh: string;
+    baselineRating: number | null;
+    outcomeRating: number | null;
+  }>;
   activeGoals: string[];
   inProgressCourse: { titleEn: string; titleZh: string } | null;
   resilience: {
@@ -163,6 +170,7 @@ export function buildCoachPrompt(context: CoachContext): { system: string; user:
     gaps,
     topRole,
     courses,
+    courseRatings,
     activeGoals,
     inProgressCourse,
     resilience,
@@ -200,6 +208,7 @@ export function buildCoachPrompt(context: CoachContext): { system: string; user:
         }
       : null,
     recommendedCourses: courses.slice(0, 3),
+    courseRatings,
     activeGoals,
     inProgressCourse,
     resilience,

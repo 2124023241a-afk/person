@@ -46,6 +46,10 @@ function mapCourseLessonProgress(r: Row | undefined): CourseLessonProgressRecord
     updatedAt: String(r.updatedAt),
     notes: r.notes ? String(r.notes) : null,
     xp: Number(r.xp || 0),
+    quizCorrect: r.quizCorrect == null ? null : Number(r.quizCorrect),
+    quizTotal: r.quizTotal == null ? null : Number(r.quizTotal),
+    quizAttempts: r.quizAttempts == null ? null : Number(r.quizAttempts),
+    quizUpdatedAt: r.quizUpdatedAt ? String(r.quizUpdatedAt) : null,
   };
 }
 
@@ -197,13 +201,16 @@ export function createGrowthRepo() {
     `SELECT * FROM "CourseLessonProgress" WHERE userId = ? ORDER BY updatedAt DESC`
   );
   const courseLessonInsert = sqlite.prepare(
-    `INSERT INTO "CourseLessonProgress" (id, userId, courseId, lessonId, completed, completedAt, updatedAt, notes, xp) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)`
+    `INSERT INTO "CourseLessonProgress" (id, userId, courseId, lessonId, completed, completedAt, updatedAt, notes, xp, quizCorrect, quizTotal, quizAttempts, quizUpdatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, NULL, NULL, NULL, NULL)`
   );
   const courseLessonUpdate = sqlite.prepare(
     `UPDATE "CourseLessonProgress" SET completed = ?, completedAt = ?, updatedAt = ?, xp = ? WHERE id = ?`
   );
   const courseLessonNotesUpdate = sqlite.prepare(
     `UPDATE "CourseLessonProgress" SET notes = ?, updatedAt = ? WHERE id = ?`
+  );
+  const courseLessonQuizUpdate = sqlite.prepare(
+    `UPDATE "CourseLessonProgress" SET quizCorrect = ?, quizTotal = ?, quizAttempts = ?, quizUpdatedAt = ?, updatedAt = ? WHERE id = ?`
   );
   const growthStoryList = sqlite.prepare(`SELECT * FROM "GrowthStory" WHERE hidden = 0 ORDER BY featured DESC, createdAt DESC LIMIT ? OFFSET ?`);
   const growthStoryListByUser = sqlite.prepare(
@@ -357,7 +364,7 @@ export function createGrowthRepo() {
         const id = generateId();
         courseLessonInsert.run(id, userId, courseId, lessonId, completed ? 1 : 0, completedAt, now, completed ? xp : 0);
         if (completed) trackEvent("lesson_completed", { userId, meta: { courseId, lessonId } });
-        return { id, userId, courseId, lessonId, completed, completedAt, updatedAt: now, notes: null, xp: completed ? xp : 0 };
+        return { id, userId, courseId, lessonId, completed, completedAt, updatedAt: now, notes: null, xp: completed ? xp : 0, quizCorrect: null, quizTotal: null, quizAttempts: null, quizUpdatedAt: null };
       },
       setNotes(userId: string, courseId: string, lessonId: string, notes: string) {
         const existing = mapCourseLessonProgress(courseLessonByTriple.get(userId, courseId, lessonId) as Row | undefined);
@@ -369,7 +376,21 @@ export function createGrowthRepo() {
         const id = generateId();
         courseLessonInsert.run(id, userId, courseId, lessonId, 0, null, now, 0);
         courseLessonNotesUpdate.run(notes, now, id);
-        return { id, userId, courseId, lessonId, completed: false, completedAt: null, updatedAt: now, notes, xp: 0 };
+        return { id, userId, courseId, lessonId, completed: false, completedAt: null, updatedAt: now, notes, xp: 0, quizCorrect: null, quizTotal: null, quizAttempts: null, quizUpdatedAt: null };
+      },
+      setQuizResult(userId: string, courseId: string, lessonId: string, correct: number, total: number, attempts: number) {
+        const existing = mapCourseLessonProgress(courseLessonByTriple.get(userId, courseId, lessonId) as Row | undefined);
+        const now = new Date().toISOString();
+        if (existing) {
+          courseLessonQuizUpdate.run(correct, total, attempts, now, now, existing.id);
+          trackEvent("lesson_quiz", { userId, meta: { courseId, lessonId, correct, total, attempts } });
+          return { ...existing, quizCorrect: correct, quizTotal: total, quizAttempts: attempts, quizUpdatedAt: now, updatedAt: now };
+        }
+        const id = generateId();
+        courseLessonInsert.run(id, userId, courseId, lessonId, 0, null, now, 0);
+        courseLessonQuizUpdate.run(correct, total, attempts, now, now, id);
+        trackEvent("lesson_quiz", { userId, meta: { courseId, lessonId, correct, total, attempts } });
+        return { id, userId, courseId, lessonId, completed: false, completedAt: null, updatedAt: now, notes: null, xp: 0, quizCorrect: correct, quizTotal: total, quizAttempts: attempts, quizUpdatedAt: now };
       },
     },
     growthGoals: {

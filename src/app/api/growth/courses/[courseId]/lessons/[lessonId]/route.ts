@@ -21,6 +21,20 @@ export async function POST(
   }
 
   const body = await req.json().catch(() => null);
+  const quizCorrect = body?.quizCorrect;
+  const quizTotal = body?.quizTotal;
+  const quizAttempts = body?.quizAttempts;
+  if (Number.isInteger(quizCorrect) && Number.isInteger(quizTotal) && quizTotal > 0 && Number.isInteger(quizAttempts) && quizAttempts >= 1) {
+    const record = db.courseLessonProgress.setQuizResult(session.id, courseId, lessonId, quizCorrect, quizTotal, quizAttempts);
+    return NextResponse.json({
+      quiz: {
+        correct: record.quizCorrect,
+        total: record.quizTotal,
+        attempts: record.quizAttempts,
+        updatedAt: record.quizUpdatedAt,
+      },
+    });
+  }
   const completed = body?.completed === true;
   const lesson = content.lessons.find((l) => l.id === lessonId);
   const xp = lesson?.type === "checkpoint" ? 20 : 10;

@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { COURSE_LIBRARY } from "@/lib/courses";
 import { getCourseContent } from "@/lib/course-content";
 import { dateKey } from "@/lib/growth";
+import { collectCourseReviewsDue } from "@/lib/spaced-review";
 
 const STATUSES = ["saved", "in-progress", "done"] as const;
 
@@ -31,6 +33,17 @@ function summary(sessionId: string) {
     }
   }
   const allLessonProgress = db.courseLessonProgress.listAll(sessionId);
+  const reviewsDue = collectCourseReviewsDue(allLessonProgress, (courseId, lessonId) => {
+    const course = COURSE_LIBRARY.find((c) => c.id === courseId);
+    const lesson = getCourseContent(courseId)?.lessons.find((l) => l.id === lessonId);
+    if (!course || !lesson) return null;
+    return {
+      courseTitleEn: course.titleEn,
+      courseTitleZh: course.titleZh,
+      lessonTitleEn: lesson.titleEn,
+      lessonTitleZh: lesson.titleZh,
+    };
+  });
   const totalXp = allLessonProgress.reduce((sum, p) => sum + p.xp, 0);
   const todayXp = allLessonProgress
     .filter((p) => dateKey(new Date(p.updatedAt)) === dateKey(new Date()))
@@ -42,6 +55,7 @@ function summary(sessionId: string) {
     nextLessons,
     completedCount: completed.length,
     lastCompletedAt: completed[0]?.completedAt || null,
+    reviewsDue,
     streak: db.growthActivities.streak(sessionId),
     totalXp,
     todayXp,

@@ -39,6 +39,7 @@ const CONTEXT = {
     directionsZh: ["做一个小项目"],
   },
   courses: [{ titleEn: "Data Storytelling", titleZh: "数据叙事" }],
+  courseRatings: [],
   activeGoals: ["Finish the dashboard"],
   inProgressCourse: null,
   resilience: null,
@@ -84,6 +85,7 @@ test("coach llm: prompt includes the question, language, and profile data", () =
   assert.match(prompt.user, /"conversationHistory"/);
   assert.match(prompt.user, /"personalPlan"/);
   assert.match(prompt.user, /"lastWeeklyReview"/);
+  assert.match(prompt.user, /"courseRatings"/);
   assert.match(prompt.system, /conversation history/);
 });
 

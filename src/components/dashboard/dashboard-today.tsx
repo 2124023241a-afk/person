@@ -2,6 +2,7 @@ import Link from "next/link";
 import ProactiveCoachPanel from "@/components/proactive-coach-panel";
 import { useI18n, useLang } from "@/lib/i18n";
 import { dashboardEn, dashboardJa, dashboardZh } from "@/lib/dashboard-strings";
+import { COURSE_TITLE_JA } from "@/lib/courses-ja";
 import type { OverviewData } from "@/lib/dashboard-types";
 import { FUN_FACTS } from "@/lib/badges";
 import {
@@ -11,6 +12,7 @@ import {
   Compass,
   Crown,
   Gauge,
+  RotateCcw,
   ShieldCheck,
   Sparkles,
   Target,
@@ -127,6 +129,22 @@ export default function DashboardToday({ data, now }: { data: OverviewData; now:
                 <ArrowRight className="w-3.5 h-3.5 text-slate-600 shrink-0" />
               </Link>
             )}
+            {data.today.courseReviewsDue.slice(0, 2).map((item) => {
+              const courseTitle = lang === "ja" ? (COURSE_TITLE_JA[item.courseId] || item.courseTitleEn) : zhMode ? item.courseTitleZh : item.courseTitleEn;
+              return (
+                <Link key={item.courseId} href={`/growth/courses/${item.courseId}`} className="mq-task-row hover:border-cyan-500/40">
+                  <span className="mq-icon-tile w-8 h-8 shrink-0"><RotateCcw className="w-4 h-4 text-cyan-400" /></span>
+                  <span className="flex-1 min-w-0 text-xs text-slate-300 leading-relaxed">
+                    {item.dueDays === 0
+                      ? t.todayReviewCourse.replace("{course}", courseTitle)
+                      : item.dueDays === 1
+                        ? t.tomorrowReviewCourse.replace("{course}", courseTitle)
+                        : t.inReviewCourse.replace("{n}", String(item.dueDays)).replace("{course}", courseTitle)}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+                </Link>
+              );
+            })}
             {data.today.reviewDue && (
               <Link href="/growth" className="mq-task-row hover:border-amber-500/40">
                 <span className="mq-icon-tile w-8 h-8 shrink-0"><CheckCircle2 className="w-4 h-4 text-amber-400" /></span>
