@@ -56,3 +56,22 @@ test("analytics: course ratings aggregate baseline, outcome, and delta", () => {
   assert.equal(summary.courseRatings.bestCourses[0]?.courseId, "product-management");
   assert.equal(summary.courseRatings.bestCourses[0]?.avgDelta, 2);
 });
+
+test("analytics: course mastery aggregates behavior into a score", () => {
+  const user = db.users.create({
+    name: "Mastery Probe",
+    email: "mastery-" + Date.now() + "@example.com",
+    password: "password123",
+  });
+  db.courseLessonProgress.set(user.id, "product-management", "start", true, 10);
+  db.courseLessonProgress.setQuizResult(user.id, "product-management", "start", 1, 1, 1);
+  db.courseProgress.upsert(user.id, "product-management", "done");
+  db.courseProgress.markReviewed(user.id, "product-management");
+
+  const summary = analyticsSummary();
+  const row = summary.courseMastery.find((item) => item.courseId === "product-management");
+  assert.ok(row);
+  assert.equal(row.count, 1);
+  assert.equal(row.avgReviewCount, 1);
+  assert.ok(row.avgScore > 0);
+});

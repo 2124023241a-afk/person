@@ -44,6 +44,11 @@ const zh = {
   ratingCourse: "课程",
   ratingDelta: "变化",
   ratingCount: "样本",
+  masteryImpact: "课程掌握度",
+  masteryCourse: "课程",
+  masteryAvgScore: "平均掌握分",
+  masteryCount: "样本",
+  masteryReviewAvg: "平均复习轮次",
   recent: "最近事件",
   event: "事件",
   path: "路径",
@@ -90,6 +95,11 @@ const en: typeof zh = {
   ratingCourse: "Course",
   ratingDelta: "Change",
   ratingCount: "Samples",
+  masteryImpact: "Course mastery",
+  masteryCourse: "Course",
+  masteryAvgScore: "Avg mastery",
+  masteryCount: "Samples",
+  masteryReviewAvg: "Avg reviews",
   recent: "Recent events",
   event: "Event",
   path: "Path",
@@ -136,6 +146,11 @@ const ja: typeof zh = {
   ratingCourse: "コース",
   ratingDelta: "変化",
   ratingCount: "サンプル",
+  masteryImpact: "コース習熟度",
+  masteryCourse: "コース",
+  masteryAvgScore: "平均習熟度",
+  masteryCount: "サンプル",
+  masteryReviewAvg: "平均復習回数",
   recent: "最近のイベント",
   event: "イベント",
   path: "パス",
@@ -382,6 +397,37 @@ export default function AdminAnalyticsPage() {
                 ))}
                 {data.courseRatings.bestCourses.length === 0 && (
                   <tr><td colSpan={3} className="px-5 py-8 text-center text-slate-500">—</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="mq-surface rounded-xl overflow-hidden mb-8">
+          <div className="px-5 py-4 border-b border-white/10">
+            <h2 className="text-sm font-semibold">{t.masteryImpact}</h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-white/10 text-slate-500">
+                  <th className="px-5 py-3 font-medium">{t.masteryCourse}</th>
+                  <th className="px-5 py-3 font-medium text-right">{t.masteryAvgScore}</th>
+                  <th className="px-5 py-3 font-medium text-right">{t.masteryCount}</th>
+                  <th className="px-5 py-3 font-medium text-right">{t.masteryReviewAvg}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.courseMastery.map((row) => (
+                  <tr key={row.courseId} className="border-b border-white/5 last:border-0">
+                    <td className="px-5 py-3 text-slate-300">{row.courseId}</td>
+                    <td className="px-5 py-3 text-right mq-numeral text-cyan-400">{row.avgScore}</td>
+                    <td className="px-5 py-3 text-right mq-numeral text-slate-400">{row.count}</td>
+                    <td className="px-5 py-3 text-right mq-numeral text-slate-400">{row.avgReviewCount}</td>
+                  </tr>
+                ))}
+                {data.courseMastery.length === 0 && (
+                  <tr><td colSpan={4} className="px-5 py-8 text-center text-slate-500">—</td></tr>
                 )}
               </tbody>
             </table>

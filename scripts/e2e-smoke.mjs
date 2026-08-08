@@ -162,6 +162,11 @@ const outcomePost = await req("/api/growth/courses/product-management/rating", {
 assert(outcomePost.status === 200, "course outcome rating saved");
 const courseAfterOutcome = await (await req("/api/growth/courses/product-management", {}, cookie)).json();
 assert(courseAfterOutcome.outcomeRating === 4 && courseAfterOutcome.baselineRating === 2, "course detail reads both saved ratings");
+const review = await req("/api/growth/courses/product-management/review", { method: "POST" }, cookie);
+const reviewData = await review.json();
+assert(review.status === 200 && reviewData.reviewCount === 1 && reviewData.mastery?.score != null, "course review round recorded");
+const courseAfterReview = await (await req("/api/growth/courses/product-management", {}, cookie)).json();
+assert(courseAfterReview.reviewCount === 1 && courseAfterReview.mastery?.score != null, "course detail reads review round and mastery");
 
 const plan = await (await req("/api/plan", {}, cookie)).json();
 assert(plan.plan?.phases?.length === 3 && plan.done && typeof plan.isPro === "boolean", "personal plan");

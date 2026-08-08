@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { COURSE_LIBRARY } from "@/lib/courses";
 import { getCourseContent } from "@/lib/course-content";
+import { computeCourseMastery } from "@/lib/course-mastery";
 
 export async function GET(_req: Request, context: RouteContext<"/api/growth/courses/[courseId]">) {
   const session = await getSession();
@@ -21,6 +22,17 @@ export async function GET(_req: Request, context: RouteContext<"/api/growth/cour
   }
   const courseProgress = db.courseProgress.list(session.id).find((p) => p.courseId === courseId) || null;
   const courseStatus = courseProgress?.status || "saved";
+  const mastery = computeCourseMastery({
+    totalLessons: content.lessons.length,
+    completedLessons: completedLessons.length,
+    lessons: lessonProgress.map((p) => ({
+      completed: p.completed,
+      notes: p.notes,
+      quizCorrect: p.quizCorrect,
+      quizTotal: p.quizTotal,
+    })),
+    reviewCount: courseProgress?.reviewCount ?? 0,
+  });
 
   return NextResponse.json({
     course,
@@ -32,5 +44,8 @@ export async function GET(_req: Request, context: RouteContext<"/api/growth/cour
     baselineRating: courseProgress?.baselineRating ?? null,
     outcomeRating: courseProgress?.outcomeRating ?? null,
     ratingUpdatedAt: courseProgress?.ratingUpdatedAt ?? null,
+    reviewCount: courseProgress?.reviewCount ?? 0,
+    lastReviewedAt: courseProgress?.lastReviewedAt ?? null,
+    mastery,
   });
 }

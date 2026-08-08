@@ -244,6 +244,11 @@ function applyQuizResults() {
   ensureColumn("CourseLessonProgress", "quizUpdatedAt", "quizUpdatedAt TEXT");
 }
 
+function applyCourseReviews() {
+  ensureColumn("CourseProgress", "reviewCount", "reviewCount INTEGER NOT NULL DEFAULT 0");
+  ensureColumn("CourseProgress", "lastReviewedAt", "lastReviewedAt TEXT");
+}
+
 const MIGRATIONS: Migration[] = [
   { id: "001-baseline", up: applyBaseline },
   { id: "002-validation-and-analytics", up: applyValidationAndAnalytics },
@@ -262,6 +267,7 @@ const MIGRATIONS: Migration[] = [
   { id: "012-jungian-cognitive", up: applyJungian },
   { id: "013-course-ratings", up: applyCourseRatings },
   { id: "014-course-quiz-results", up: applyQuizResults },
+  { id: "015-course-reviews", up: applyCourseReviews },
 ];
 const appliedMigrations = runMigrations(sqlite, MIGRATIONS);
 
@@ -535,6 +541,8 @@ export interface CourseProgressRecord {
   baselineRating: number | null;
   outcomeRating: number | null;
   ratingUpdatedAt: string | null;
+  reviewCount: number;
+  lastReviewedAt: string | null;
 }
 
 export interface CourseLessonProgressRecord {

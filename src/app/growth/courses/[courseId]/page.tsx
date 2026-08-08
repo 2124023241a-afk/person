@@ -7,10 +7,11 @@ import AppHeader from "@/components/app-header";
 import { useAuth } from "@/components/providers";
 import { useI18n, useLang } from "@/lib/i18n";
 import type { CourseLesson, CourseUnit } from "@/lib/course-content";
+import type { CourseMastery } from "@/lib/course-mastery";
 import { COURSE_LIBRARY } from "@/lib/courses";
 import { COURSE_TITLE_JA, COURSE_META_JA } from "@/lib/courses-ja";
 import { showToast } from "@/lib/toast";
-import { ArrowRight, BookOpen, CheckCircle2, Circle, Lock, Star } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Circle, Gauge, Lock, RotateCcw, Star } from "lucide-react";
 
 interface CoursePageData {
   course: {
@@ -39,6 +40,9 @@ interface CoursePageData {
   courseXp: number;
   baselineRating: number | null;
   outcomeRating: number | null;
+  reviewCount: number;
+  lastReviewedAt: string | null;
+  mastery: CourseMastery;
 }
 
 const zh = {
@@ -66,6 +70,16 @@ const zh = {
   ratingHint: "评分已同步到账号，用来帮你回顾变化。",
   ratingSaved: "已保存",
   ratingError: "评分保存失败，已留在本机。",
+  masteryTitle: "课程掌握度",
+  masteryDesc: "综合课时完成、自检正确、笔记与复习轮次得出的行为指标。",
+  masteryScore: "掌握分",
+  masteryCompletion: "完成度",
+  masteryQuiz: "自检正确率",
+  masteryNotes: "笔记覆盖",
+  masteryReview: "复习轮次",
+  masteryEmpty: "完成课时并做自检后生成",
+  markReview: "完成本轮复习",
+  reviewMarked: "复习已记录",
   continueLearning: "继续学习",
   startLearning: "开始学习",
   nextCourse: "下一门推荐课程",
@@ -124,6 +138,16 @@ const en: typeof zh = {
   ratingHint: "Saved to your account so you can review change across devices.",
   ratingSaved: "Saved",
   ratingError: "Couldn't sync rating; kept on this device.",
+  masteryTitle: "Course mastery",
+  masteryDesc: "A behavior score from lesson completion, quiz accuracy, notes, and review rounds.",
+  masteryScore: "Mastery",
+  masteryCompletion: "Completion",
+  masteryQuiz: "Quiz accuracy",
+  masteryNotes: "Notes",
+  masteryReview: "Review rounds",
+  masteryEmpty: "Complete lessons and self-checks to generate a score.",
+  markReview: "Mark review done",
+  reviewMarked: "Review recorded",
   continueLearning: "Continue learning",
   startLearning: "Start learning",
   nextCourse: "Next recommended course",
@@ -182,6 +206,16 @@ const ja: typeof zh = {
   ratingHint: "アカウントに同期され、変化の振り返りに使われます。",
   ratingSaved: "保存しました",
   ratingError: "評価の同期に失敗しました。この端末に保存されています。",
+  masteryTitle: "コース習熟度",
+  masteryDesc: "レッスン完了、セルフチェック、ノート、復習回数から算出する行動指標です。",
+  masteryScore: "習熟度",
+  masteryCompletion: "完了度",
+  masteryQuiz: "自習正答率",
+  masteryNotes: "ノート",
+  masteryReview: "復習回数",
+  masteryEmpty: "レッスンとセルフチェックを完了するとスコアが生成されます。",
+  markReview: "今回の復習を完了",
+  reviewMarked: "復習を記録しました",
   continueLearning: "学習を続ける",
   startLearning: "学習を始める",
   nextCourse: "次のおすすめコース",
@@ -321,6 +355,23 @@ export default function CoursePage() {
     }
   }
 
+  async function markReviewed() {
+    try {
+      const res = await fetch(`/api/growth/courses/${encodeURIComponent(courseId)}/review`, { method: "POST" });
+      if (!res.ok) return;
+      const result = await res.json();
+      setData((prev) => prev ? {
+        ...prev,
+        reviewCount: result.reviewCount,
+        lastReviewedAt: result.lastReviewedAt,
+        mastery: result.mastery,
+      } : prev);
+      showToast(t.reviewMarked, "success");
+    } catch {
+      // Keep the page usable if the review sync fails.
+    }
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-navy-950 text-white">
@@ -430,6 +481,45 @@ export default function CoursePage() {
             <p className="text-[10px] text-slate-500 mt-3">{t.ratingHint}</p>
           </section>
         )}
+
+        <section className="mb-8 mq-surface rounded-xl p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-2">
+              <Gauge className="w-4 h-4 text-cyan-400" />
+              <h2 className="text-sm font-semibold">{t.masteryTitle}</h2>
+            </div>
+            <div className="text-right">
+              <p className="text-2xl font-semibold mq-numeral text-cyan-400">{data.mastery.score ?? "—"}</p>
+              <p className="text-[10px] text-slate-500">{t.masteryScore}</p>
+            </div>
+          </div>
+          <p className="text-xs text-slate-400 mb-4">{t.masteryDesc}</p>
+          {data.mastery.score == null ? (
+            <p className="text-xs text-slate-500">{t.masteryEmpty}</p>
+          ) : (
+            <div className="space-y-2.5">
+              {[
+                { label: t.masteryCompletion, value: data.mastery.completion },
+                { label: t.masteryQuiz, value: data.mastery.quiz ?? 0 },
+                { label: t.masteryNotes, value: data.mastery.notes },
+                { label: t.masteryReview, value: data.mastery.review },
+              ].map((row) => (
+                <div key={row.label} className="flex items-center gap-3">
+                  <span className="w-24 shrink-0 text-[10px] text-slate-500">{row.label}</span>
+                  <div className="flex-1 h-1.5 bg-navy-850/60 rounded-full overflow-hidden">
+                    <div className="h-full bg-cyan-500/70 rounded-full" style={{ width: row.value + "%" }} />
+                  </div>
+                  <span className="w-8 text-right text-[10px] mq-numeral text-slate-300">{row.value}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {doneCount > 0 && (
+            <button onClick={markReviewed} className="mq-ghost-btn px-3 py-1.5 mt-4 inline-flex items-center gap-1.5">
+              <RotateCcw className="w-3.5 h-3.5" />{t.markReview}
+            </button>
+          )}
+        </section>
 
         <section className="mb-8">
           <div className="flex items-center gap-2 mb-4">

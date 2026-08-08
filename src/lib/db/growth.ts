@@ -31,6 +31,8 @@ function mapCourseProgress(r: Row | undefined): CourseProgressRecord | null {
     baselineRating: r.baselineRating == null ? null : Number(r.baselineRating),
     outcomeRating: r.outcomeRating == null ? null : Number(r.outcomeRating),
     ratingUpdatedAt: r.ratingUpdatedAt ? String(r.ratingUpdatedAt) : null,
+    reviewCount: Number(r.reviewCount || 0),
+    lastReviewedAt: r.lastReviewedAt ? String(r.lastReviewedAt) : null,
   };
 }
 
@@ -180,7 +182,7 @@ export function createGrowthRepo() {
     `SELECT * FROM "CourseProgress" WHERE userId = ? AND courseId = ?`
   );
   const courseProgressInsert = sqlite.prepare(
-    `INSERT INTO "CourseProgress" (id, userId, courseId, status, createdAt, updatedAt, completedAt, baselineRating, outcomeRating, ratingUpdatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL)`
+    `INSERT INTO "CourseProgress" (id, userId, courseId, status, createdAt, updatedAt, completedAt, baselineRating, outcomeRating, ratingUpdatedAt, reviewCount, lastReviewedAt) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, 0, NULL)`
   );
   const courseProgressUpdate = sqlite.prepare(
     `UPDATE "CourseProgress" SET status = ?, updatedAt = ?, completedAt = ? WHERE id = ?`
@@ -190,6 +192,9 @@ export function createGrowthRepo() {
   );
   const courseRatingOutcomeUpdate = sqlite.prepare(
     `UPDATE "CourseProgress" SET outcomeRating = ?, ratingUpdatedAt = ?, updatedAt = ? WHERE userId = ? AND courseId = ?`
+  );
+  const courseReviewUpdate = sqlite.prepare(
+    `UPDATE "CourseProgress" SET reviewCount = reviewCount + 1, lastReviewedAt = ?, updatedAt = ? WHERE id = ?`
   );
   const courseLessonByTriple = sqlite.prepare(
     `SELECT * FROM "CourseLessonProgress" WHERE userId = ? AND courseId = ? AND lessonId = ?`
@@ -326,7 +331,7 @@ export function createGrowthRepo() {
         touchGrowthActivity(userId, new Date(now));
         if (status === "in-progress") trackEvent("course_started", { userId, meta: { courseId } });
         if (status === "done") trackEvent("course_completed", { userId, meta: { courseId } });
-        return { id, userId, courseId, status, createdAt: now, updatedAt: now, completedAt, baselineRating: null, outcomeRating: null, ratingUpdatedAt: null };
+        return { id, userId, courseId, status, createdAt: now, updatedAt: now, completedAt, baselineRating: null, outcomeRating: null, ratingUpdatedAt: null, reviewCount: 0, lastReviewedAt: null };
       },
       setRating(userId: string, courseId: string, kind: "baseline" | "outcome", value: number) {
         const clamped = Math.max(1, Math.min(5, Math.round(value)));
@@ -340,6 +345,14 @@ export function createGrowthRepo() {
           courseRatingOutcomeUpdate.run(clamped, now, now, userId, courseId);
         }
         trackEvent("course_rating", { userId, meta: { courseId, kind, value: clamped } });
+        return mapCourseProgress(courseProgressByPair.get(userId, courseId) as Row | undefined);
+      },
+      markReviewed(userId: string, courseId: string) {
+        const existing = mapCourseProgress(courseProgressByPair.get(userId, courseId) as Row | undefined);
+        if (!existing) return null;
+        const now = new Date().toISOString();
+        courseReviewUpdate.run(now, now, existing.id);
+        trackEvent("course_reviewed", { userId, meta: { courseId } });
         return mapCourseProgress(courseProgressByPair.get(userId, courseId) as Row | undefined);
       },
     },

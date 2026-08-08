@@ -718,6 +718,8 @@ CREATE TABLE IF NOT EXISTS "CourseProgress" (
   baselineRating INTEGER,
   outcomeRating INTEGER,
   ratingUpdatedAt TEXT,
+  reviewCount INTEGER NOT NULL DEFAULT 0,
+  lastReviewedAt TEXT,
   UNIQUE ("userId", "courseId"),
   FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
 );

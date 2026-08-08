@@ -2,6 +2,8 @@ import { dateKey, shiftDateKey } from "./growth.ts";
 import { generateId } from "./id.ts";
 import { computeActivation7, computeCohortRetention, type CohortActivity, type CohortUser } from "./retention.ts";
 import { storage } from "./sqlite.ts";
+import { getCourseContent } from "./course-content.ts";
+import { computeCourseMastery } from "./course-mastery.ts";
 
 type Row = Record<string, unknown>;
 
@@ -111,6 +113,7 @@ export interface AnalyticsSummary {
     avgDelta: number | null;
     bestCourses: Array<{ courseId: string; avgDelta: number; count: number }>;
   };
+  courseMastery: Array<{ courseId: string; avgScore: number; count: number; avgReviewCount: number }>;
   recentEvents: AnalyticsEventRow[];
 }
 
@@ -218,6 +221,51 @@ export function analyticsSummary(limit = 100): AnalyticsSummary {
     .sort((a, b) => b.avgDelta - a.avgDelta)
     .slice(0, 5);
 
+  const progressRows = rows(`SELECT userId, courseId, reviewCount FROM "CourseProgress"`) as Array<{
+    userId: string;
+    courseId: string;
+    reviewCount: number;
+  }>;
+  const masteryByCourse = new Map<string, { sumScore: number; count: number; sumReviews: number }>();
+  for (const row of progressRows) {
+    const content = getCourseContent(row.courseId);
+    if (!content) continue;
+    const lessonRows = storage
+      .prepare(`SELECT completed, notes, quizCorrect, quizTotal FROM "CourseLessonProgress" WHERE userId = ? AND courseId = ?`)
+      .all(String(row.userId), String(row.courseId)) as Array<{
+      completed: number;
+      notes: string | null;
+      quizCorrect: number | null;
+      quizTotal: number | null;
+    }>;
+    const mastery = computeCourseMastery({
+      totalLessons: content.lessons.length,
+      completedLessons: lessonRows.filter((lesson) => Boolean(lesson.completed)).length,
+      lessons: lessonRows.map((lesson) => ({
+        completed: Boolean(lesson.completed),
+        notes: lesson.notes,
+        quizCorrect: lesson.quizCorrect == null ? null : Number(lesson.quizCorrect),
+        quizTotal: lesson.quizTotal == null ? null : Number(lesson.quizTotal),
+      })),
+      reviewCount: Number(row.reviewCount || 0),
+    });
+    if (mastery.score == null) continue;
+    const current = masteryByCourse.get(row.courseId) || { sumScore: 0, count: 0, sumReviews: 0 };
+    current.sumScore += mastery.score;
+    current.sumReviews += Number(row.reviewCount || 0);
+    current.count += 1;
+    masteryByCourse.set(row.courseId, current);
+  }
+  const courseMastery = [...masteryByCourse.entries()]
+    .map(([courseId, value]) => ({
+      courseId,
+      avgScore: Math.round((value.sumScore / value.count) * 10) / 10,
+      count: value.count,
+      avgReviewCount: Math.round((value.sumReviews / value.count) * 10) / 10,
+    }))
+    .sort((a, b) => b.avgScore - a.avgScore)
+    .slice(0, 10);
+
   const funnelSteps = [
     { key: "signups", count: users },
     { key: "core_assessment", count: coreAssessments },
@@ -248,6 +296,7 @@ export function analyticsSummary(limit = 100): AnalyticsSummary {
     cohortRetention,
     courseStats,
     courseRatings: { withBaseline, withOutcome, withBoth: withBoth.length, avgDelta, bestCourses },
+    courseMastery,
     recentEvents: recentAnalyticsEvents(limit),
   };
 }

@@ -74,3 +74,17 @@ test("growth: lesson quiz results persist and round trip", () => {
   assert.equal(listed?.quizAttempts, 3);
   assert.ok(listed?.quizUpdatedAt);
 });
+
+test("growth: course review rounds persist and increment", () => {
+  const user = db.users.create({
+    name: "Review Probe",
+    email: "review-" + Date.now() + "@example.com",
+    password: "password123",
+  });
+  db.courseProgress.upsert(user.id, "product-management", "in-progress");
+  const first = db.courseProgress.markReviewed(user.id, "product-management");
+  assert.equal(first?.reviewCount, 1);
+  assert.ok(first?.lastReviewedAt);
+  const second = db.courseProgress.markReviewed(user.id, "product-management");
+  assert.equal(second?.reviewCount, 2);
+});
