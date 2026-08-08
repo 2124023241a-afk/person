@@ -33,6 +33,7 @@ const zh = {
   disclaimerTitle: "关于这份档案",
   disclaimer: "本档案由 MindQuest 六项测评结果自动生成，用于招聘与职业参考，不构成临床诊断或唯一用人结论。",
   cta: "在 MindQuest 了解自己的优势",
+  ctaShort: "生成我的能力画像",
   enterpriseTitle: "企业能力证据",
   enterpriseDesc: "仅展示客观任务与专家评分证据，不包含主观自评。",
   credibility: "可信度指数",
@@ -72,6 +73,7 @@ const en: typeof zh = {
   disclaimerTitle: "About this profile",
   disclaimer: "This profile is generated automatically from MindQuest's six assessments. It supports hiring and career reference and is not a clinical diagnosis or a sole hiring verdict.",
   cta: "Discover your strengths on MindQuest",
+  ctaShort: "Create my ability profile",
   enterpriseTitle: "Enterprise Ability Evidence",
   enterpriseDesc: "Objective and expert-scored evidence only. Self-report data is excluded.",
   credibility: "Credibility Index",
@@ -111,6 +113,7 @@ const ja: typeof zh = {
   disclaimerTitle: "このプロフィールについて",
   disclaimer: "このプロフィールはMindQuestの評価結果から自動生成されます。採用・キャリアの参考を目的とし、臨床診断や単独の採用判断ではありません。",
   cta: "MindQuestで自分の強みを知る",
+  ctaShort: "自分の能力プロフィールを作成",
   enterpriseTitle: "企業向け能力証拠",
   enterpriseDesc: "客観タスクと専門家スコアの証拠のみを表示します。自己申告データは除外されます。",
   credibility: "信頼性指数",
@@ -156,6 +159,7 @@ export default function ShareProfileView({ name, sharedAt, report, ability, port
             <span className="text-sm font-medium text-slate-300">MindQuest</span>
           </Link>
           <div className="flex items-center gap-1">
+            <Link href="/" className="hidden sm:inline-flex items-center gap-1 text-[10px] px-2.5 py-1.5 rounded-lg bg-indigo-500 text-white font-semibold hover:bg-indigo-400 transition-colors">{t.ctaShort}</Link>
             <ThemeToggle />
             <LangToggle />
           </div>
@@ -177,6 +181,9 @@ export default function ShareProfileView({ name, sharedAt, report, ability, port
               <p className="text-[10px] text-slate-500 mb-1">{t.summary}</p>
               <p className="text-sm text-slate-300 max-w-md leading-relaxed">{jaMode ? report.enterpriseSummaryJa : zhMode ? report.enterpriseSummaryZh : report.enterpriseSummaryEn}</p>
             </div>
+          </div>
+          <div className="mt-5 flex justify-end">
+            <Link href="/" className="mq-primary-btn px-4 py-2 text-xs">{t.ctaShort}</Link>
           </div>
         </section>
 
@@ -369,7 +376,7 @@ export default function ShareProfileView({ name, sharedAt, report, ability, port
         </section>
 
         <div className="text-center pb-8">
-          <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300 transition-colors">{t.cta}</Link>
+          <Link href="/" className="mq-primary-btn px-5 py-2.5 text-xs">{t.cta}</Link>
         </div>
       </main>
     </div>

@@ -34,7 +34,7 @@ import {
 import { assessmentInfoZh } from "@/lib/assessment-info";
 import { assessmentInfoJa } from "@/lib/assessment-info-ja";
 import type { ValidationItem } from "@/lib/validation";
-import { BookOpen, CheckCircle2, FileText, FlaskConical, Scale, ShieldCheck } from "lucide-react";
+import { BookOpen, CheckCircle2, Database, FileText, FlaskConical, Layers, Repeat, Scale, ShieldCheck } from "lucide-react";
 
 const zh = {
   dashboard: "返回",
@@ -43,6 +43,13 @@ const zh = {
   intro:
     "MindQuest 不把测评做成黑箱。我们为每项工具公开其理论框架、题目构成、计分规则、有效性说明与已知局限，让结果可以被审查、被复现，也让你知道哪些结论可以认真对待、哪些只能作为参考。",
   principlesTitle: "四项验证原则",
+  evidenceStatsTitle: "平台证据概览",
+  evidenceStatsDesc: "这些数字会随用户真实贡献持续增长，也是 MindQuest 与其他测评工具最不同的地方。",
+  statModules: "测评模块",
+  statSamples: "累计样本",
+  statReviewed: "已审阅模块",
+  statRetestPairs: "重测配对",
+  statObjective: "客观任务",
   principles: [
     "明确来源：每项测评都标注其灵感来源或改编自哪个公开研究框架。",
     "诚实标注：自评、客观任务、基准计算分别说明，不夸大测量精度。",
@@ -87,6 +94,13 @@ const en: typeof zh = {
   intro:
     "MindQuest does not treat assessment as a black box. We publish the theoretical framework, item construction, scoring rules, validity notes, and known limitations for every tool, so results can be reviewed, reproduced, and understood in context.",
   principlesTitle: "Four Validation Principles",
+  evidenceStatsTitle: "Platform Evidence at a Glance",
+  evidenceStatsDesc: "These numbers grow with real user contributions - the part of MindQuest that is hardest to copy.",
+  statModules: "Modules",
+  statSamples: "Total samples",
+  statReviewed: "Reviewed modules",
+  statRetestPairs: "Retest pairs",
+  statObjective: "Objective tasks",
   principles: [
     "Clear provenance: every assessment names the published framework it adapts or draws inspiration from.",
     "Honest labeling: self-report, objective tasks, and benchmark calculations are clearly separated and never over-sold.",
@@ -131,6 +145,13 @@ const ja: typeof zh = {
   intro:
     "MindQuestは評価をブラックボックスにしません。各ツールについて理論的枠組み、項目構成、採点規則、妥当性の注記、既知の限界を公開し、結果をレビュー・再現・文脈の中で理解できるようにしています。",
   principlesTitle: "4つの検証原則",
+  evidenceStatsTitle: "プラットフォームのエビデンス概要",
+  evidenceStatsDesc: "これらの数字は実際のユーザー貢献とともに増え続けます。最もコピーしにくい部分です。",
+  statModules: "評価モジュール",
+  statSamples: "累計サンプル",
+  statReviewed: "レビュー済み",
+  statRetestPairs: "再テストペア",
+  statObjective: "客観タスク",
   principles: [
     "由来を明確に：各評価は翻案元または着想を得た公表済み研究枠組みを明記します。",
     "正直に表示：自己報告、客観的課題、基準計算を明確に分け、精度を誇張しません。",
@@ -259,6 +280,32 @@ export default function MethodologyPage() {
             ))}
           </div>
         </section>
+
+        {Object.keys(validationByKey).length > 0 && (
+          <section className="mb-10 rounded-xl mq-surface p-6">
+            <div className="mq-section-head">
+              <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
+              <Database className="w-4 h-4 text-teal-400" />
+              <h2 className="text-sm font-semibold">{t.evidenceStatsTitle}</h2>
+            </div>
+            <p className="text-xs text-slate-500 mb-5">{t.evidenceStatsDesc}</p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              {[
+                { label: t.statModules, value: Object.keys(validationByKey).length, icon: <Layers className="w-4 h-4" />, accent: "text-indigo-400 bg-indigo-500/10" },
+                { label: t.statSamples, value: Object.values(validationByKey).reduce((sum, item) => sum + item.sampleSize, 0), icon: <Database className="w-4 h-4" />, accent: "text-cyan-400 bg-cyan-500/10" },
+                { label: t.statReviewed, value: Object.values(validationByKey).filter((item) => item.status === "reviewed" || item.status === "expert_reviewed").length, icon: <CheckCircle2 className="w-4 h-4" />, accent: "text-emerald-400 bg-emerald-500/10" },
+                { label: t.statRetestPairs, value: Object.values(validationByKey).reduce((sum, item) => sum + (item.retest?.pairs || 0), 0), icon: <Repeat className="w-4 h-4" />, accent: "text-violet-400 bg-violet-500/10" },
+                { label: t.statObjective, value: allInfo.filter(({ key }) => kindOf(key) === "objective").length, icon: <FlaskConical className="w-4 h-4" />, accent: "text-amber-400 bg-amber-500/10" },
+              ].map((stat) => (
+                <div key={stat.label} className="rounded-xl border border-navy-800/50 bg-navy-950/50 p-4">
+                  <div className={"w-8 h-8 rounded-lg flex items-center justify-center mb-3 " + stat.accent}>{stat.icon}</div>
+                  <p className="text-lg font-semibold text-slate-100 mq-numeral">{stat.value}</p>
+                  <p className="text-[10px] text-slate-500 mt-1">{stat.label}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         <h2 className="text-lg font-semibold mb-4">{t.sectionsTitle}</h2>
         <div className="space-y-5">

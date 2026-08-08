@@ -56,6 +56,13 @@ const monthly = await req("/api/growth/monthly", {}, cookie);
 const monthlyData = await monthly.json();
 assert(monthly.status === 200 && typeof monthlyData.activeDays === "number", "monthly report");
 
+const validation = await req("/api/validation", {}, "");
+const validationData = await validation.json();
+assert(validation.status === 200 && Array.isArray(validationData.items), "public validation API exposes evidence");
+const norms = await req("/api/norms", {}, "");
+const normsData = await norms.json();
+assert(norms.status === 200 && typeof normsData.contributors === "number", "public norms API exposes contributor count");
+
 const adminForbidden = await req("/api/admin/stories", {}, cookie);
 assert(adminForbidden.status === 403, "admin routes reject non-moderators");
 
