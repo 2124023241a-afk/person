@@ -48,6 +48,16 @@ The coach route is intentionally thin:
 - `src/lib/coach-reply.ts` - rule-based answers and suggestions, covered by tests.
 - `src/lib/coach-llm.ts` - optional LLM call and prompt.
 
+### Growth page
+
+`src/app/growth/page.tsx` owns data loading and interaction handlers. Sections live under `src/components/growth/`:
+
+- `growth-overview.tsx` - stats, next lesson, coach focus, coach Q&A.
+- `growth-routines.tsx` - weekly review, 7-day sprint, goals.
+- `growth-content.tsx` - recommended courses, growth stories, story form, notes.
+
+Dictionaries live in `src/lib/growth-strings.ts`; shared types live in `src/lib/growth-types.ts`.
+
 ## Conventions for new modules
 
 - Add a new assessment by following `assessment-repo` + `assessment-route` + `route-shaping` instead of duplicating handlers.
