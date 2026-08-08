@@ -10,7 +10,7 @@ import { Eye, EyeOff } from "lucide-react";
 const zh = {
   back: "返回",
   title: "设置新密码",
-  password: "新密码（至少 6 位）",
+  password: "新密码（至少 8 位）",
   showPassword: "显示密码",
   hidePassword: "隐藏密码",
   submit: "重置密码",
@@ -23,7 +23,7 @@ const zh = {
 const en: typeof zh = {
   back: "Back",
   title: "Set a New Password",
-  password: "New password (min 6 characters)",
+  password: "New password (min 8 characters)",
   showPassword: "Show password",
   hidePassword: "Hide password",
   submit: "Reset Password",

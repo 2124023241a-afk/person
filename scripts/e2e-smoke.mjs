@@ -139,6 +139,22 @@ assert(lesson.status === 200, "course lesson completion");
 const progress = await (await req("/api/growth/progress", {}, cookie)).json();
 assert(progress.lessonProgress?.["product-management"]?.completed === 1, "course progress");
 
+const ratingPost = await req("/api/growth/courses/product-management/rating", {
+  method: "POST",
+  body: JSON.stringify({ kind: "baseline", value: 2 }),
+}, cookie);
+const ratingPostData = await ratingPost.json();
+assert(ratingPost.status === 200 && ratingPostData.baselineRating === 2, "course baseline rating saved");
+const courseAfterRating = await (await req("/api/growth/courses/product-management", {}, cookie)).json();
+assert(courseAfterRating.baselineRating === 2, "course detail reads saved baseline rating");
+const outcomePost = await req("/api/growth/courses/product-management/rating", {
+  method: "POST",
+  body: JSON.stringify({ kind: "outcome", value: 4 }),
+}, cookie);
+assert(outcomePost.status === 200, "course outcome rating saved");
+const courseAfterOutcome = await (await req("/api/growth/courses/product-management", {}, cookie)).json();
+assert(courseAfterOutcome.outcomeRating === 4 && courseAfterOutcome.baselineRating === 2, "course detail reads both saved ratings");
+
 const plan = await (await req("/api/plan", {}, cookie)).json();
 assert(plan.plan?.phases?.length === 3 && plan.done && typeof plan.isPro === "boolean", "personal plan");
 

@@ -231,6 +231,12 @@ function applyJungian() {
   `);
 }
 
+function applyCourseRatings() {
+  ensureColumn("CourseProgress", "baselineRating", "baselineRating INTEGER");
+  ensureColumn("CourseProgress", "outcomeRating", "outcomeRating INTEGER");
+  ensureColumn("CourseProgress", "ratingUpdatedAt", "ratingUpdatedAt TEXT");
+}
+
 const MIGRATIONS: Migration[] = [
   { id: "001-baseline", up: applyBaseline },
   { id: "002-validation-and-analytics", up: applyValidationAndAnalytics },
@@ -247,6 +253,7 @@ const MIGRATIONS: Migration[] = [
     if (!cols.some((c) => c.name === "goalRoleKey")) sqlite.exec(`ALTER TABLE "User" ADD COLUMN goalRoleKey TEXT`);
   } },
   { id: "012-jungian-cognitive", up: applyJungian },
+  { id: "013-course-ratings", up: applyCourseRatings },
 ];
 const appliedMigrations = runMigrations(sqlite, MIGRATIONS);
 
@@ -517,6 +524,9 @@ export interface CourseProgressRecord {
   createdAt: string;
   updatedAt: string;
   completedAt: string | null;
+  baselineRating: number | null;
+  outcomeRating: number | null;
+  ratingUpdatedAt: string | null;
 }
 
 export interface CourseLessonProgressRecord {

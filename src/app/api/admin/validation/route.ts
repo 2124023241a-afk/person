@@ -4,15 +4,16 @@ import { db } from "@/lib/db";
 import { isModerator } from "@/lib/moderator";
 import { buildValidationItems, VALIDATION_CATALOG } from "@/lib/validation";
 import type { ValidationStatus } from "@/lib/db/validation";
-import { assessmentRetestStats, assessmentSampleCounts } from "@/lib/validation-stats";
+import { getValidationSnapshot } from "@/lib/validation-stats";
 
 const STATUSES: ValidationStatus[] = ["draft", "needs_data", "reviewed", "expert_reviewed"];
 
 export async function GET() {
   const session = await getSession();
   if (!isModerator(session)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const snapshot = getValidationSnapshot();
   return NextResponse.json({
-    items: buildValidationItems(assessmentSampleCounts(), db.validation.list(), assessmentRetestStats()),
+    items: buildValidationItems(snapshot.samples, db.validation.list(), snapshot.retest),
   });
 }
 

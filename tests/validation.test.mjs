@@ -5,6 +5,7 @@ process.env.DB_PATH = ":memory:";
 
 const { db } = await import("../src/lib/db.ts");
 const { VALIDATION_CATALOG, buildValidationItems } = await import("../src/lib/validation.ts");
+const { getValidationSnapshot, clearValidationSnapshotCache } = await import("../src/lib/validation-stats.ts");
 
 test("validation: catalog covers every assessment with a sample target", () => {
   assert.ok(VALIDATION_CATALOG.length >= 19);
@@ -37,4 +38,14 @@ test("validation: buildValidationItems merges samples and review rows", () => {
   assert.equal(bigFive.retest?.reliability, 0.72);
   assert.equal(bigFive.review?.reviewer, "Expert A");
   assert.equal(db.validation.findByKey("big-five")?.reliability, 0.78);
+});
+
+test("validation: stats snapshot is cached and can be refreshed", () => {
+  clearValidationSnapshotCache();
+  const first = getValidationSnapshot();
+  const second = getValidationSnapshot();
+  assert.equal(first, second);
+  clearValidationSnapshotCache();
+  const third = getValidationSnapshot();
+  assert.notEqual(first, third);
 });

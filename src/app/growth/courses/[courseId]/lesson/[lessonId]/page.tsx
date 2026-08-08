@@ -23,6 +23,9 @@ interface LessonData {
   completedLessons: string[];
   lessonNotes: Record<string, string>;
   courseXp: number;
+  baselineRating: number | null;
+  outcomeRating: number | null;
+  ratingUpdatedAt: string | null;
 }
 
 const zh = {
@@ -60,8 +63,9 @@ const zh = {
   outcomeTitle: "课程成果自评",
   outcomeDesc: "课程已全部完成。回到最初的 1-5 分，看看这次学习带来了什么变化。",
   ratingLabel: "当前自评分",
-  ratingHint: "评分只保存在本机，用来帮你回顾变化。",
+  ratingHint: "评分已同步到账号，用来帮你回顾变化。",
   ratingSaved: "已保存",
+  ratingError: "评分保存失败，已留在本机。",
   reviewPlanTitle: "回访计划",
   reviewPlanDesc: "明天、3 天、1 周后各回来复习一次，比一次学完更持久。",
   reviewPlanCta: "回到课程页",
@@ -103,8 +107,9 @@ const en: typeof zh = {
   outcomeTitle: "Course outcome self-rating",
   outcomeDesc: "Course complete. Return to your starting 1-5 rating and see what this learning changed.",
   ratingLabel: "Current self-rating",
-  ratingHint: "Saved locally on this device to help you review change.",
+  ratingHint: "Saved to your account so you can review change across devices.",
   ratingSaved: "Saved",
+  ratingError: "Couldn't sync rating; kept on this device.",
   reviewPlanTitle: "Review plan",
   reviewPlanDesc: "Come back tomorrow, in 3 days, and in 1 week. Spaced review lasts longer than one session.",
   reviewPlanCta: "Back to course",
@@ -146,8 +151,9 @@ const ja: typeof zh = {
   outcomeTitle: "コース成果の自己評価",
   outcomeDesc: "コースが完了しました。最初の1〜5評価に戻り、今回の学習で何が変わったかを確認しましょう。",
   ratingLabel: "現在の自己評価",
-  ratingHint: "このデバイスに保存され、変化の振り返りに使われます。",
+  ratingHint: "アカウントに同期され、変化の振り返りに使われます。",
   ratingSaved: "保存しました",
+  ratingError: "評価の同期に失敗しました。この端末に保存されています。",
   reviewPlanTitle: "復習プラン",
   reviewPlanDesc: "明日、3日後、1週間後に戻って復習しましょう。一度に終えるより効果的です。",
   reviewPlanCta: "コースページへ戻る",
@@ -197,6 +203,8 @@ export default function LessonPage() {
         setData(d);
         setNotes(d.lessonNotes?.[lessonId] || "");
         setCompleted((d.completedLessons || []).includes(lessonId));
+        setBaseline(d.baselineRating ?? readCourseRating(courseId).baseline);
+        setOutcome(d.outcomeRating ?? readCourseRating(courseId).outcome);
         setLoading(false);
       })
       .catch(() => {
@@ -209,7 +217,7 @@ export default function LessonPage() {
     if (courseId && lessonId) load();
   }, [courseId, lessonId, load]);
 
-  function saveRating(kind: "baseline" | "outcome", value: number) {
+  async function saveRating(kind: "baseline" | "outcome", value: number) {
     const next = {
       baseline: kind === "baseline" ? value : baseline,
       outcome: kind === "outcome" ? value : outcome,
@@ -217,7 +225,22 @@ export default function LessonPage() {
     if (kind === "baseline") setBaseline(value);
     else setOutcome(value);
     localStorage.setItem(`mq-course-outcome-${courseId}`, JSON.stringify(next));
-    showToast(t.ratingSaved, "success");
+    let synced = false;
+    try {
+      const res = await fetch(`/api/growth/courses/${encodeURIComponent(courseId)}/rating`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind, value }),
+      });
+      if (res.ok) {
+        synced = true;
+        const data = await res.json();
+        if (typeof data.baselineRating === "number") setBaseline(data.baselineRating);
+        if (typeof data.outcomeRating === "number") setOutcome(data.outcomeRating);
+      }
+    } finally {
+      showToast(synced ? t.ratingSaved : t.ratingError, synced ? "success" : "error");
+    }
   }
 
   const lessonIndex = useMemo(() => (data?.content.lessons || []).findIndex((l) => l.id === lessonId), [data, lessonId]);

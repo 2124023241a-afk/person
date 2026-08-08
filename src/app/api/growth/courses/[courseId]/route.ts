@@ -19,7 +19,8 @@ export async function GET(_req: Request, context: RouteContext<"/api/growth/cour
   for (const p of lessonProgress) {
     if (p.notes) lessonNotes[p.lessonId] = p.notes;
   }
-  const courseStatus = db.courseProgress.list(session.id).find((p) => p.courseId === courseId)?.status || "saved";
+  const courseProgress = db.courseProgress.list(session.id).find((p) => p.courseId === courseId) || null;
+  const courseStatus = courseProgress?.status || "saved";
 
   return NextResponse.json({
     course,
@@ -28,5 +29,8 @@ export async function GET(_req: Request, context: RouteContext<"/api/growth/cour
     lessonNotes,
     courseStatus,
     courseXp,
+    baselineRating: courseProgress?.baselineRating ?? null,
+    outcomeRating: courseProgress?.outcomeRating ?? null,
+    ratingUpdatedAt: courseProgress?.ratingUpdatedAt ?? null,
   });
 }

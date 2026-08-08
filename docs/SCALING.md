@@ -27,8 +27,10 @@ Recommended first production database:
 
 ```bash
 createdb mindquest
-psql mindquest < prisma/postgres-schema.sql
+npm run db:postgres
 ```
+
+The export writes a portable JSON dump to `postgres-migration.json`; transform booleans and timestamps for PostgreSQL and import with a migration runner once the adapter is implemented.
 
 ## Cloud Deployment
 

@@ -715,6 +715,9 @@ CREATE TABLE IF NOT EXISTS "CourseProgress" (
   createdAt TEXT NOT NULL,
   updatedAt TEXT NOT NULL,
   completedAt TEXT,
+  baselineRating INTEGER,
+  outcomeRating INTEGER,
+  ratingUpdatedAt TEXT,
   UNIQUE ("userId", "courseId"),
   FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
 );

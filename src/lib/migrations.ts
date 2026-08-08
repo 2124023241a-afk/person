@@ -19,9 +19,23 @@ export function runMigrations(sqlite: DatabaseSync, migrations: Migration[]): st
 
   for (const migration of migrations) {
     if (applied.has(migration.id)) continue;
-    migration.up(sqlite);
-    insert.run(migration.id, new Date().toISOString());
-    ran.push(migration.id);
+    // Serialize schema changes so concurrent workers cannot apply the same
+    // migration twice (for example during parallel Next.js page-data builds).
+    sqlite.exec("BEGIN IMMEDIATE");
+    try {
+      const alreadyApplied = sqlite.prepare(`SELECT id FROM "SchemaMigration" WHERE id = ?`).get(migration.id);
+      if (alreadyApplied) {
+        sqlite.exec("COMMIT");
+        continue;
+      }
+      migration.up(sqlite);
+      insert.run(migration.id, new Date().toISOString());
+      sqlite.exec("COMMIT");
+      ran.push(migration.id);
+    } catch (error) {
+      sqlite.exec("ROLLBACK");
+      throw error;
+    }
   }
   return ran;
 }

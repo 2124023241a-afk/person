@@ -65,3 +65,27 @@ export function assessmentRetestStats(): Record<string, RetestStats> {
   }
   return out;
 }
+
+const VALIDATION_CACHE_TTL_MS = 60 * 1000;
+let validationCache: {
+  at: number;
+  samples: Record<string, number>;
+  retest: Record<string, RetestStats>;
+} | null = null;
+
+export function getValidationSnapshot() {
+  const now = Date.now();
+  if (validationCache && now - validationCache.at < VALIDATION_CACHE_TTL_MS) {
+    return validationCache;
+  }
+  validationCache = {
+    at: now,
+    samples: assessmentSampleCounts(),
+    retest: assessmentRetestStats(),
+  };
+  return validationCache;
+}
+
+export function clearValidationSnapshotCache() {
+  validationCache = null;
+}
