@@ -314,6 +314,11 @@ export default function CoursePage() {
             </div>
             <div className="mq-progress h-2"><span style={{ width: pct + "%" }} /></div>
             <p className="text-xs text-slate-400 leading-relaxed mt-4">{zhMode ? content.introZh : content.introEn}</p>
+            <div className="flex flex-wrap gap-2 mt-4">
+              {[t.objectives, t.example, t.expertTip, t.quizTitle, t.notesTitle, t.certificate].map((label) => (
+                <span key={label} className="text-[10px] px-2 py-1 rounded-md bg-navy-850/70 text-slate-400 border border-navy-700/60">{label}</span>
+              ))}
+            </div>
             <button onClick={() => document.getElementById(nextLesson.id)?.scrollIntoView({ behavior: "smooth", block: "start" })} className="mq-primary-btn px-4 py-2 mt-5">
               {doneCount === total ? t.done : doneCount === 0 ? t.startLearning : t.continueLearning}<ArrowRight className="w-3.5 h-3.5" />
             </button>

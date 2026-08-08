@@ -70,11 +70,11 @@ try {
   page.on("console", (msg) => {
     if (msg.type() === "error" && /hydrat/i.test(msg.text())) hydrationErrors.push(msg.text());
   });
-  for (const path of ["/profile", "/growth", "/report/integrated", "/report/talent", "/methodology", "/evidence", "/assessment/n-back/take", "/assessment/processing-speed/take", "/assessment/task-switching/take", "/assessment/cognitive-lab/take"]) {
+  for (const path of ["/profile", "/growth", "/growth/courses/product-management", "/growth/courses/product-management/lesson/start", "/report/integrated", "/report/talent", "/methodology", "/evidence", "/assessment/n-back/take", "/assessment/processing-speed/take", "/assessment/task-switching/take", "/assessment/cognitive-lab/take"]) {
     await page.goto(`${base}${path}`);
     await page.waitForLoadState("networkidle");
   }
-  assert(hydrationErrors.length === 0, "profile, growth, reports, evidence, and objective task pages render without hydration errors: " + hydrationErrors.join(" | "));
+  assert(hydrationErrors.length === 0, "profile, growth, courses, reports, evidence, and objective task pages render without hydration errors: " + hydrationErrors.join(" | "));
 
   await fetch(`${base}/api/user`, { method: "DELETE", headers: { Cookie: `auth-token=${token}` } });
   console.log("\nUI smoke passed:", base);

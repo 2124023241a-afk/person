@@ -55,6 +55,17 @@ const zh = {
   again: "重新作答",
   courseDone: "课程全部完成",
   expertTip: "专家提示",
+  baselineTitle: "课程起点自评",
+  baselineDesc: "在开始前，给这门课对应的能力打一个 1-5 分，结束时你会再次对比。",
+  outcomeTitle: "课程成果自评",
+  outcomeDesc: "课程已全部完成。回到最初的 1-5 分，看看这次学习带来了什么变化。",
+  ratingLabel: "当前自评分",
+  ratingHint: "评分只保存在本机，用来帮你回顾变化。",
+  ratingSaved: "已保存",
+  reviewPlanTitle: "回访计划",
+  reviewPlanDesc: "明天、3 天、1 周后各回来复习一次，比一次学完更持久。",
+  reviewPlanCta: "回到课程页",
+  weeklyReviewCta: "加入本周复盘",
 };
 
 const en: typeof zh = {
@@ -87,6 +98,17 @@ const en: typeof zh = {
   again: "Try again",
   courseDone: "Course completed",
   expertTip: "Expert tip",
+  baselineTitle: "Course starting self-rating",
+  baselineDesc: "Before you start, rate the ability this course targets from 1 to 5. You will compare it again at the end.",
+  outcomeTitle: "Course outcome self-rating",
+  outcomeDesc: "Course complete. Return to your starting 1-5 rating and see what this learning changed.",
+  ratingLabel: "Current self-rating",
+  ratingHint: "Saved locally on this device to help you review change.",
+  ratingSaved: "Saved",
+  reviewPlanTitle: "Review plan",
+  reviewPlanDesc: "Come back tomorrow, in 3 days, and in 1 week. Spaced review lasts longer than one session.",
+  reviewPlanCta: "Back to course",
+  weeklyReviewCta: "Add to this week's review",
 };
 
 const ja: typeof zh = {
@@ -119,7 +141,33 @@ const ja: typeof zh = {
   again: "やり直す",
   courseDone: "コース完了",
   expertTip: "専門家のヒント",
+  baselineTitle: "コース開始時の自己評価",
+  baselineDesc: "開始前に、このコースが対象とする能力を1〜5で評価してください。最後に再度比較します。",
+  outcomeTitle: "コース成果の自己評価",
+  outcomeDesc: "コースが完了しました。最初の1〜5評価に戻り、今回の学習で何が変わったかを確認しましょう。",
+  ratingLabel: "現在の自己評価",
+  ratingHint: "このデバイスに保存され、変化の振り返りに使われます。",
+  ratingSaved: "保存しました",
+  reviewPlanTitle: "復習プラン",
+  reviewPlanDesc: "明日、3日後、1週間後に戻って復習しましょう。一度に終えるより効果的です。",
+  reviewPlanCta: "コースページへ戻る",
+  weeklyReviewCta: "今週の振り返りに追加",
 };
+
+function readCourseRating(courseId: string): { baseline: number | null; outcome: number | null } {
+  if (typeof window === "undefined" || !courseId) return { baseline: null, outcome: null };
+  try {
+    const raw = localStorage.getItem(`mq-course-outcome-${courseId}`);
+    if (!raw) return { baseline: null, outcome: null };
+    const parsed = JSON.parse(raw);
+    return {
+      baseline: typeof parsed.baseline === "number" ? parsed.baseline : null,
+      outcome: typeof parsed.outcome === "number" ? parsed.outcome : null,
+    };
+  } catch {
+    return { baseline: null, outcome: null };
+  }
+}
 
 export default function LessonPage() {
   const params = useParams<{ courseId: string; lessonId: string }>();
@@ -139,6 +187,8 @@ export default function LessonPage() {
   const [completed, setCompleted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [baseline, setBaseline] = useState<number | null>(() => readCourseRating(courseId).baseline);
+  const [outcome, setOutcome] = useState<number | null>(() => readCourseRating(courseId).outcome);
 
   const load = useCallback(() => {
     fetch(`/api/growth/courses/${encodeURIComponent(courseId)}`)
@@ -158,6 +208,17 @@ export default function LessonPage() {
   useEffect(() => {
     if (courseId && lessonId) load();
   }, [courseId, lessonId, load]);
+
+  function saveRating(kind: "baseline" | "outcome", value: number) {
+    const next = {
+      baseline: kind === "baseline" ? value : baseline,
+      outcome: kind === "outcome" ? value : outcome,
+    };
+    if (kind === "baseline") setBaseline(value);
+    else setOutcome(value);
+    localStorage.setItem(`mq-course-outcome-${courseId}`, JSON.stringify(next));
+    showToast(t.ratingSaved, "success");
+  }
 
   const lessonIndex = useMemo(() => (data?.content.lessons || []).findIndex((l) => l.id === lessonId), [data, lessonId]);
   const lesson: CourseLesson | undefined = data?.content.lessons[lessonIndex];
@@ -273,6 +334,22 @@ export default function LessonPage() {
                       </li>
                     ))}
                   </ul>
+                  <div className="mt-6 rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-4">
+                    <p className="text-xs font-semibold text-indigo-300 mb-1">{t.baselineTitle}</p>
+                    <p className="text-[10px] text-slate-500 mb-3">{t.baselineDesc}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <button
+                          key={n}
+                          onClick={() => saveRating("baseline", n)}
+                          className={"w-9 h-9 rounded-lg border text-sm font-semibold transition-colors " + (baseline === n ? "bg-indigo-500 text-white border-indigo-500" : "text-slate-400 border-slate-700 hover:border-indigo-500/50 hover:text-indigo-300")}
+                        >
+                          {n}
+                        </button>
+                      ))}
+                    </div>
+                    {baseline != null && <p className="text-[10px] text-slate-400 mt-2">{t.ratingLabel}: {baseline}/5 · {t.ratingHint}</p>}
+                  </div>
                 </div>
               )}
               {step === 1 && (
@@ -350,6 +427,37 @@ export default function LessonPage() {
                 </div>
               )}
             </section>
+
+            {completed && (
+              <section className="mt-6 rounded-xl border border-violet-500/20 bg-violet-500/5 p-4">
+                <p className="text-xs font-semibold text-violet-300 mb-1">{t.reviewPlanTitle}</p>
+                <p className="text-[10px] text-slate-500 leading-relaxed">{t.reviewPlanDesc}</p>
+                <Link href="/growth" className="mt-3 inline-flex items-center gap-1 text-[10px] text-violet-400 hover:text-violet-300 transition-colors">
+                  {t.weeklyReviewCta}<ArrowRight className="w-3 h-3" />
+                </Link>
+              </section>
+            )}
+
+            {completed && allDone && (
+              <section className="mt-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
+                <p className="text-xs font-semibold text-emerald-300 mb-1">{t.outcomeTitle}</p>
+                <p className="text-[10px] text-slate-500 mb-3">{t.outcomeDesc}</p>
+                <div className="flex flex-wrap gap-2">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                      key={n}
+                      onClick={() => saveRating("outcome", n)}
+                      className={"w-9 h-9 rounded-lg border text-sm font-semibold transition-colors " + (outcome === n ? "bg-emerald-500 text-white border-emerald-500" : "text-slate-400 border-slate-700 hover:border-emerald-500/50 hover:text-emerald-300")}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+                {outcome != null && baseline != null && (
+                  <p className="text-[10px] text-slate-400 mt-2">{t.ratingLabel}: {baseline} → {outcome} · {t.ratingHint}</p>
+                )}
+              </section>
+            )}
 
             <div className="flex items-center justify-between mt-6">
               <button onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-300 disabled:opacity-30 transition-colors">
