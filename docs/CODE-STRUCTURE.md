@@ -58,6 +58,15 @@ The coach route is intentionally thin:
 
 Dictionaries live in `src/lib/growth-strings.ts`; shared types live in `src/lib/growth-types.ts`.
 
+### Integrated report
+
+`src/app/report/integrated/page.tsx` is a thin data/loading shell. Sections live under `src/components/report/`:
+
+- `integrated-overview.tsx` - header, TOC, summary, persona, pillars, resilience, themes.
+- `integrated-details.tsx` - growth plan, strengths/gaps, advice, resources, locked/missing states, disclaimer.
+
+Dictionaries live in `src/lib/integrated-report-strings.ts`.
+
 ## Conventions for new modules
 
 - Add a new assessment by following `assessment-repo` + `assessment-route` + `route-shaping` instead of duplicating handlers.
