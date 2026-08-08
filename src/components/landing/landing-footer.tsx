@@ -6,6 +6,7 @@ const zh = {
   sample: "示例报告",
   pricing: "会员方案",
   methodology: "方法论与验证",
+  evidence: "平台证据",
   privacy: "隐私政策",
   terms: "服务条款",
   data: "数据处理",
@@ -18,6 +19,7 @@ const en: typeof zh = {
   sample: "Sample report",
   pricing: "Membership",
   methodology: "Methodology & Validation",
+  evidence: "Platform Evidence",
   privacy: "Privacy",
   terms: "Terms",
   data: "Data",
@@ -30,6 +32,7 @@ const ja: typeof zh = {
   sample: "サンプルレポート",
   pricing: "メンバーシップ",
   methodology: "方法論と検証",
+  evidence: "プラットフォームのエビデンス",
   privacy: "プライバシーポリシー",
   terms: "利用規約",
   data: "データの取り扱い",
@@ -48,6 +51,7 @@ export default function LandingFooter({ variant }: { variant: "authority" | "pre
         </div>
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs text-slate-400">
           <Link href="/methodology" className="hover:text-slate-200 transition-colors">{t.methodology}</Link>
+          <Link href="/evidence" className="hover:text-slate-200 transition-colors">{t.evidence}</Link>
           <Link href="/report/preview" className="hover:text-slate-200 transition-colors">{t.sample}</Link>
           <Link href="/pricing" className="hover:text-slate-200 transition-colors">{t.pricing}</Link>
           <Link href="/privacy" className="hover:text-slate-200 transition-colors">{t.privacy}</Link>

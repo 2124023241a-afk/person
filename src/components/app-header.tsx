@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useLang, LangToggle } from "@/lib/i18n";
 import ThemeToggle from "@/components/theme-toggle";
 import { useAuth } from "@/components/providers";
-import { ArrowLeft, ArrowRight, Briefcase, FolderKanban, LayoutGrid, LogOut, Menu, Sparkles, TrendingUp, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Briefcase, FolderKanban, LayoutGrid, LogOut, Menu, ShieldCheck, Sparkles, TrendingUp, UserRound, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 interface Props {
@@ -33,6 +33,7 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
     { href: "/growth", label: lang === "ja" ? "成長" : zh ? "成长" : "Growth", icon: <TrendingUp className="w-3.5 h-3.5" /> },
     { href: "/report/talent", label: lang === "ja" ? "タレント" : zh ? "人才档案" : "Talent", icon: <Briefcase className="w-3.5 h-3.5" /> },
     { href: "/profile", label: lang === "ja" ? "プロフィール" : zh ? "个人档案" : "Profile", icon: <UserRound className="w-3.5 h-3.5" /> },
+    { href: "/evidence", label: lang === "ja" ? "エビデンス" : zh ? "平台证据" : "Evidence", icon: <ShieldCheck className="w-3.5 h-3.5" /> },
   ];
 
   async function handleLogout() {
@@ -97,6 +98,7 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
             </span>
           ) : (
             <div className="hidden lg:flex items-center gap-2 sm:gap-3">
+              <Link href="/evidence" className="mq-nav-link">{lang === "ja" ? "エビデンス" : zh ? "平台证据" : "Evidence"}</Link>
               <Link href="/methodology" className="mq-nav-link">{lang === "ja" ? "方法論と検証" : zh ? "方法论" : "Methodology"}</Link>
               <Link href="/pricing" className="mq-nav-link">{lang === "ja" ? "プラン" : zh ? "定价" : "Pricing"}</Link>
               <Link href="/login" className="mq-nav-link">{lang === "ja" ? "ログイン" : zh ? "登录" : "Sign In"}</Link>
@@ -148,6 +150,7 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
                 {lang === "ja" ? "無料で始める" : zh ? "免费开始" : "Get Started"}
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
+              <Link href="/evidence" onClick={() => setMenuOpen(false)} className="mq-nav-link">{lang === "ja" ? "エビデンス" : zh ? "平台证据" : "Evidence"}</Link>
               <Link href="/methodology" onClick={() => setMenuOpen(false)} className="mq-nav-link">{lang === "ja" ? "方法論と検証" : zh ? "方法论" : "Methodology"}</Link>
               <Link href="/pricing" onClick={() => setMenuOpen(false)} className="mq-nav-link">{lang === "ja" ? "プラン" : zh ? "定价" : "Pricing"}</Link>
             </nav>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import AppHeader from "@/components/app-header";
 import SampleRadar from "@/components/sample-radar";
 import LandingFooter from "@/components/landing/landing-footer";
+import PlatformEvidenceBand from "@/components/landing/platform-evidence-band";
 import { CheckCircle2 } from "lucide-react";
 import { useI18n, useLang } from "@/lib/i18n";
 import { sampleRadarData, assessmentsFor, trustPointsFor, reportFeaturesFor } from "@/components/landing/landing-data";
@@ -166,6 +167,8 @@ export default function AuthorityLanding() {
             ))}
           </div>
         </section>
+
+        <PlatformEvidenceBand />
 
         <section className="max-w-3xl mx-auto px-4 pb-28 text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">{t.finalTitle}</h2>

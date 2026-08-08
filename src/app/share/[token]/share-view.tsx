@@ -1,12 +1,13 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LangToggle, useI18n, useLang } from "@/lib/i18n";
 import ThemeToggle from "@/components/theme-toggle";
 import type { JobFitReport } from "@/lib/job-fit";
 import { JOB_ROLE_JA } from "@/lib/job-fit-ja";
 import type { AbilityMetric } from "@/lib/ability-evidence";
-import { Briefcase, Building2, CheckCircle2, ExternalLink, FolderKanban, Sparkles, Target, TrendingUp, UserRound } from "lucide-react";
+import { Briefcase, Building2, CheckCircle2, ExternalLink, FolderKanban, ShieldCheck, Sparkles, Target, TrendingUp, UserRound } from "lucide-react";
 
 export interface SharePortfolioItem {
   id: string;
@@ -60,6 +61,12 @@ const zh = {
   enterpriseCtaTitle: "想要批量筛选与团队报告？",
   enterpriseCtaDesc: "MindQuest 企业版支持完整证据链、团队对比和候选人列表。",
   enterpriseCtaButton: "了解企业版",
+  evidenceTitle: "平台证据背书",
+  evidenceSamples: "累计样本",
+  evidenceReviewed: "已审阅模块",
+  evidenceRetest: "重测配对",
+  evidenceContributors: "常模贡献者",
+  evidenceLink: "查看平台证据",
 };
 
 const en: typeof zh = {
@@ -100,6 +107,12 @@ const en: typeof zh = {
   enterpriseCtaTitle: "Need bulk screening and team reports?",
   enterpriseCtaDesc: "MindQuest Enterprise adds full evidence chains, team comparison, and candidate lists.",
   enterpriseCtaButton: "Explore Enterprise",
+  evidenceTitle: "Backed by platform evidence",
+  evidenceSamples: "Total samples",
+  evidenceReviewed: "Reviewed modules",
+  evidenceRetest: "Retest pairs",
+  evidenceContributors: "Norm contributors",
+  evidenceLink: "View platform evidence",
 };
 
 const ja: typeof zh = {
@@ -140,6 +153,12 @@ const ja: typeof zh = {
   enterpriseCtaTitle: "一括スクリーニングとチームレポートが必要ですか？",
   enterpriseCtaDesc: "MindQuestエンタープライズは完全な証拠チェーン、チーム比較、候補者リストを提供します。",
   enterpriseCtaButton: "エンタープライズを見る",
+  evidenceTitle: "プラットフォームのエビデンス",
+  evidenceSamples: "累計サンプル",
+  evidenceReviewed: "レビュー済み",
+  evidenceRetest: "再テストペア",
+  evidenceContributors: "常模貢献者",
+  evidenceLink: "プラットフォームのエビデンスを見る",
 };
 
 export default function ShareProfileView({ name, sharedAt, report, ability, portfolio, evidenceChain }: { name: string; sharedAt: string; report: JobFitReport; ability: { metrics: AbilityMetric[]; credibilityIndex: number }; portfolio: SharePortfolioItem[]; evidenceChain: { objectiveTasks: number; portfolioItems: number; coursesDone: number; lessonsDone: number; reviews: number; streak: number } }) {
@@ -149,6 +168,22 @@ export default function ShareProfileView({ name, sharedAt, report, ability, port
   const zhMode = t === zh;
   const top = report.topRole;
   const sharedDate = new Date(sharedAt).toLocaleDateString(jaMode ? "ja-JP" : zhMode ? "zh-CN" : "en-US", { year: "numeric", month: "short", day: "numeric" });
+  const [evidence, setEvidence] = useState({ samples: 0, reviewed: 0, pairs: 0, contributors: 0 });
+
+  useEffect(() => {
+    Promise.all([
+      fetch("/api/validation").then((r) => (r.ok ? r.json() : null)),
+      fetch("/api/norms").then((r) => (r.ok ? r.json() : null)),
+    ]).then(([validation, norms]) => {
+      const items = validation?.items || [];
+      setEvidence({
+        samples: items.reduce((sum: number, item: { sampleSize: number }) => sum + item.sampleSize, 0),
+        reviewed: items.filter((item: { status: string }) => item.status === "reviewed" || item.status === "expert_reviewed").length,
+        pairs: items.reduce((sum: number, item: { retest?: { pairs?: number } }) => sum + (item.retest?.pairs || 0), 0),
+        contributors: typeof norms?.contributors === "number" ? norms.contributors : 0,
+      });
+    }).catch(() => {});
+  }, []);
 
   return (
     <div className="min-h-screen bg-navy-950 text-white">
@@ -184,6 +219,29 @@ export default function ShareProfileView({ name, sharedAt, report, ability, port
           </div>
           <div className="mt-5 flex justify-end">
             <Link href="/" className="mq-primary-btn px-4 py-2 text-xs">{t.ctaShort}</Link>
+          </div>
+        </section>
+
+        <section className="bg-indigo-500/5 border border-indigo-500/20 rounded-xl p-5 mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <p className="text-xs font-semibold text-indigo-300 flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              {t.evidenceTitle}
+            </p>
+            <Link href="/evidence" className="text-[10px] text-indigo-400 hover:text-indigo-300 transition-colors">{t.evidenceLink}</Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {[
+              { label: t.evidenceSamples, value: evidence.samples },
+              { label: t.evidenceReviewed, value: evidence.reviewed },
+              { label: t.evidenceRetest, value: evidence.pairs },
+              { label: t.evidenceContributors, value: evidence.contributors },
+            ].map((item) => (
+              <div key={item.label} className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5">
+                <p className="text-lg font-semibold text-slate-100 mq-numeral">{item.value}</p>
+                <p className="text-[10px] text-slate-500 mt-0.5">{item.label}</p>
+              </div>
+            ))}
           </div>
         </section>
 
