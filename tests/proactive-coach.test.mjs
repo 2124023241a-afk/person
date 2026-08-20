@@ -36,3 +36,18 @@ test("proactive coach: missing goal and in-progress course produce focused nudge
   assert.equal(insights[1].key, "set-goal");
   assert.ok(insights.some((item) => item.key === "continue-course" && item.href.includes("product-management")));
 });
+
+test("proactive coach: a generated weekly report is surfaced as an insight", () => {
+  const insights = buildProactiveInsights({
+    completion: 4,
+    nextAssessment: null,
+    streak: 3,
+    activeGoals: ["Read one chapter"],
+    inProgressCourse: null,
+    reviewDue: false,
+    lastReviewDays: 2,
+    signatureStrength: null,
+    weeklyReportReady: true,
+  });
+  assert.ok(insights.some((item) => item.key === "weekly-report" && item.href === "/growth"));
+});

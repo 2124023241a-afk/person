@@ -26,11 +26,15 @@ export async function POST(req: Request) {
     case "checkout.session.completed": {
       const session = event.data.object as Stripe.Checkout.Session;
       const userId = session.metadata?.userId || session.client_reference_id;
+      const reportKey = session.metadata?.reportKey;
       const customerId =
         typeof session.customer === "string" ? session.customer : (session.customer?.id ?? null);
       const subscriptionId =
         typeof session.subscription === "string" ? session.subscription : null;
       if (userId) {
+        if (session.mode === "payment" && reportKey) {
+          db.reportUnlocks.unlock(userId, reportKey, "stripe");
+        }
         if (customerId) db.users.setStripe(userId, customerId, subscriptionId, "active");
         if (subscriptionId) db.users.setSubscription(userId, "pro", subscriptionId, "active");
       }

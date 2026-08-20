@@ -138,7 +138,9 @@ export function analyticsSummary(limit = 100): AnalyticsSummary {
     `SELECT COUNT(*) AS c FROM "User" WHERE plan = 'pro' AND trialEndsAt IS NOT NULL`
   );
   const stripeActive = count(
-    `SELECT COUNT(*) AS c FROM "User" WHERE stripeSubscriptionId IS NOT NULL AND stripeStatus IN ('active', 'trialing', 'past_due')`
+    `SELECT COUNT(*) AS c FROM "User"
+     WHERE (stripeSubscriptionId IS NOT NULL AND stripeStatus IN ('active', 'trialing', 'past_due'))
+        OR (creemSubscriptionId IS NOT NULL AND creemStatus IN ('active', 'trialing', 'past_due'))`
   );
   const today = dateKey(new Date());
   const activeToday = count(

@@ -27,6 +27,21 @@ const CONTEXT = {
     nextFocus: "Practice conflict resolution",
     daysSince: 8,
   },
+  weeklyReports: [
+    {
+      weekStart: "2026-08-10",
+      summaryEn: "Active 4 days, finished one goal.",
+      summaryZh: "活跃 4 天，完成 1 个目标。",
+      focusEn: "Practice conflict resolution",
+      focusZh: "练习冲突处理",
+      activeDays: 4,
+      goalsDone: 1,
+      lessonsDone: 2,
+      coursesDone: 1,
+      planDone: 2,
+      planTotal: 12,
+    },
+  ],
   completion: 4,
   streak: 3,
   strengths: ["Analytical Thinking"],
@@ -86,6 +101,8 @@ test("coach llm: prompt includes the question, language, and profile data", () =
   assert.match(prompt.user, /"personalPlan"/);
   assert.match(prompt.user, /"lastWeeklyReview"/);
   assert.match(prompt.user, /"courseRatings"/);
+  assert.match(prompt.user, /"weeklyReportMemory"/);
+  assert.match(prompt.user, /Practice conflict resolution/);
   assert.match(prompt.system, /conversation history/);
 });
 

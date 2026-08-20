@@ -13,6 +13,7 @@ interface AdminUser {
   plan: "free" | "pro";
   isTrial: boolean;
   stripeStatus: string | null;
+  creemStatus: string | null;
   trialEndsAt: string | null;
   createdAt: string;
 }
@@ -29,7 +30,7 @@ const zh = {
   total: "总用户",
   pro: "Pro 用户",
   trial: "试用中",
-  stripe: "Stripe 订阅",
+  stripe: "付费订阅",
   norms: "常模贡献者",
   recent: "最近注册用户",
   name: "用户",
@@ -53,7 +54,7 @@ const en: typeof zh = {
   total: "Total users",
   pro: "Pro users",
   trial: "Trials",
-  stripe: "Stripe subscriptions",
+  stripe: "Paid subscriptions",
   norms: "Norm contributors",
   recent: "Recently registered",
   name: "User",
@@ -67,7 +68,7 @@ const en: typeof zh = {
 
 export default function AdminOverviewPage() {
   const t = useI18n(zh, en);
-  const [stats, setStats] = useState<{ total: number; pro: number; trial: number; free: number; stripeActive: number; normsContributors: number } | null>(null);
+  const [stats, setStats] = useState<{ total: number; pro: number; trial: number; free: number; stripeActive: number; creemActive: number; normsContributors: number } | null>(null);
   const [recent, setRecent] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -123,7 +124,7 @@ export default function AdminOverviewPage() {
     { label: t.total, value: stats.total, icon: <Users className="w-4 h-4" />, accent: "text-indigo-400 bg-indigo-500/15" },
     { label: t.pro, value: stats.pro, icon: <Crown className="w-4 h-4" />, accent: "text-pink-400 bg-pink-500/15" },
     { label: t.trial, value: stats.trial, icon: <Sparkles className="w-4 h-4" />, accent: "text-emerald-400 bg-emerald-500/15" },
-    { label: t.stripe, value: stats.stripeActive, icon: <CreditCard className="w-4 h-4" />, accent: "text-cyan-400 bg-cyan-500/15" },
+    { label: t.stripe, value: stats.stripeActive + stats.creemActive, icon: <CreditCard className="w-4 h-4" />, accent: "text-cyan-400 bg-cyan-500/15" },
     { label: t.norms, value: stats.normsContributors, icon: <ShieldCheck className="w-4 h-4" />, accent: "text-violet-400 bg-violet-500/15" },
   ];
 
@@ -183,8 +184,8 @@ export default function AdminOverviewPage() {
                     <td className="px-5 py-3">
                       {user.isTrial ? (
                         <span className="text-[10px] text-emerald-400">{t.trialLabel}</span>
-                      ) : user.stripeStatus ? (
-                        <span className="text-[10px] text-cyan-400">{user.stripeStatus}</span>
+                      ) : user.stripeStatus || user.creemStatus ? (
+                        <span className="text-[10px] text-cyan-400">{user.stripeStatus || user.creemStatus}</span>
                       ) : (
                         <span className="text-[10px] text-slate-600">—</span>
                       )}

@@ -1,5 +1,5 @@
 import { getSession } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { db, effectivePlan } from "@/lib/db";
 import { buildIntegratedReport, IntegratedInput } from "@/lib/integrated";
 import { NextResponse } from "next/server";
 
@@ -13,6 +13,9 @@ export async function GET() {
   const values = db.values.findLatest(session.id);
   const eq = db.eq.findLatest(session.id);
   const capability = db.capability.findLatest(session.id);
+  const user = db.users.findById(session.id);
+  const unlocked =
+    effectivePlan(user).plan === "pro" || Boolean(db.reportUnlocks.find(session.id, "integrated"));
   const resilience = db.resilience.findLatest(session.id);
 
   const input: IntegratedInput = {
@@ -92,6 +95,8 @@ export async function GET() {
 
   return NextResponse.json({
     ...buildIntegratedReport(input),
+    unlocked,
+    reportKey: "integrated",
     resilience: resilience
       ? {
           done: true,

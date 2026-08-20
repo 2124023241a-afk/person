@@ -1,0 +1,5 @@
+Contact: mailto:support@mindquest.app
+Expires: 2027-08-09T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://mindquest.app/.well-known/security.txt
+Policy: https://mindquest.app/terms

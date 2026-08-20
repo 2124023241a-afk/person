@@ -4,7 +4,7 @@ import { createContext, useContext, useState, useEffect } from "react";
 import { LanguageProvider } from "@/lib/i18n";
 import FeedbackHost from "@/components/feedback-host";
 
-interface User { id: string; name: string; email: string; plan?: "free" | "pro"; isTrial?: boolean; trialEndsAt?: string | null; stripeStatus?: string | null; }
+interface User { id: string; name: string; email: string; plan?: "free" | "pro"; isTrial?: boolean; trialEndsAt?: string | null; stripeStatus?: string | null; creemStatus?: string | null; }
 const AuthContext = createContext<{ user: User | null; loading: boolean }>({ user: null, loading: true });
 
 export function useAuth() { return useContext(AuthContext); }

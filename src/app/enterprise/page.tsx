@@ -3,9 +3,19 @@
 import Link from "next/link";
 import AppHeader from "@/components/app-header";
 import { useI18n } from "@/lib/i18n";
-import { ArrowRight, Building2, Check, Mail, ShieldCheck } from "lucide-react";
+import { ArrowRight, Building2, Check, ClipboardCheck, Link2, Mail, ShieldCheck, Users } from "lucide-react";
 
 const zh = {
+  previewCta: "查看雇主视角",
+  howTitle: "招聘流程",
+  howDesc: "从分享链接到招聘决定，只需要三步。",
+  howSteps: [
+    "候选人完成测评并分享链接",
+    "团队查看客观证据与作品集",
+    "对比画像，做出更公平的决定",
+  ],
+  evidenceLink: "查看平台证据",
+  teamCta: "打开团队工作台",
   back: "返回",
   title: "MindQuest 企业版",
   subtitle: "用客观任务、作品集证据和成长记录，把候选人的能力判断从“感觉”变成“可核验”。",
@@ -40,6 +50,16 @@ const zh = {
 };
 
 const en: typeof zh = {
+  previewCta: "See the employer view",
+  howTitle: "How Hiring Works",
+  howDesc: "From share link to hiring decision in three steps.",
+  howSteps: [
+    "Candidate completes assessments and shares a link",
+    "Team reviews objective evidence and portfolio",
+    "Compare profiles and make a fairer decision",
+  ],
+  evidenceLink: "See platform evidence",
+  teamCta: "Open Team Workbench",
   back: "Back",
   title: "MindQuest Enterprise",
   subtitle: "Turn candidate ability judgments from impressions into verifiable evidence with objective tasks, portfolio proof, and growth records.",
@@ -74,6 +94,16 @@ const en: typeof zh = {
 };
 
 const ja: typeof zh = {
+  previewCta: "採用担当者ビューを見る",
+  howTitle: "採用の流れ",
+  howDesc: "共有リンクから採用判断まで、3つのステップで完了します。",
+  howSteps: [
+    "候補者がテストを受け、リンクを共有",
+    "チームが客観的証拠とポートフォリオを確認",
+    "プロフィールを比較し、より公平な判断",
+  ],
+  evidenceLink: "プラットフォームの証拠を見る",
+  teamCta: "チームワークベンチを開く",
   back: "戻る",
   title: "MindQuest エンタープライズ",
   subtitle: "客観タスク、ポートフォリオ証拠、成長記録で、候補者の能力判断を「印象」から「検証可能な証拠」へ変えます。",
@@ -138,6 +168,35 @@ export default function EnterprisePage() {
           </div>
         </section>
 
+        <section className="mb-8">
+          <h2 className="text-lg font-semibold mb-1">{t.howTitle}</h2>
+          <p className="text-xs text-slate-500 mb-5">{t.howDesc}</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {[
+              { icon: <ClipboardCheck className="w-4 h-4" />, accent: "text-indigo-400 bg-indigo-500/15" },
+              { icon: <Link2 className="w-4 h-4" />, accent: "text-cyan-400 bg-cyan-500/15" },
+              { icon: <Users className="w-4 h-4" />, accent: "text-emerald-400 bg-emerald-500/15" },
+            ].map((step, i) => (
+              <div key={t.howSteps[i]} className="mq-surface rounded-xl p-5">
+                <div className={"mq-icon-tile w-8 h-8 mb-3 " + step.accent}>{step.icon}</div>
+                <p className="text-[10px] text-slate-500 mb-1">0{i + 1}</p>
+                <p className="text-xs text-slate-300 leading-relaxed">{t.howSteps[i]}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 flex flex-wrap gap-4">
+            <Link href="/enterprise/preview" data-track-event="enterprise_preview" className="inline-flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300 transition-colors">
+              {t.previewCta}<ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+            <Link href="/evidence" data-track-event="enterprise_evidence" className="inline-flex items-center gap-1.5 text-xs text-cyan-400 hover:text-cyan-300 transition-colors">
+              {t.evidenceLink}<ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+            <Link href="/enterprise/team" data-track-event="enterprise_team" className="inline-flex items-center gap-1.5 text-xs text-emerald-400 hover:text-emerald-300 transition-colors">
+              {t.teamCta}<ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </section>
+
         <h2 className="text-lg font-semibold mb-4">{t.planTitle}</h2>
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-10">
           {[
@@ -171,7 +230,7 @@ export default function EnterprisePage() {
               </div>
               <p className="text-xs text-slate-400">{t.ctaDesc}</p>
             </div>
-            <a href={`mailto:${t.contactEmail}`} className="mq-primary-btn px-4 py-2 text-xs shrink-0">{t.ctaButton}<ArrowRight className="w-3.5 h-3.5" /></a>
+            <a href={`mailto:${t.contactEmail}`} data-track-event="enterprise_demo" className="mq-primary-btn px-4 py-2 text-xs shrink-0">{t.ctaButton}<ArrowRight className="w-3.5 h-3.5" /></a>
           </div>
         </section>
 

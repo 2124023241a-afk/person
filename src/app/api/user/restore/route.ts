@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid backup file" }, { status: 400 });
   }
 
-  const counts = { goals: 0, courses: 0, reviews: 0, activities: 0, stories: 0, coachMessages: 0 };
+  const counts = { goals: 0, courses: 0, reviews: 0, activities: 0, stories: 0, coachMessages: 0, coachWeeklyReports: 0, reportUnlocks: 0 };
 
   for (const goal of Array.isArray(growth.goals) ? growth.goals.slice(0, 200) : []) {
     const title = typeof goal?.title === "string" ? goal.title.trim() : "";
@@ -50,6 +50,24 @@ export async function POST(req: Request) {
     if (!weekStart) continue;
     db.growthReviews.save(session.id, weekStart, wentWell, blockers, nextFocus);
     counts.reviews += 1;
+  }
+
+  for (const report of Array.isArray(growth.coachWeeklyReports) ? growth.coachWeeklyReports.slice(0, 200) : []) {
+    const weekStart = typeof report?.weekStart === "string" && /^\d{4}-\d{2}-\d{2}$/.test(report.weekStart)
+      ? report.weekStart
+      : "";
+    const content = report?.content;
+    const stats = report?.stats;
+    if (!weekStart || !content || !stats) continue;
+    db.coachWeeklyReports.upsert(session.id, weekStart, content, stats);
+    counts.coachWeeklyReports += 1;
+  }
+
+  for (const unlock of Array.isArray(growth.reportUnlocks) ? growth.reportUnlocks.slice(0, 100) : []) {
+    const reportKey = typeof unlock?.reportKey === "string" ? unlock.reportKey : "";
+    if (!reportKey) continue;
+    db.reportUnlocks.unlock(session.id, reportKey, typeof unlock?.source === "string" ? unlock.source : "restore");
+    counts.reportUnlocks += 1;
   }
 
   for (const activity of Array.isArray(growth.activity) ? growth.activity.slice(0, 400) : []) {

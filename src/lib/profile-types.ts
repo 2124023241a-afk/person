@@ -141,7 +141,7 @@ export interface CharacterStrengthsData {
 }
 
 export interface OverviewData {
-  user: { name: string; email: string; plan: "free" | "pro"; isTrial?: boolean; trialEndsAt?: string | null; stripeStatus?: string | null };
+  user: { name: string; email: string; plan: "free" | "pro"; isTrial?: boolean; trialEndsAt?: string | null; stripeStatus?: string | null; creemStatus?: string | null };
   completion: { sixDone: number; mbtiDone: boolean };
   overallScore: number | null;
   pillars: Array<{ key: string; score: number; available: boolean }>;

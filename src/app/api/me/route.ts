@@ -17,6 +17,7 @@ export async function GET() {
     isTrial: effective.trial,
     trialEndsAt: user?.trialEndsAt ?? null,
     stripeStatus: user?.stripeStatus ?? null,
+    creemStatus: user?.creemStatus ?? null,
     isModerator: Boolean(user && isModeratorEmail(user.email, process.env.MODERATOR_EMAILS || "")),
   });
 }

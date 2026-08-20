@@ -16,6 +16,7 @@ export async function GET() {
     trial: 0,
     free: 0,
     stripeActive: 0,
+    creemActive: 0,
     normsContributors: 0,
   };
 
@@ -27,6 +28,9 @@ export async function GET() {
     if (user.stripeSubscriptionId && STRIPE_ACTIVE.has(user.stripeStatus || "")) {
       stats.stripeActive += 1;
     }
+    if (user.creemSubscriptionId && STRIPE_ACTIVE.has(user.creemStatus || "")) {
+      stats.creemActive += 1;
+    }
     if (user.normsOptIn) stats.normsContributors += 1;
   }
 
@@ -37,6 +41,7 @@ export async function GET() {
     plan: effectivePlan(user).plan,
     isTrial: effectivePlan(user).trial,
     stripeStatus: user.stripeStatus,
+    creemStatus: user.creemStatus,
     trialEndsAt: user.trialEndsAt,
     createdAt: user.createdAt,
   }));

@@ -91,6 +91,31 @@ export default function DashboardHero({ data, now }: { data: OverviewData; now: 
         </section>
       )}
 
+      {doneCount === 0 && (
+        <section className="mq-surface mq-surface-rich rounded-xl p-5 mb-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 mb-1">
+                <Sparkles className="w-4 h-4 text-indigo-400" />
+                <h2 className="text-sm font-semibold">{t.quickStartTitle}</h2>
+              </div>
+              <p className="text-xs text-slate-400 mb-3">{t.quickStartDesc}</p>
+              <div className="flex flex-wrap gap-3 text-[10px] text-slate-400">
+                <span className="inline-flex items-center gap-1.5"><Compass className="w-3.5 h-3.5 text-indigo-400" />{t.quickStartStep1}</span>
+                <span className="inline-flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5 text-amber-400" />{t.quickStartStep2}</span>
+                <span className="inline-flex items-center gap-1.5"><TrendingUp className="w-3.5 h-3.5 text-emerald-400" />{t.quickStartStep3}</span>
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+              <Link href="/assessment/big-five/take" data-track-event="quick_start_big_five" className="mq-primary-btn px-4 py-2 text-xs">
+                {t.quickStartCta}<ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link href="/report/preview" data-track-event="quick_start_sample" className="mq-ghost-btn px-4 py-2 text-xs">{t.quickSample}</Link>
+            </div>
+          </div>
+        </section>
+      )}
+
       {data.user.isTrial && data.user.trialEndsAt && (
         <section className="mq-surface mq-surface-rich rounded-xl p-5 mb-8">
           <div className="flex flex-wrap items-center justify-between gap-4">

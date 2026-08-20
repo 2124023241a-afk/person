@@ -13,6 +13,9 @@ CREATE TABLE IF NOT EXISTS "User" (
   stripeCustomerId TEXT,
   stripeSubscriptionId TEXT,
   stripeStatus TEXT,
+  creemCustomerId TEXT,
+  creemSubscriptionId TEXT,
+  creemStatus TEXT,
   referralCode TEXT,
   referredBy TEXT,
   normsOptIn INTEGER NOT NULL DEFAULT 0,
@@ -705,6 +708,16 @@ CREATE TABLE IF NOT EXISTS "PlanActionProgress" (
   UNIQUE ("userId", "phase", "actionId"),
   FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS "PrivacyRequest" (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL,
+  requestType TEXT NOT NULL,
+  details TEXT,
+  status TEXT NOT NULL DEFAULT 'new',
+  createdAt TEXT NOT NULL,
+  resolvedAt TEXT
+);
 CREATE INDEX IF NOT EXISTS "idx_plan_action_user" ON "PlanActionProgress"("userId");
 
 CREATE TABLE IF NOT EXISTS "CourseProgress" (
@@ -817,6 +830,31 @@ CREATE TABLE IF NOT EXISTS "CoachMessage" (
   FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS "idx_coach_message_user" ON "CoachMessage"("userId", "createdAt");
+
+CREATE TABLE IF NOT EXISTS "CoachWeeklyReport" (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  weekStart TEXT NOT NULL,
+  contentJson TEXT NOT NULL,
+  statsJson TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL,
+  UNIQUE ("userId", "weekStart"),
+  FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS "idx_coach_weekly_user" ON "CoachWeeklyReport"("userId", "weekStart");
+
+CREATE TABLE IF NOT EXISTS "ReportUnlock" (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  reportKey TEXT NOT NULL,
+  token TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'checkout',
+  createdAt TEXT NOT NULL,
+  UNIQUE ("userId", "reportKey"),
+  FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS "idx_report_unlock_user" ON "ReportUnlock"("userId", "reportKey");
 
 CREATE TABLE IF NOT EXISTS "ValidationReview" (
   id TEXT PRIMARY KEY,

@@ -7,6 +7,7 @@ export interface ProactiveCoachInput {
   reviewDue: boolean;
   lastReviewDays: number | null;
   signatureStrength: { labelEn: string; labelZh: string; labelJa: string } | null;
+  weeklyReportReady?: boolean;
 }
 
 export interface ProactiveInsight {
@@ -44,6 +45,24 @@ export function buildProactiveInsights(input: ProactiveCoachInput): ProactiveIns
         en: `You have ${input.completion}/6 core assessments. This is the next one that unlocks your integrated report.`,
         zh: `已完成 ${input.completion}/6 项核心测评。完成这一项即可解锁综合报告。`,
         ja: `コア評価は ${input.completion}/6 です。次に統合レポートを解放します。`,
+      }
+    ));
+  }
+
+  if (input.weeklyReportReady && out.length < 3) {
+    out.push(insight(
+      "weekly-report",
+      2,
+      "/growth",
+      {
+        en: "Read your coach weekly report",
+        zh: "查看教练周报",
+        ja: "コーチ週次レポートを確認",
+      },
+      {
+        en: "Your latest week is summarized with focus, blockers, and next steps.",
+        zh: "最近一周已汇总成焦点、卡点与下一步。",
+        ja: "直近1週間がフォーカス・ブロッカー・次の一歩としてまとめられています。",
       }
     ));
   }

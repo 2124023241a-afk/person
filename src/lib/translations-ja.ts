@@ -542,6 +542,7 @@ export const JA_CATALOG: Record<string, string> = {
   "View Integrated Advice": "統合アドバイスを見る",
   "View MBTI report": "MBTIレポートを見る",
   "View Pro plans": "Proプランを見る",
+  "Subscribe to Pro": "Proに登録",
   "View Talent Profile": "人材プロフィールを見る",
   "View cross-assessment advice": "テスト横断のアドバイスを見る",
   "View overview": "総覧を見る",
@@ -1022,6 +1023,34 @@ export const JA_CATALOG: Record<string, string> = {
   "{n} assessment{s} - 4 dimensions": "{n}回の評価 - 4つの指標",
   "Monthly Report": "月次レポート",
   "Norm contributors": "常模貢献者",
+  "Paid subscriptions": "有料サブスクリプション",
+  "Legal bases": "法的根拠",
+  "Under the GDPR we process data on the basis of contract performance, legitimate interests in operating and securing the service, and legal obligations such as payment and tax records.":
+    "GDPRに基づき、契約の履行、サービス運営・保護の正当な利益、支払い・税務記録などの法的義務を根拠としてデータを処理します。",
+  "Retention": "保存期間",
+  "Assessment and growth data is kept until you delete your account or request removal; payment records are kept by the payment provider for the statutory period; server logs are kept for 30 days.":
+    "評価・成長データはアカウント削除または削除依頼まで保持され、支払い記録は法定期間にわたり決済事業者が保持し、サーバーログは30日間保持されます。",
+  "Subprocessors": "サブプロセッサー",
+  "Hosting and payments are handled by overseas providers: Vercel or equivalent hosting, Creem or Stripe payments, and an optional OpenAI-compatible model API. Your assessment data stays in the service database and is not sent to these providers unless you actively use the corresponding feature.":
+    "ホスティングと決済は海外の事業者が担当します（Vercelまたは同等のホスティング、CreemまたはStripeの決済、任意のOpenAI互換モデルAPI）。評価データはサービスデータベースに保持され、該当機能を能動的に利用しない限りこれらの事業者に送信されません。",
+  "International transfers": "国際移転",
+  "The service is hosted in the US or Europe and data is not stored in mainland China. EU/UK data is processed by US/EU providers under their Standard Contractual Clauses or equivalent safeguards.":
+    "サービスは米国または欧州でホストされ、データは中国本土に保存されません。EU/英国のデータは、標準契約条項または同等の保護措置に基づき米国/欧州の事業者が処理します。",
+  "Your rights": "あなたの権利",
+  "EU/UK residents may access, correct, erase, restrict, port, or object under the GDPR. California residents may request access, deletion, correction, and opt out of sale or sharing under the CCPA/CPRA; we do not sell or share personal information. We respond within 30 days (GDPR) or 45 days (CCPA).":
+    "EU/英国在住者はGDPRに基づきアクセス、訂正、削除、処理制限、ポータビリティ、異議申立てができます。カリフォルニア州在住者はCCPA/CPRAに基づきアクセス、削除、訂正、販売・共有のオプトアウトができます。当社は個人情報を販売・共有しません。GDPRでは30日、CCPAでは45日以内に回答します。",
+  "Children": "児童",
+  "The service is not directed at children under 16, and we do not knowingly collect their data.":
+    "本サービスは16歳未満の児童を対象としておらず、故意にそのデータを収集することはありません。",
+  "Complaints": "苦情",
+  "You may lodge a complaint with your local data protection authority. We also welcome the chance to resolve the issue directly through in-app support or email.":
+    "お住まいの地域のデータ保護機関に苦情を申し立てることができます。また、アプリ内サポートまたはメールで直接解決する機会も歓迎します。",
+  "Payments and subscriptions": "支払いとサブスクリプション",
+  "Pro subscriptions and report unlocks are processed by Creem or Stripe. Subscriptions renew until canceled.":
+    "Proサブスクリプションとレポートの解放はCreemまたはStripeが処理します。サブスクリプションは解約まで自動更新されます。",
+  "Data protection requests": "データ保護リクエスト",
+  "GDPR/CCPA requests can be submitted from the Privacy Policy page. We verify identity before fulfilling requests and respond within the statutory deadlines.":
+    "GDPR/CCPAリクエストはプライバシーポリシーページから送信できます。本人確認のうえ、法定の期限内に回答します。",
 };
 
 function translateValue(value: unknown): unknown {

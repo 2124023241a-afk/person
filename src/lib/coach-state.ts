@@ -4,6 +4,7 @@ import type {
   CharacterStrengthsRecord,
   ChronotypeRecord,
   CognitiveLabRecord,
+  CoachWeeklyReportRecord,
   CourseProgressRecord,
   CriticalThinkingRecord,
   DecisionRecord,
@@ -44,6 +45,7 @@ export interface CoachState {
   courseProgress: CourseProgressRecord[];
   courseById: Map<string, CourseRecommendation>;
   streak: number;
+  weeklyReports: CoachWeeklyReportRecord[];
   history: CoachHistoryMessage[];
   lastReview: {
     wentWell: string;
@@ -101,6 +103,7 @@ export function loadCoachState(sessionId: string, question: string, lang: CoachL
   const goals = db.growthGoals.list(sessionId);
   const progress = db.courseProgress.list(sessionId);
   const streak = db.growthActivities.streak(sessionId);
+  const weeklyReports = db.coachWeeklyReports.list(sessionId, 8);
   const activeGoals = goals.filter((g) => g.status === "active");
   const inProgressCourse = progress.find((p) => p.status === "in-progress") ?? null;
   const history = db.coachMessages.list(sessionId, 12).map(({ role, content }) => ({ role, content }));
@@ -181,6 +184,7 @@ export function loadCoachState(sessionId: string, question: string, lang: CoachL
     courseProgress: progress,
     courseById,
     streak,
+    weeklyReports,
     history,
     lastReview,
     daysSinceReview,
@@ -236,6 +240,19 @@ export function buildCoachContext(state: CoachState): CoachContext {
           daysSince: state.daysSinceReview,
         }
       : null,
+    weeklyReports: state.weeklyReports.slice(0, 3).map((report) => ({
+      weekStart: report.weekStart,
+      summaryEn: report.content.summary.en,
+      summaryZh: report.content.summary.zh,
+      focusEn: report.content.focus.en,
+      focusZh: report.content.focus.zh,
+      activeDays: report.stats.activeDays,
+      goalsDone: report.stats.goalsDone,
+      lessonsDone: report.stats.lessonsDone,
+      coursesDone: report.stats.coursesDone,
+      planDone: report.stats.planDone,
+      planTotal: report.stats.planTotal,
+    })),
     completion: state.report.completion,
     streak: state.streak,
     strengths: state.report.profileStrengths.slice(0, 3).map((s) => s.labelEn),

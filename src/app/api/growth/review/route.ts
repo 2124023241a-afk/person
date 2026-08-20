@@ -1,13 +1,7 @@
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { weekStartKey } from "@/lib/week";
 import { NextResponse } from "next/server";
-
-function weekStartKey(date = new Date()): string {
-  const d = new Date(date);
-  const day = (d.getDay() + 6) % 7;
-  d.setDate(d.getDate() - day);
-  return d.toISOString().slice(0, 10);
-}
 
 export async function GET() {
   const session = await getSession();

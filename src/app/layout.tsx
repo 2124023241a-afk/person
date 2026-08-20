@@ -8,19 +8,63 @@ import { Providers } from "@/components/providers";
 import SkipLink from "@/components/skip-link";
 import AnalyticsTracker from "@/components/analytics-tracker";
 import { THEME_KEY } from "@/lib/theme-key";
+import { CookieConsent } from "@/components/cookie-consent";
 
 const geistSans = GeistSans;
 const geistMono = GeistMono;
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "http://localhost:3005";
 
 export const metadata: Metadata = {
-  title: "MindQuest - Discover Your Potential",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "MindQuest - Discover Your Potential",
+    template: "%s | MindQuest",
+  },
   description: "Scientifically-grounded personality and intelligence assessments with personalized growth insights.",
+  applicationName: "MindQuest",
+  appleWebApp: {
+    capable: true,
+    title: "MindQuest",
+    statusBarStyle: "black-translucent",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  keywords: [
+    "personality test",
+    "cognitive assessment",
+    "career assessment",
+    "personal growth",
+    "AI coach",
+    "psychometric report",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: "MindQuest",
+    title: "MindQuest - Discover Your Potential",
+    description: "Six scientific assessments, one actionable growth plan, and an AI coach that remembers your progress.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MindQuest - Discover Your Potential",
+    description: "Six scientific assessments, one actionable growth plan, and an AI coach that remembers your progress.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0d0e12",
+  viewportFit: "cover",
+  colorScheme: "dark light",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0d0e12" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f5f1" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -35,10 +79,31 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
         <SkipLink />
+        <Script
+          id="mq-structured-data"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebApplication",
+              name: "MindQuest",
+              url: siteUrl,
+              description: "Six scientific assessments, one actionable growth plan, and an AI coach that remembers your progress.",
+              applicationCategory: "SelfDevelopmentApplication",
+              operatingSystem: "Any",
+              offers: {
+                "@type": "Offer",
+                price: "0",
+                priceCurrency: "USD",
+              },
+            }),
+          }}
+        />
         <Providers>
           {children}
           <AnalyticsTracker />
         </Providers>
+        <CookieConsent />
       </body>
     </html>
   );

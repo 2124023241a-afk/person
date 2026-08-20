@@ -22,6 +22,8 @@ export async function GET() {
       activity: db.growthActivities.list(session.id),
       reviews: db.growthReviews.list(session.id),
       coachMessages: db.coachMessages.list(session.id, 500),
+      coachWeeklyReports: db.coachWeeklyReports.list(session.id, 1000),
+      reportUnlocks: db.reportUnlocks.list(session.id),
     },
     share: db.shareProfiles.findByUser(session.id),
     portfolio: db.portfolio.list(session.id),

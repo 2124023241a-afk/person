@@ -3,6 +3,7 @@ import { trackEvent } from "@/lib/analytics";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getStripe, stripeConfigured } from "@/lib/stripe";
+import { buildCheckoutUrl } from "@/lib/creem";
 
 export async function POST(req: Request) {
   const session = await getSession();
@@ -10,6 +11,14 @@ export async function POST(req: Request) {
   const user = db.users.findById(session.id);
   const trialActive = Boolean(user?.trialEndsAt && new Date(user.trialEndsAt).getTime() > Date.now());
   if (user?.plan === "pro" && !trialActive) return NextResponse.json({ alreadyPro: true });
+
+  const creemCheckout = process.env.CREEM_CHECKOUT_PRO;
+  if (creemCheckout && user) {
+    const url = buildCheckoutUrl(creemCheckout, { userId: user.id });
+    trackEvent("checkout_started", { userId: user.id, meta: { provider: "creem", trial: trialActive } });
+    return NextResponse.json({ url });
+  }
+
   if (!stripeConfigured()) {
     const url = process.env.PRO_CHECKOUT_URL;
     return NextResponse.json(url ? { url } : { fallback: true });

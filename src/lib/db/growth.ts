@@ -8,6 +8,9 @@ import type {
   CoachMessageRecord,
   CourseLessonProgressRecord,
   CourseProgressRecord,
+  CoachWeeklyReportContent,
+  CoachWeeklyReportRecord,
+  CoachWeeklyReportStats,
   GrowthActivityRecord,
   GrowthGoalRecord,
   GrowthReviewRecord,
@@ -162,6 +165,63 @@ function mapCoachMessage(r: Row | undefined): CoachMessageRecord | null {
   };
 }
 
+function parseLocalized(value: unknown): { en: string; zh: string; ja: string } {
+  if (!value || typeof value !== "object") return { en: "", zh: "", ja: "" };
+  const item = value as Record<string, unknown>;
+  return {
+    en: typeof item.en === "string" ? item.en : "",
+    zh: typeof item.zh === "string" ? item.zh : "",
+    ja: typeof item.ja === "string" ? item.ja : "",
+  };
+}
+
+function mapCoachWeeklyReport(r: Row | undefined): CoachWeeklyReportRecord | null {
+  if (!r) return null;
+  let content: CoachWeeklyReportContent = {
+    summary: { en: "", zh: "", ja: "" },
+    momentum: { en: "", zh: "", ja: "" },
+    focus: { en: "", zh: "", ja: "" },
+    blockers: { en: "", zh: "", ja: "" },
+    nextFocus: { en: "", zh: "", ja: "" },
+  };
+  let stats: CoachWeeklyReportStats = {
+    activeDays: 0,
+    goalsDone: 0,
+    coursesDone: 0,
+    lessonsDone: 0,
+    planDone: 0,
+    planTotal: 0,
+    completion: 0,
+    streak: 0,
+  };
+  try {
+    const rawContent = JSON.parse(String(r.contentJson || "{}")) as Partial<CoachWeeklyReportContent>;
+    content = {
+      summary: parseLocalized(rawContent.summary),
+      momentum: parseLocalized(rawContent.momentum),
+      focus: parseLocalized(rawContent.focus),
+      blockers: parseLocalized(rawContent.blockers),
+      nextFocus: parseLocalized(rawContent.nextFocus),
+    };
+  } catch {
+    // Keep the empty fallback for malformed legacy rows.
+  }
+  try {
+    stats = { ...stats, ...(JSON.parse(String(r.statsJson || "{}")) as Partial<CoachWeeklyReportStats>) };
+  } catch {
+    // Keep the empty fallback for malformed legacy rows.
+  }
+  return {
+    id: String(r.id),
+    userId: String(r.userId),
+    weekStart: String(r.weekStart),
+    content,
+    stats,
+    createdAt: String(r.createdAt),
+    updatedAt: String(r.updatedAt),
+  };
+}
+
 export function createGrowthRepo() {
   const planActionByPair = sqlite.prepare(
     `SELECT * FROM "PlanActionProgress" WHERE userId = ? AND phase = ? AND actionId = ?`
@@ -300,6 +360,20 @@ export function createGrowthRepo() {
   );
   const coachMessageClear = sqlite.prepare(
     `DELETE FROM "CoachMessage" WHERE userId = ?`
+  );
+  const coachWeeklyByUser = sqlite.prepare(
+    `SELECT * FROM "CoachWeeklyReport" WHERE userId = ? ORDER BY weekStart DESC LIMIT ?`
+  );
+  const coachWeeklyByPair = sqlite.prepare(
+    `SELECT * FROM "CoachWeeklyReport" WHERE userId = ? AND weekStart = ?`
+  );
+  const coachWeeklyUpsert = sqlite.prepare(
+    `INSERT INTO "CoachWeeklyReport" (id, userId, weekStart, contentJson, statsJson, createdAt, updatedAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT ("userId", "weekStart") DO UPDATE SET
+       contentJson = excluded.contentJson,
+       statsJson = excluded.statsJson,
+       updatedAt = excluded.updatedAt`
   );
 
   function recordModerationEvent(storyId: string, action: "hide" | "restore" | "clear", actor: string): ModerationEventRecord {
@@ -476,6 +550,35 @@ export function createGrowthRepo() {
       },
       clear(userId: string) {
         coachMessageClear.run(userId);
+      },
+    },
+    coachWeeklyReports: {
+      list(userId: string, limit = 12) {
+        return (coachWeeklyByUser.all(userId, limit) as Row[])
+          .map((r) => mapCoachWeeklyReport(r) as CoachWeeklyReportRecord);
+      },
+      find(userId: string, weekStart: string) {
+        return mapCoachWeeklyReport(coachWeeklyByPair.get(userId, weekStart) as Row | undefined);
+      },
+      upsert(
+        userId: string,
+        weekStart: string,
+        content: CoachWeeklyReportContent,
+        stats: CoachWeeklyReportStats
+      ): CoachWeeklyReportRecord {
+        const existing = mapCoachWeeklyReport(coachWeeklyByPair.get(userId, weekStart) as Row | undefined);
+        const now = new Date().toISOString();
+        const id = existing?.id ?? generateId();
+        coachWeeklyUpsert.run(
+          id,
+          userId,
+          weekStart,
+          JSON.stringify(content),
+          JSON.stringify(stats),
+          existing?.createdAt ?? now,
+          now
+        );
+        return mapCoachWeeklyReport(coachWeeklyByPair.get(userId, weekStart) as Row | undefined) as CoachWeeklyReportRecord;
       },
     },
     planActions: {

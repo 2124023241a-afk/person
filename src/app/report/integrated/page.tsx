@@ -31,13 +31,15 @@ export default function IntegratedReportPage() {
   if (!data || "error" in data) {
     return <div className="min-h-screen bg-navy-950 text-white"><AppHeader showUser backTo="/dashboard" backLabel={t.dashboard} /><div className="flex items-center justify-center" style={{ minHeight: "calc(100vh - 56px)" }}><div className="text-center"><p className="text-slate-400 mb-4">{t.error}</p><Link href="/dashboard" className="text-indigo-400 hover:text-indigo-300">{t.dashboard}</Link></div></div></div>;
   }
+  const unlockInfo = data && "unlocked" in data ? (data as IntegratedReport & { unlocked?: boolean }) : null;
+  const hasAccess = isPro || Boolean(unlockInfo?.unlocked);
 
   return (
     <div className="min-h-screen bg-navy-950 text-white">
       <AppHeader showUser backTo="/dashboard" backLabel={t.dashboard} />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 animate-fade-in">
         <IntegratedOverview report={data} />
-        <IntegratedDetails report={data} isPro={isPro} />
+        <IntegratedDetails report={data} isPro={hasAccess} />
       </main>
     </div>
   );

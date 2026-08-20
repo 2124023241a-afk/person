@@ -40,6 +40,31 @@ const invite = await req("/api/growth/invite", {}, cookie);
 const inviteData = await invite.json();
 assert(invite.status === 200 && inviteData.code && String(inviteData.url).includes("ref="), "invite link");
 
+const weekly = await req("/api/growth/coach/weekly", {}, cookie);
+const weeklyData = await weekly.json();
+assert(
+  weekly.status === 200 &&
+  weeklyData.current?.weekStart &&
+  weeklyData.current?.content?.summary?.zh &&
+  Array.isArray(weeklyData.history),
+  "coach weekly report generated"
+);
+
+const checkin = await req("/api/growth/coach/checkin", {}, cookie);
+const checkinData = await checkin.json();
+assert(checkin.status === 200 && checkinData.checkin?.due, "coach check-in due");
+
+const unlockCheckout = await req("/api/report/unlock/checkout", {
+  method: "POST",
+  body: JSON.stringify({ reportKey: "integrated" }),
+}, cookie);
+const unlockData = await unlockCheckout.json();
+assert(
+  unlockCheckout.status === 200 &&
+  (unlockData.unlocked === true || unlockData.url || unlockData.fallback),
+  "report unlock checkout"
+);
+
 const refEmail = `e2e-ref-${Date.now()}@example.com`;
 const refReg = await req("/api/register", {
   method: "POST",
@@ -176,10 +201,12 @@ const exportData = await exportRes.json();
 assert(exportRes.status === 200 && Array.isArray(exportData.growth?.courseProgress), "data export");
 assert(Array.isArray(exportData.assessments?.financial), "export includes financial assessments");
 assert(Array.isArray(exportData.growth?.coachMessages), "export includes coach messages");
+assert(Array.isArray(exportData.growth?.coachWeeklyReports), "export includes coach weekly reports");
+assert(Array.isArray(exportData.growth?.reportUnlocks), "export includes report unlocks");
 
 const restore = await req("/api/user/restore", {
   method: "POST",
-  body: JSON.stringify({ growth: { goals: [], courseProgress: exportData.growth.courseProgress, reviews: [], activity: [], stories: [], coachMessages: exportData.growth.coachMessages || [] } }),
+  body: JSON.stringify({ growth: { goals: [], courseProgress: exportData.growth.courseProgress, reviews: [], activity: [], stories: [], coachMessages: exportData.growth.coachMessages || [], coachWeeklyReports: exportData.growth.coachWeeklyReports || [], reportUnlocks: exportData.growth.reportUnlocks || [] } }),
 }, cookie);
 assert(restore.status === 200, "data restore");
 

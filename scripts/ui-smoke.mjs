@@ -39,6 +39,13 @@ const setCookie = reg.headers.get("set-cookie") || "";
 const token = setCookie.split(";")[0].split("=")[1];
 assert(reg.status === 201 && Boolean(token), "register and session cookie");
 
+const shareRes = await fetch(`${base}/api/share`, {
+  method: "POST",
+  headers: { Cookie: `auth-token=${token}` },
+});
+const shareData = await shareRes.json();
+assert(shareRes.status === 200 && shareData.share?.token, "create share token for team workbench");
+
 const browser = await chromium.launch({ executablePath: findChromium(), headless: true });
 try {
   const context = await browser.newContext();
@@ -70,11 +77,43 @@ try {
   page.on("console", (msg) => {
     if (msg.type() === "error" && /hydrat/i.test(msg.text())) hydrationErrors.push(msg.text());
   });
-  for (const path of ["/profile", "/growth", "/growth/courses/product-management", "/growth/courses/product-management/lesson/start", "/report/integrated", "/report/talent", "/methodology", "/evidence", "/assessment/n-back/take", "/assessment/processing-speed/take", "/assessment/task-switching/take", "/assessment/cognitive-lab/take"]) {
+  for (const path of [
+    "/profile",
+    "/growth",
+    "/growth/courses/product-management",
+    "/growth/courses/product-management/lesson/start",
+    "/report/integrated",
+    "/report/store",
+    "/report/talent",
+    "/report/preview",
+    "/methodology",
+    "/evidence",
+    "/assessments/guide",
+    "/assessments/big-five",
+    "/assessments/character-strengths",
+    "/assessments/jungian",
+    "/pricing",
+    "/enterprise",
+    "/enterprise/preview",
+    "/enterprise/team",
+    "/assessment/n-back/take",
+    "/assessment/processing-speed/take",
+    "/assessment/task-switching/take",
+    "/assessment/cognitive-lab/take",
+    "/sitemap.xml",
+    "/robots.txt",
+  ]) {
     await page.goto(`${base}${path}`);
     await page.waitForLoadState("networkidle");
   }
   assert(hydrationErrors.length === 0, "profile, growth, courses, reports, evidence, and objective task pages render without hydration errors: " + hydrationErrors.join(" | "));
+
+  await page.goto(`${base}/enterprise/team`);
+  await page.waitForLoadState("networkidle");
+  await page.fill("input#share-links", `${base}/share/${shareData.share.token}`);
+  await page.press("input#share-links", "Enter");
+  await page.waitForSelector("text=UI Smoke", { timeout: 10000 });
+  assert(true, "team workbench loads a candidate from a share link");
 
   await fetch(`${base}/api/user`, { method: "DELETE", headers: { Cookie: `auth-token=${token}` } });
   console.log("\nUI smoke passed:", base);

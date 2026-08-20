@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import AppHeader from "@/components/app-header";
 import GrowthSkeleton from "@/components/growth/growth-skeleton";
 import GrowthOverview from "@/components/growth/growth-overview";
+import CoachWeeklyPanel from "@/components/growth/coach-weekly-panel";
 import GrowthRoutines from "@/components/growth/growth-routines";
 import GrowthContent from "@/components/growth/growth-content";
 import { useI18n, useLang } from "@/lib/i18n";
@@ -358,6 +359,7 @@ export default function GrowthPage() {
           askCoach={askCoach}
           clearCoach={clearCoach}
         />
+        <CoachWeeklyPanel />
         <GrowthRoutines
           job={job}
           goals={goals}

@@ -93,9 +93,9 @@ export default function AuthorityLanding() {
               </h1>
               <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl mb-8">{t.heroSub}</p>
               <div className="flex flex-wrap gap-4 mb-10">
-                <Link href="/register" className="mq-primary-btn px-5 sm:px-8 py-3.5">{t.ctaPrimary}</Link>
-                <Link href="/report/preview" className="mq-ghost-btn px-5 sm:px-8 py-3.5">{t.ctaSecondary}</Link>
-                <Link href="/demo" className="mq-ghost-btn px-5 sm:px-8 py-3.5">{t.ctaDemo}</Link>
+                <Link href="/register" data-track-event="landing_start_free" data-track-label="hero" className="mq-primary-btn px-5 sm:px-8 py-3.5">{t.ctaPrimary}</Link>
+                <Link href="/report/preview" data-track-event="landing_sample_report" data-track-label="hero" className="mq-ghost-btn px-5 sm:px-8 py-3.5">{t.ctaSecondary}</Link>
+                <Link href="/demo" data-track-event="landing_demo" data-track-label="hero" className="mq-ghost-btn px-5 sm:px-8 py-3.5">{t.ctaDemo}</Link>
               </div>
               <div className="flex flex-wrap gap-x-8 gap-y-3 text-xs text-slate-400 mb-8">
                 <span><strong className="mq-numeral text-slate-200 font-semibold">{t.stat1a}</strong> {t.stat1b}</span>

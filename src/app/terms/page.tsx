@@ -15,6 +15,10 @@ const zh = {
   liabilityDesc: "测评结果基于自报数据与公开参考标准，仅作方向性参考，不构成专业建议。",
   changes: "变更",
   changesDesc: "功能与条款可能随产品迭代更新，重要变更会在应用内说明。",
+  payments: "支付与订阅",
+  paymentsDesc: "Pro 订阅与报告解锁由 Creem 或 Stripe 处理；订阅按周期续费，可随时取消。",
+  dataRequests: "数据保护请求",
+  dataRequestsDesc: "GDPR/CCPA 请求可通过隐私政策页面提交，我们会在核实身份后于法定期限内处理。",
 };
 
 const en: typeof zh = {
@@ -28,6 +32,10 @@ const en: typeof zh = {
   liabilityDesc: "Results are based on self-report and public reference standards. They are directional and not professional advice.",
   changes: "Changes",
   changesDesc: "Features and terms may evolve; important changes will be explained in the app.",
+  payments: "Payments and subscriptions",
+  paymentsDesc: "Pro subscriptions and report unlocks are processed by Creem or Stripe. Subscriptions renew until canceled.",
+  dataRequests: "Data protection requests",
+  dataRequestsDesc: "GDPR/CCPA requests can be submitted from the Privacy Policy page. We verify identity before fulfilling requests and respond within the statutory deadlines.",
 };
 
 export default function TermsPage() {
@@ -37,6 +45,8 @@ export default function TermsPage() {
     { title: t.use, desc: t.useDesc },
     { title: t.liability, desc: t.liabilityDesc },
     { title: t.changes, desc: t.changesDesc },
+    { title: t.payments, desc: t.paymentsDesc },
+    { title: t.dataRequests, desc: t.dataRequestsDesc },
   ];
   return (
     <div className="min-h-screen bg-navy-950 text-white">

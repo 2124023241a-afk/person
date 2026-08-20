@@ -5,10 +5,12 @@ import { createRepo, createSimpleRepo, type AssessmentRecordBase } from "./asses
 import { validationRepo } from "./db/validation.ts";
 import { createPasswordResetRepo, createUserRepo } from "./db/users.ts";
 import { createShareRepo } from "./db/share.ts";
+import { createReportUnlockRepo } from "./db/report-unlock.ts";
 import { createGrowthRepo } from "./db/growth.ts";
 import type { BigFiveAssessment, BrainDominanceAssessment, CapabilityAssessment, CharacterStrengthsAssessment, ChronotypeAssessment, CognitiveAssessment, CognitiveLabAssessment, CriticalThinkingAssessment, DecisionAssessment, DiscAssessment, EQAssessment, FinancialAssessment, InterpersonalAssessment, JungianCognitiveAssessment, LearningStyleAssessment, LifestyleAssessment, MIAssessment, MBTIAssessment, NBackAssessment, ProcessingSpeedAssessment, QualityReport, ResilienceAssessment, RiskAssessment, SjtAssessment, TaskSwitchingAssessment, ValuesAssessment, WellbeingAssessment } from "./api-types.ts";
 
-export { generateId } from "./id.ts";
+import { generateId } from "./id.ts";
+export { generateId };
 export type { AnswerRow, SavedAssessment, AssessmentRepo, AssessmentSimpleRepo } from "./assessment-repo.ts";
 export type { PortfolioEvidenceRecord } from "./db/portfolio.ts";
 import { createPortfolioRepo } from "./db/portfolio.ts";
@@ -249,6 +251,59 @@ function applyCourseReviews() {
   ensureColumn("CourseProgress", "lastReviewedAt", "lastReviewedAt TEXT");
 }
 
+function applyCoachWeeklyReports() {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS "CoachWeeklyReport" (
+      id TEXT PRIMARY KEY,
+      userId TEXT NOT NULL,
+      weekStart TEXT NOT NULL,
+      contentJson TEXT NOT NULL,
+      statsJson TEXT NOT NULL,
+      createdAt TEXT NOT NULL,
+      updatedAt TEXT NOT NULL,
+      UNIQUE ("userId", "weekStart"),
+      FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS "idx_coach_weekly_user" ON "CoachWeeklyReport"("userId", "weekStart");
+  `);
+}
+
+function applyReportUnlocks() {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS "ReportUnlock" (
+      id TEXT PRIMARY KEY,
+      userId TEXT NOT NULL,
+      reportKey TEXT NOT NULL,
+      token TEXT NOT NULL,
+      source TEXT NOT NULL DEFAULT 'checkout',
+      createdAt TEXT NOT NULL,
+      UNIQUE ("userId", "reportKey"),
+      FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS "idx_report_unlock_user" ON "ReportUnlock"("userId", "reportKey");
+  `);
+}
+
+function applyCreemColumns() {
+  ensureColumn("User", "creemCustomerId", "creemCustomerId TEXT");
+  ensureColumn("User", "creemSubscriptionId", "creemSubscriptionId TEXT");
+  ensureColumn("User", "creemStatus", "creemStatus TEXT");
+}
+
+function applyPrivacyRequests() {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS "PrivacyRequest" (
+      id TEXT PRIMARY KEY,
+      email TEXT NOT NULL,
+      requestType TEXT NOT NULL,
+      details TEXT,
+      status TEXT NOT NULL DEFAULT 'new',
+      createdAt TEXT NOT NULL,
+      resolvedAt TEXT
+    )
+  `);
+}
+
 const MIGRATIONS: Migration[] = [
   { id: "001-baseline", up: applyBaseline },
   { id: "002-validation-and-analytics", up: applyValidationAndAnalytics },
@@ -268,14 +323,34 @@ const MIGRATIONS: Migration[] = [
   { id: "013-course-ratings", up: applyCourseRatings },
   { id: "014-course-quiz-results", up: applyQuizResults },
   { id: "015-course-reviews", up: applyCourseReviews },
+  { id: "016-coach-weekly-reports", up: applyCoachWeeklyReports },
+  { id: "017-report-unlocks", up: applyReportUnlocks },
+  { id: "018-creem-columns", up: applyCreemColumns },
+  { id: "019-privacy-requests", up: applyPrivacyRequests },
 ];
 const appliedMigrations = runMigrations(sqlite, MIGRATIONS);
 
 const userRepo = createUserRepo();
 const passwordResetRepo = createPasswordResetRepo();
 const shareRepo = createShareRepo();
+const reportUnlockRepo = createReportUnlockRepo();
 const growthRepo = createGrowthRepo();
 const portfolioRepo = createPortfolioRepo();
+
+function createPrivacyRequestRepo() {
+  const insert = sqlite.prepare(
+    `INSERT INTO "PrivacyRequest" (id, email, requestType, details, status, createdAt)
+     VALUES (?, ?, ?, ?, 'new', ?)`
+  );
+  return {
+    create(input: { email: string; requestType: string; details?: string }) {
+      const id = generateId();
+      const now = new Date().toISOString();
+      insert.run(id, input.email.toLowerCase(), input.requestType, input.details?.trim() || null, now);
+      return { id, createdAt: now };
+    },
+  };
+}
 
 // Older databases may predate the quality column.
 function ensureColumn(table: string, column: string, ddl: string) {
@@ -347,6 +422,9 @@ function applyBaseline() {
   ensureColumn("User", "stripeCustomerId", "stripeCustomerId TEXT");
   ensureColumn("User", "stripeSubscriptionId", "stripeSubscriptionId TEXT");
   ensureColumn("User", "stripeStatus", "stripeStatus TEXT");
+  ensureColumn("User", "creemCustomerId", "creemCustomerId TEXT");
+  ensureColumn("User", "creemSubscriptionId", "creemSubscriptionId TEXT");
+  ensureColumn("User", "creemStatus", "creemStatus TEXT");
   ensureColumn("User", "referralCode", "referralCode TEXT");
   ensureColumn("User", "referredBy", "referredBy TEXT");
   ensureColumn("User", "normsOptIn", "normsOptIn INTEGER NOT NULL DEFAULT 0");
@@ -403,6 +481,9 @@ export interface UserRecord {
   stripeCustomerId: string | null;
   stripeSubscriptionId: string | null;
   stripeStatus: string | null;
+  creemCustomerId: string | null;
+  creemSubscriptionId: string | null;
+  creemStatus: string | null;
   referralCode: string | null;
   referredBy: string | null;
   normsOptIn: boolean;
@@ -638,14 +719,61 @@ export interface CoachMessageRecord {
   createdAt: string;
 }
 
+export interface LocalizedText {
+  en: string;
+  zh: string;
+  ja: string;
+}
+
+export interface CoachWeeklyReportContent {
+  summary: LocalizedText;
+  momentum: LocalizedText;
+  focus: LocalizedText;
+  blockers: LocalizedText;
+  nextFocus: LocalizedText;
+}
+
+export interface CoachWeeklyReportStats {
+  activeDays: number;
+  goalsDone: number;
+  coursesDone: number;
+  lessonsDone: number;
+  planDone: number;
+  planTotal: number;
+  completion: number;
+  streak: number;
+}
+
+export interface CoachWeeklyReportRecord {
+  id: string;
+  userId: string;
+  weekStart: string;
+  content: CoachWeeklyReportContent;
+  stats: CoachWeeklyReportStats;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReportUnlockRecord {
+  id: string;
+  userId: string;
+  reportKey: string;
+  token: string;
+  source: string;
+  createdAt: string;
+}
+
 export function effectivePlan(user: UserRecord | null): { plan: "free" | "pro"; trial: boolean } {
   if (!user || user.plan !== "pro") return { plan: "free", trial: false };
   if (user.trialEndsAt && new Date(user.trialEndsAt).getTime() <= Date.now()) {
     return { plan: "free", trial: false };
   }
-  if (user.stripeSubscriptionId && !["active", "trialing", "past_due"].includes(user.stripeStatus || "")) {
-    return { plan: "free", trial: false };
-  }
+  const activeStatuses = ["active", "trialing", "past_due"];
+  const stripeMismatch =
+    user.stripeSubscriptionId && !activeStatuses.includes(user.stripeStatus || "");
+  const creemMismatch =
+    user.creemSubscriptionId && !activeStatuses.includes(user.creemStatus || "");
+  if (stripeMismatch && creemMismatch) return { plan: "free", trial: false };
   return { plan: "pro", trial: Boolean(user.trialEndsAt) };
 }
 
@@ -654,6 +782,8 @@ export const db = {
   users: userRepo,
   passwordReset: passwordResetRepo,
   shareProfiles: shareRepo,
+  reportUnlocks: reportUnlockRepo,
+  privacyRequests: createPrivacyRequestRepo(),
   ...growthRepo,
   bigFive: createRepo<BigFiveRecord>("BigFiveAssessment", "BigFiveAnswer", [
     "openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism",

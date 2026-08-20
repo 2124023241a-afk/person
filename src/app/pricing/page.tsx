@@ -5,7 +5,7 @@ import Link from "next/link";
 import AppHeader from "@/components/app-header";
 import { useAuth } from "@/components/providers";
 import { useI18n } from "@/lib/i18n";
-import { ArrowRight, Check, Crown, Lock, Sparkles, Target } from "lucide-react";
+import { ArrowRight, Briefcase, Check, Crown, Database, FileDown, Lock, ShieldCheck, Sparkles, Target } from "lucide-react";
 
 const zh = {
   title: "选择适合你的方案",
@@ -67,6 +67,17 @@ const zh = {
   data: "数据处理",
   loggedInAs: "已登录为 {email}",
   logout: "退出登录",
+  headline: "免费告诉你你是谁，Pro 告诉你接下来怎么做。",
+  sampleReport: "查看示例报告",
+  trustTitle: "基于证据，而不是标签",
+  trustMethodology: "方法论",
+  trustMethodologyDesc: "每个测评都公开构念、计分、效度与局限。",
+  trustValidation: "持续验证",
+  trustValidationDesc: "样本量、审核状态与重测信度实时公开。",
+  trustPrivacy: "隐私优先",
+  trustPrivacyDesc: "本地优先存储，支持完整导出与删除。",
+  trustEvidence: "职业证据",
+  trustEvidenceDesc: "分享企业可核验的证据链，不暴露私人数据。",
 };
 
 const en: typeof zh = {
@@ -129,6 +140,17 @@ const en: typeof zh = {
   data: "Data",
   loggedInAs: "Signed in as {email}",
   logout: "Sign out",
+  headline: "Free shows you who you are. Pro shows you what to do next.",
+  sampleReport: "See a sample report",
+  trustTitle: "Built on evidence, not labels",
+  trustMethodology: "Methodology",
+  trustMethodologyDesc: "Every assessment publishes its construct, scoring, validity, and limitations.",
+  trustValidation: "Ongoing validation",
+  trustValidationDesc: "Samples, review status, and retest reliability are public and live.",
+  trustPrivacy: "Privacy first",
+  trustPrivacyDesc: "Local-first storage with complete export and deletion.",
+  trustEvidence: "Career evidence",
+  trustEvidenceDesc: "Share an employer-verifiable evidence chain without exposing private data.",
 };
 
 const ja: typeof zh = {
@@ -191,6 +213,17 @@ const ja: typeof zh = {
   data: "データの取り扱い",
   loggedInAs: "{email} でログイン中",
   logout: "ログアウト",
+  headline: "無料は「あなたは誰か」、Proは「次に何をするか」を教えます。",
+  sampleReport: "サンプルレポートを見る",
+  trustTitle: "ラベルではなく証拠に基づく",
+  trustMethodology: "方法論",
+  trustMethodologyDesc: "各テストの構成概念・採点・妥当性・限界を公開します。",
+  trustValidation: "継続的な検証",
+  trustValidationDesc: "サンプル数・レビュー状況・再テスト信頼性をリアルタイム公開します。",
+  trustPrivacy: "プライバシー優先",
+  trustPrivacyDesc: "ローカルファーストで、完全なエクスポートと削除に対応します。",
+  trustEvidence: "キャリア証拠",
+  trustEvidenceDesc: "企業が検証できる証拠チェーンを、個人情報を出さずに共有できます。",
 };
 
 export default function PricingPage() {
@@ -274,6 +307,10 @@ export default function PricingPage() {
 
   const activeTrialEndsAt = trialEndsAt || user?.trialEndsAt || null;
   const trialDaysLeft = activeTrialEndsAt && now ? Math.max(0, Math.ceil((new Date(activeTrialEndsAt).getTime() - now) / 86400000)) : 0;
+  const billingActive =
+    user &&
+    (["active", "trialing", "past_due"].includes(user.stripeStatus || "") ||
+      ["active", "trialing", "past_due"].includes(user.creemStatus || ""));
 
   return (
     <div className="min-h-screen bg-navy-950 text-white">
@@ -282,6 +319,12 @@ export default function PricingPage() {
         <div className="text-center mb-12">
           <h1 className="text-3xl font-bold mb-3">{t.title}</h1>
           <p className="text-sm text-slate-400 max-w-xl mx-auto">{t.sub}</p>
+          <p className="text-xs text-indigo-300 mt-2">{t.headline}</p>
+          <div className="mt-5">
+            <Link href="/report/preview" data-track-event="pricing_sample_report" className="inline-flex items-center gap-1.5 text-xs text-cyan-400 hover:text-cyan-300 transition-colors">
+              {t.sampleReport}<ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
 
         {user && !loading && (
@@ -307,7 +350,7 @@ export default function PricingPage() {
             <ul className="space-y-2.5 mb-8">
               {t.freeFeatures.map((f) => featureRow(f, true))}
             </ul>
-            <Link href="/register" className="mq-ghost-btn w-full py-2.5">
+            <Link href="/register" data-track-event="pricing_start_free" className="mq-ghost-btn w-full py-2.5">
               {t.startFree}<ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -330,15 +373,15 @@ export default function PricingPage() {
             ) : user?.plan === "pro" ? (
               <div className="space-y-3">
                 <div className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-sm font-semibold">
-                  <Sparkles className="w-4 h-4" />{user?.stripeStatus && ["active", "trialing", "past_due"].includes(user.stripeStatus) ? t.subscribedBadge : t.alreadyPro}
+                  <Sparkles className="w-4 h-4" />{billingActive ? t.subscribedBadge : t.alreadyPro}
                 </div>
-                {user?.stripeStatus && ["active", "trialing", "past_due"].includes(user.stripeStatus) && (
+                {billingActive && (
                   <button onClick={openPortal} className="mq-ghost-btn w-full py-2.5">{t.manageSubscription}</button>
                 )}
               </div>
             ) : user ? (
               <div className="space-y-3">
-                <button onClick={startTrial} className="mq-green-btn w-full py-2.5">
+                <button onClick={startTrial} data-track-event="pricing_trial_start" className="mq-green-btn w-full py-2.5">
                   {t.trialCta}
                 </button>
                 <p className="text-[10px] text-slate-600 text-center">{t.trialNote}</p>
@@ -346,7 +389,7 @@ export default function PricingPage() {
                   <p className="text-[10px] text-emerald-400 text-center">{t.trialLeft.replace("{n}", String(trialDaysLeft))} · {t.trialEndDate.replace("{d}", new Date(activeTrialEndsAt).toLocaleDateString())}</p>
                 )}
                 {trialMsg && <p className="text-xs text-emerald-400">{trialMsg}</p>}
-                <button onClick={checkout} className="mq-pink-btn w-full py-2.5">
+                <button onClick={checkout} data-track-event="pricing_checkout" className="mq-pink-btn w-full py-2.5">
                   {t.upgrade}<ArrowRight className="w-4 h-4" />
                 </button>
                 <div className="text-center text-[10px] text-slate-600">- {zhMode ? "或" : "or"} -</div>
@@ -358,7 +401,7 @@ export default function PricingPage() {
                     placeholder={t.activationPlaceholder}
                     className="mq-input flex-1"
                   />
-                  <button onClick={activate} disabled={activating} className="mq-pink-btn px-4 py-2.5 disabled:opacity-50">
+                  <button onClick={activate} data-track-event="pricing_activate" disabled={activating} className="mq-pink-btn px-4 py-2.5 disabled:opacity-50">
                     <Lock className="w-3.5 h-3.5" />{activating ? "..." : t.activate}
                   </button>
                 </div>
@@ -366,7 +409,7 @@ export default function PricingPage() {
                 <p className="text-[10px] text-slate-600">{t.lockedNote}</p>
               </div>
             ) : (
-              <Link href="/register" className="mq-pink-btn w-full py-2.5">
+              <Link href="/register" data-track-event="pricing_upgrade" className="mq-pink-btn w-full py-2.5">
                 {t.upgrade}<ArrowRight className="w-4 h-4" />
               </Link>
             )}
@@ -387,6 +430,24 @@ export default function PricingPage() {
                 <h3 className="text-sm font-semibold mb-1">{c.title}</h3>
                 <p className="text-xs text-slate-500 leading-relaxed">{c.desc}</p>
               </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mb-10">
+          <h2 className="text-center text-sm font-semibold mb-6">{t.trustTitle}</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {[
+              { icon: <ShieldCheck className="w-4 h-4" />, title: t.trustMethodology, desc: t.trustMethodologyDesc, href: "/methodology", accent: "text-emerald-400 bg-emerald-500/15" },
+              { icon: <Database className="w-4 h-4" />, title: t.trustValidation, desc: t.trustValidationDesc, href: "/evidence", accent: "text-cyan-400 bg-cyan-500/15" },
+              { icon: <FileDown className="w-4 h-4" />, title: t.trustPrivacy, desc: t.trustPrivacyDesc, href: "/data", accent: "text-violet-400 bg-violet-500/15" },
+              { icon: <Briefcase className="w-4 h-4" />, title: t.trustEvidence, desc: t.trustEvidenceDesc, href: "/enterprise", accent: "text-amber-400 bg-amber-500/15" },
+            ].map((c) => (
+              <Link key={c.title} href={c.href} className="mq-surface rounded-xl p-5 mq-surface-hover">
+                <div className={"mq-icon-tile w-8 h-8 mb-3 " + c.accent}>{c.icon}</div>
+                <h3 className="text-sm font-semibold mb-1">{c.title}</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">{c.desc}</p>
+              </Link>
             ))}
           </div>
         </section>

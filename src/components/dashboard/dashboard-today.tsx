@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ProactiveCoachPanel from "@/components/proactive-coach-panel";
+import CoachCheckinCard from "@/components/dashboard/coach-checkin-card";
 import { useI18n, useLang } from "@/lib/i18n";
 import { dashboardEn, dashboardJa, dashboardZh } from "@/lib/dashboard-strings";
 import { COURSE_TITLE_JA } from "@/lib/courses-ja";
@@ -162,6 +163,7 @@ export default function DashboardToday({ data, now }: { data: OverviewData; now:
       </div>
       <div className="lg:col-span-2">
         <ProactiveCoachPanel />
+        <CoachCheckinCard />
       </div>
     </section>
   );

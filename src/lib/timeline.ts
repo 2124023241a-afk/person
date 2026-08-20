@@ -1,6 +1,6 @@
 export interface TimelineEvent {
   id: string;
-  type: "assessment" | "goal" | "course" | "lesson" | "review" | "portfolio" | "share";
+  type: "assessment" | "goal" | "course" | "lesson" | "review" | "portfolio" | "share" | "coach-report";
   at: string;
   titleEn: string;
   titleZh: string;

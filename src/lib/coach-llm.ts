@@ -31,6 +31,19 @@ export interface CoachContext {
   history: CoachHistoryMessage[];
   plan: CoachPlanContext | null;
   lastReview: CoachReviewContext | null;
+  weeklyReports?: Array<{
+    weekStart: string;
+    summaryEn: string;
+    summaryZh: string;
+    focusEn: string;
+    focusZh: string;
+    activeDays: number;
+    goalsDone: number;
+    lessonsDone: number;
+    coursesDone: number;
+    planDone: number;
+    planTotal: number;
+  }>;
   completion: number;
   streak: number;
   strengths: string[];
@@ -191,6 +204,7 @@ export function buildCoachPrompt(context: CoachContext): { system: string; user:
     history,
     plan,
     lastReview,
+    weeklyReports,
   } = context;
 
   const data = {
@@ -245,6 +259,19 @@ export function buildCoachPrompt(context: CoachContext): { system: string; user:
           daysSince: lastReview.daysSince,
         }
       : null,
+    weeklyReportMemory: (weeklyReports || []).slice(0, 3).map((report) => ({
+      weekStart: report.weekStart,
+      summaryEn: report.summaryEn,
+      summaryZh: report.summaryZh,
+      focusEn: report.focusEn,
+      focusZh: report.focusZh,
+      activeDays: report.activeDays,
+      goalsDone: report.goalsDone,
+      lessonsDone: report.lessonsDone,
+      coursesDone: report.coursesDone,
+      planDone: report.planDone,
+      planTotal: report.planTotal,
+    })),
   };
 
   return {

@@ -33,6 +33,7 @@ const ja: typeof zh = {
 function InsightIcon({ type }: { type: string }) {
   if (type === "next-assessment") return <Compass className="w-4 h-4" />;
   if (type === "weekly-review") return <CheckCircle2 className="w-4 h-4" />;
+  if (type === "weekly-report") return <Sparkles className="w-4 h-4" />;
   if (type === "set-goal") return <Target className="w-4 h-4" />;
   if (type === "continue-course") return <BookOpen className="w-4 h-4" />;
   return <Flame className="w-4 h-4" />;

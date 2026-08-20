@@ -20,6 +20,9 @@ function mapUser(r: Row | undefined): UserRecord | null {
     stripeCustomerId: r.stripeCustomerId ? String(r.stripeCustomerId) : null,
     stripeSubscriptionId: r.stripeSubscriptionId ? String(r.stripeSubscriptionId) : null,
     stripeStatus: r.stripeStatus ? String(r.stripeStatus) : null,
+    creemCustomerId: r.creemCustomerId ? String(r.creemCustomerId) : null,
+    creemSubscriptionId: r.creemSubscriptionId ? String(r.creemSubscriptionId) : null,
+    creemStatus: r.creemStatus ? String(r.creemStatus) : null,
     referralCode: r.referralCode ? String(r.referralCode) : null,
     referredBy: r.referredBy ? String(r.referredBy) : null,
     normsOptIn: Boolean(r.normsOptIn) || r.normsOptIn === 1,
@@ -36,6 +39,7 @@ export function createUserRepo() {
   const userById = sqlite.prepare(`SELECT * FROM "User" WHERE id = ?`);
   const userByReferralCode = sqlite.prepare(`SELECT * FROM "User" WHERE referralCode = ?`);
   const userByStripeCustomer = sqlite.prepare(`SELECT * FROM "User" WHERE stripeCustomerId = ?`);
+  const userByCreemCustomer = sqlite.prepare(`SELECT * FROM "User" WHERE creemCustomerId = ?`);
   const userSetReferralCode = sqlite.prepare(`UPDATE "User" SET referralCode = ?, updatedAt = ? WHERE id = ?`);
   const userReferralCount = sqlite.prepare(`SELECT COUNT(*) AS c FROM "User" WHERE referredBy = ?`);
   const userSetNormsOptIn = sqlite.prepare(`UPDATE "User" SET normsOptIn = ?, updatedAt = ? WHERE id = ?`);
@@ -53,6 +57,12 @@ export function createUserRepo() {
   );
   const userSetSubscription = sqlite.prepare(
     `UPDATE "User" SET plan = ?, stripeSubscriptionId = ?, stripeStatus = ?, trialEndsAt = NULL, updatedAt = ? WHERE id = ?`
+  );
+  const userSetCreem = sqlite.prepare(
+    `UPDATE "User" SET creemCustomerId = ?, creemSubscriptionId = ?, creemStatus = ?, updatedAt = ? WHERE id = ?`
+  );
+  const userSetCreemSubscription = sqlite.prepare(
+    `UPDATE "User" SET plan = ?, creemSubscriptionId = ?, creemStatus = ?, trialEndsAt = NULL, updatedAt = ? WHERE id = ?`
   );
 
   return {
@@ -78,6 +88,9 @@ export function createUserRepo() {
     findByStripeCustomer(customerId: string) {
       return mapUser(userByStripeCustomer.get(customerId) as Row | undefined);
     },
+    findByCreemCustomer(customerId: string) {
+      return mapUser(userByCreemCustomer.get(customerId) as Row | undefined);
+    },
     list() {
       return (userList.all() as Row[]).map((row) => mapUser(row)).filter((u): u is UserRecord => Boolean(u));
     },
@@ -96,6 +109,9 @@ export function createUserRepo() {
         stripeCustomerId: null,
         stripeSubscriptionId: null,
         stripeStatus: null,
+        creemCustomerId: null,
+        creemSubscriptionId: null,
+        creemStatus: null,
         referralCode,
         referredBy: user.referredBy || null,
         normsOptIn: false,
@@ -131,6 +147,12 @@ export function createUserRepo() {
     },
     setSubscription(userId: string, plan: "free" | "pro", subscriptionId: string | null, status: string | null) {
       userSetSubscription.run(plan, subscriptionId, status, new Date().toISOString(), userId);
+    },
+    setCreem(userId: string, customerId: string | null, subscriptionId: string | null, status: string | null) {
+      userSetCreem.run(customerId, subscriptionId, status, new Date().toISOString(), userId);
+    },
+    setCreemSubscription(userId: string, plan: "free" | "pro", subscriptionId: string | null, status: string | null) {
+      userSetCreemSubscription.run(plan, subscriptionId, status, new Date().toISOString(), userId);
     },
     remove(userId: string) {
       transaction(() => {

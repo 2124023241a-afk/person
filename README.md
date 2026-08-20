@@ -11,6 +11,7 @@ For PostgreSQL migration, cloud deployment, and backup/recovery guidance, see [d
 For directory conventions and how to add new modules cleanly, see [docs/CODE-STRUCTURE.md](./docs/CODE-STRUCTURE.md).
 
 产品定位、功能范围、用户旅程、指标与路线图见 [docs/PRD.md](./docs/PRD.md)。
+面向欧美用户、由一人独立开发执行的 30 天上线计划见 [docs/LAUNCH-30DAY.md](./docs/LAUNCH-30DAY.md)。
 
 ## Quick start (Windows)
 
@@ -98,7 +99,7 @@ npm run test:ui
 - **Critical Thinking Assessment:** a Watson-Glaser-style objective module with 12 items across assumptions, deductions, inferences, and argument evaluation, reported as a per-subtest profile with improvement advice.
 - **Workplace Behavior Style (DISC):** a 24-pair forced-choice module covering Dominance, Influence, Steadiness, and Conscientiousness, with a dominant style, secondary style, balance score, and collaboration advice.
 - **Fun mini-tests:** Chronotype Profile (morning / intermediate / evening), Brain Dominance Style (left / right / balanced), and Sensory Learning Style (visual / auditory / kinesthetic / mixed) are light, shareable self-knowledge modules with honest "playful, not diagnostic" framing.
-- **Trust & compliance:** `/privacy`, `/terms`, and `/data` explain local-first storage, export, deletion, and how data is used; links are present on landing, login, register, pricing, and app headers.
+- **Trust & compliance:** `/privacy`, `/terms`, and `/data` explain local-first storage, export, deletion, GDPR/CCPA rights, and how data is used; links are present on landing, login, register, pricing, and app headers. Operational details and subprocessors live in `docs/compliance/privacy-ops.md`.
 - **Operations:** server and request errors are appended to `logs/app.log`; the watchdog logs restarts and automatically creates a weekly database backup.
 - **Localization:** integrated and mainline report long-form prose, recommendations, quality warnings, methodology panels, and assessment intros render in Japanese; all page dictionaries are audited by `scripts/check-translations.mjs` and covered by `npm test`; course titles now display in Japanese; the global font stack includes PingFang SC, Microsoft YaHei, Noto Sans CJK, and Japanese system fonts with optimized rendering.
 - **Trackable process:** lifestyle history shows trend curves for energy and all four dimensions, retakes automatically compare against the previous result, and key reports (integrated, resilience, lifestyle) open with an executive summary.
@@ -123,6 +124,7 @@ npm run test:ui
 - **Goal-driven journey:** users choose a career goal and the dashboard organizes fit, evidence coverage, and next steps around it; `/goal` offers the full role catalog.
 - **Cognitive Profile:** `/report/cognition` combines six objective modules into six cognitive dimensions with radar visualization, trends, percentiles, confidence ranges, and next actions.
 - **Evidence chain:** enterprise share pages link objective tasks, portfolio, completed courses, lessons, reviews, and streak into a traceable evidence chain.
+- **Recruiter team workbench:** `/enterprise/team` lets employers paste several candidate share links to build a local-first team report with average fit, role distribution, cumulative evidence, candidate list, CSV export, and print support.
 - **Actionable reports:** core reports now include a reusable action panel with level interpretation, work meaning, and one-click add-to-goal actions.
 - **Playful growth layer:** the dashboard surfaces ability titles and earned badges, a daily brain fact, and a one-minute retake challenge to keep growth feeling rewarding.
 - **Jungian Cognitive Functions:** a 40-item trilingual assessment measures eight Jungian functions and reports dominant, auxiliary, and blind-spot functions with radar visualization and next actions.
@@ -162,13 +164,23 @@ npm run db:plan you@example.com pro
 ```
 
 - Optional self-service activation code: set `PRO_ACTIVATION_KEY` in the environment. The pricing page then accepts that code and upgrades the logged-in user to Pro.
-- Optional Stripe billing: set `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, and `STRIPE_WEBHOOK_SECRET` to accept real Pro subscriptions through Checkout. Webhooks keep the local plan in sync, and subscribed users can manage or cancel from the pricing page via the Stripe Customer Portal.
+- Optional Creem billing (personal stage): set `CREEM_API_KEY`,
+  `CREEM_WEBHOOK_SECRET`, `CREEM_CHECKOUT_PRO`, and optionally
+  `CREEM_REPORT_CHECKOUT_URL`; register the webhook at `/api/webhooks/creem`.
+  Creem takes priority over Stripe and pays out to mainland personal or business
+  accounts.
+- Optional Stripe billing (company stage): set `STRIPE_SECRET_KEY`,
+  `STRIPE_PRICE_ID`, and `STRIPE_WEBHOOK_SECRET` to accept real Pro
+  subscriptions through Checkout. Webhooks keep the local plan in sync, and
+  subscribed users can manage or cancel from the pricing page via the Stripe
+  Customer Portal.
 
 ## Production deployment
 
 - `Dockerfile` and `docker-compose.yml` ship a production build that runs on port 3005.
 - Set `DB_PATH=/app/data/dev.db` in Docker so SQLite data persists in the `mindquest-data` volume.
-- Copy `.env.example` to `.env` and fill in `AUTH_SECRET`, Stripe keys, and moderator emails before starting.
+- Copy `.env.example` to `.env` and fill in `AUTH_SECRET`, Creem or Stripe keys,
+  and moderator emails before starting.
 
 ```bash
 cp .env.example .env

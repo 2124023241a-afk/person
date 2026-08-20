@@ -9,7 +9,7 @@ export interface AssessmentRow {
 }
 
 export interface OverviewData {
-  user: { name: string; email: string; plan: "free" | "pro"; isTrial?: boolean; trialEndsAt?: string | null; stripeStatus?: string | null };
+  user: { name: string; email: string; plan: "free" | "pro"; isTrial?: boolean; trialEndsAt?: string | null; stripeStatus?: string | null; creemStatus?: string | null };
   goal: { roleKey: string; nameEn: string; nameZh: string; fitScore: number | null; coverage: number } | null;
   badges: {
     badges: Array<{ key: string; labelEn: string; labelZh: string; labelJa: string; icon: string; earned: boolean }>;

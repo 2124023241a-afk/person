@@ -1,4 +1,4 @@
-import { db } from "./db";
+import { db } from "./db.ts";
 import type { IntegratedInput } from "./integrated";
 
 // Builds the latest-result input shared by integrated, job-fit, and share reports.

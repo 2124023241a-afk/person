@@ -1,4 +1,11 @@
 export const dashboardZh = {
+  quickStartTitle: "你的第一个 5 分钟",
+  quickStartDesc: "完成一项简短测评，查看第一份报告，并开启连续成长。",
+  quickStartStep1: "完成 Big Five",
+  quickStartStep2: "查看报告",
+  quickStartStep3: "开启连续记录",
+  quickStartCta: "5 分钟开始",
+  quickSample: "预览示例报告",
   loadError: "无法加载你的档案",
   retry: "重试",
   greeting: "欢迎回来，{name}",
@@ -114,6 +121,13 @@ export const dashboardZh = {
 };
 
 export const dashboardEn: typeof dashboardZh = {
+  quickStartTitle: "Your First 5 Minutes",
+  quickStartDesc: "Take one short assessment, see your first report, and start a growth streak.",
+  quickStartStep1: "Take Big Five",
+  quickStartStep2: "See your report",
+  quickStartStep3: "Start your streak",
+  quickStartCta: "Start in 5 minutes",
+  quickSample: "Preview a sample report",
   loadError: "Unable to load your profile",
   retry: "Retry",
   greeting: "Welcome back, {name}",
@@ -229,6 +243,13 @@ export const dashboardEn: typeof dashboardZh = {
 };
 
 export const dashboardJa: typeof dashboardZh = {
+  quickStartTitle: "最初の5分",
+  quickStartDesc: "短いテストを1つ受け、最初のレポートを確認し、成長の連続記録を始めます。",
+  quickStartStep1: "Big Fiveを受ける",
+  quickStartStep2: "レポートを見る",
+  quickStartStep3: "連続記録を始める",
+  quickStartCta: "5分で始める",
+  quickSample: "サンプルレポートを確認",
   loadError: "プロフィールを読み込めませんでした",
   retry: "再試行",
   greeting: "おかえりなさい、{name}",

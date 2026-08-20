@@ -5,6 +5,7 @@ import { buildIntegratedInput } from "@/lib/report-input";
 import { computeJobFit } from "@/lib/job-fit";
 import { buildProactiveInsights } from "@/lib/proactive-coach";
 import { getCharacterStrengthsInsights } from "@/lib/character-strengths-report";
+import { weekStartKey } from "@/lib/week";
 import { NextResponse } from "next/server";
 
 const NEXT_LABELS: Record<string, { labelEn: string; labelZh: string }> = {
@@ -49,6 +50,7 @@ export async function GET() {
     signatureStrength: signatureStrength
       ? { labelEn: signatureStrength.labelEn, labelZh: signatureStrength.labelZh, labelJa: signatureStrength.labelJa }
       : null,
+    weeklyReportReady: Boolean(db.coachWeeklyReports.find(session.id, weekStartKey())),
   });
 
   return NextResponse.json({ insights });

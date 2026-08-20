@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Check, Crown } from "lucide-react";
 import SampleRadar from "@/components/sample-radar";
 import AssessmentInfoSection from "@/components/assessment-info-section";
 import { LangToggle, useI18n, useLang } from "@/lib/i18n";
@@ -29,6 +30,15 @@ const radarData = [
 ];
 
 const zh = {
+  storeCta: "单次购买",
+  proTitle: "你的 Pro 报告还会加入",
+  proItems: [
+    "六项测评综合画像与行动方案",
+    "带周报与趋势的教练记忆",
+    "职业差距分析与角色对比",
+    "面向企业的证据链与作品集",
+  ],
+  pricingCta: "查看 Pro 方案",
   pricing: "会员方案",
   register: "免费开始测评",
   sampleBadge: "示例报告 · 演示数据，非真实测评结果",
@@ -53,6 +63,15 @@ const zh = {
 };
 
 const en: typeof zh = {
+  storeCta: "Buy once",
+  proTitle: "Your Pro report adds",
+  proItems: [
+    "Integrated six-assessment profile and action plan",
+    "AI Coach memory with weekly reports and trends",
+    "Career gap analysis and role comparison",
+    "Employer-ready evidence chain and portfolio",
+  ],
+  pricingCta: "See Pro plans",
   pricing: "Membership",
   register: "Start Free Assessment",
   sampleBadge: "Sample report · Demo data, not a real assessment result",
@@ -77,6 +96,15 @@ const en: typeof zh = {
 };
 
 const ja: typeof zh = {
+  storeCta: "一度購入",
+  proTitle: "Proレポートで追加される内容",
+  proItems: [
+    "6つのテストを統合したプロフィールと行動計画",
+    "週次レポートとトレンドを持つAIコーチの記憶",
+    "キャリアギャップ分析とロール比較",
+    "企業向け証拠チェーンとポートフォリオ",
+  ],
+  pricingCta: "Proプランを見る",
   pricing: "メンバーシップ",
   register: "無料で評価を始める",
   sampleBadge: "サンプルレポート · デモデータであり、実際の評価結果ではありません",
@@ -219,11 +247,28 @@ export default function ReportPreview() {
 
         <AssessmentInfoSection info={BIG_FIVE_INFO} />
 
+        <section className="mb-10">
+          <div className="flex items-center gap-2 mb-4">
+            <Crown className="w-4 h-4 text-pink-400" />
+            <h2 className="text-sm font-semibold">{t.proTitle}</h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {t.proItems.map((item) => (
+              <div key={item} className="flex items-start gap-2.5 rounded-lg border border-pink-500/20 bg-pink-500/5 px-4 py-3">
+                <Check className="w-4 h-4 text-pink-400 mt-0.5 shrink-0" />
+                <p className="text-xs text-slate-300 leading-relaxed">{item}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-8 text-center mb-10">
           <h2 className="text-lg font-semibold mb-2">{t.ctaTitle}</h2>
           <p className="text-sm text-slate-400 mb-6 leading-relaxed">{t.ctaDesc}</p>
           <div className="flex gap-3 justify-center">
-            <Link href="/register" className="mq-primary-btn px-6 py-3">{t.ctaPrimary}</Link>
+            <Link href="/register" data-track-event="sample_report_start" className="mq-primary-btn px-6 py-3">{t.ctaPrimary}</Link>
+            <Link href="/report/store" data-track-event="sample_report_store" className="mq-ghost-btn px-6 py-3">{t.storeCta}</Link>
+            <Link href="/pricing" data-track-event="sample_report_pricing" className="mq-ghost-btn px-6 py-3">{t.pricingCta}</Link>
             <Link href="/" className="mq-ghost-btn px-6 py-3">{t.backHome}</Link>
           </div>
         </div>

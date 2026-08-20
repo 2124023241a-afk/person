@@ -21,7 +21,21 @@ test("migrations: baseline is recorded exactly once", () => {
   assert.ok(applied.includes("010-portfolio-evidence"));
   assert.ok(applied.includes("011-user-goal"));
   assert.ok(applied.includes("012-jungian-cognitive"));
+  assert.ok(applied.includes("013-course-ratings"));
+  assert.ok(applied.includes("014-course-quiz-results"));
+  assert.ok(applied.includes("015-course-reviews"));
+  assert.ok(applied.includes("016-coach-weekly-reports"));
+  assert.ok(applied.includes("017-report-unlocks"));
+  assert.ok(applied.includes("018-creem-columns"));
+  assert.ok(applied.includes("019-privacy-requests"));
   assert.deepEqual(db.migrations.applied(), applied);
+
+  const userColumns = sqlite.prepare(`PRAGMA table_info("User")`).all().map((column) => column.name);
+  assert.ok(userColumns.includes("creemCustomerId"));
+  assert.ok(userColumns.includes("creemSubscriptionId"));
+  assert.ok(userColumns.includes("creemStatus"));
+  const tables = sqlite.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all().map((table) => table.name);
+  assert.ok(tables.includes("PrivacyRequest"));
 });
 
 test("migrations: new migrations run once and are skipped on later starts", () => {

@@ -17,6 +17,14 @@ import {
 } from "lucide-react";
 
 const zh = {
+  roadmapTitle: "验证路线图",
+  roadmapDesc: "下面这些是接下来会持续公开、随数据增长而更新的信任资产。",
+  roadmapItems: [
+    "为核心测评募集 1,000+ 份样本",
+    "发布重测信度与置信区间",
+    "向研究机构开放研究者预览",
+    "把常模贡献转化为公开百分位区间",
+  ],
   back: "返回",
   badge: "公开证据 · 实时统计",
   title: "MindQuest 平台证据",
@@ -52,6 +60,14 @@ const zh = {
 };
 
 const en: typeof zh = {
+  roadmapTitle: "Validation Roadmap",
+  roadmapDesc: "These trust assets will keep growing and stay public as more data accumulates.",
+  roadmapItems: [
+    "Recruit 1,000+ samples per core assessment",
+    "Publish retest reliability and confidence intervals",
+    "Open a researcher preview for university collaboration",
+    "Turn norm contributions into public percentile bands",
+  ],
   back: "Back",
   badge: "Public evidence · Live stats",
   title: "MindQuest Platform Evidence",
@@ -87,6 +103,14 @@ const en: typeof zh = {
 };
 
 const ja: typeof zh = {
+  roadmapTitle: "検証ロードマップ",
+  roadmapDesc: "データが増えるにつれて継続的に公開される信頼資産です。",
+  roadmapItems: [
+    "主要テストごとに1,000件以上のサンプルを収集",
+    "再テスト信頼性と信頼区間を公開",
+    "大学連携のための研究者プレビューを開設",
+    "ノーム貢献を公開パーセンタイル帯に変換",
+  ],
   back: "戻る",
   badge: "公開エビデンス · リアルタイム統計",
   title: "MindQuest プラットフォームのエビデンス",
@@ -190,6 +214,19 @@ export default function EvidencePage() {
                 <div className={"w-9 h-9 rounded-lg flex items-center justify-center mb-3 " + card.accent}>{card.icon}</div>
                 <h3 className="text-sm font-semibold mb-2">{card.title}</h3>
                 <p className="text-xs text-slate-400 leading-relaxed">{card.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mb-10">
+          <h2 className="text-lg font-semibold mb-2">{t.roadmapTitle}</h2>
+          <p className="text-xs text-slate-500 mb-5">{t.roadmapDesc}</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {t.roadmapItems.map((item, i) => (
+              <div key={item} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3.5">
+                <span className="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-xs font-semibold mq-numeral shrink-0">{i + 1}</span>
+                <p className="text-xs text-slate-300 leading-relaxed">{item}</p>
               </div>
             ))}
           </div>

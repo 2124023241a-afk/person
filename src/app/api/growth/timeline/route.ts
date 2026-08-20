@@ -68,6 +68,16 @@ export async function GET() {
       titleJa: "週次振り返り",
     });
   }
+  for (const report of db.coachWeeklyReports.list(session.id)) {
+    events.push({
+      id: `coach-report-${report.id}`,
+      type: "coach-report",
+      at: report.updatedAt,
+      titleEn: `Coach weekly report: ${report.weekStart}`,
+      titleZh: `教练周报：${report.weekStart}`,
+      titleJa: `コーチ週次レポート：${report.weekStart}`,
+    });
+  }
   for (const item of db.portfolio.list(session.id)) {
     events.push({
       id: `portfolio-${item.id}`,

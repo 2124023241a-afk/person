@@ -53,6 +53,7 @@ export const integratedZh = {
   lockedTitle: "Pro 专属：完整行动建议",
   lockedDesc: "升级 Pro 后解锁完整行动清单、30 天成长计划、延伸资源与职业方向建议。",
   upgradeCta: "查看 Pro 方案",
+  subscriptionCta: "订阅 Pro",
   growthTitle: "30 天成长计划",
   growthSub: "把综合建议拆成四周可执行的行动计划，每周一个明确重点。",
 };
@@ -112,6 +113,7 @@ export const integratedEn: typeof integratedZh = {
   lockedTitle: "Pro: Full Action Plan",
   lockedDesc: "Upgrade to Pro to unlock the complete action list, 30-day growth plan, resources, and career direction advice.",
   upgradeCta: "View Pro plans",
+  subscriptionCta: "Subscribe to Pro",
   growthTitle: "30-Day Growth Plan",
   growthSub: "Four weekly action blocks built from your integrated results, with one clear focus each week.",
 };

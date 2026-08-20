@@ -126,6 +126,7 @@ const TYPE_ICON: Record<string, React.ReactNode> = {
   review: <TrendingUp className="w-3.5 h-3.5" />,
   portfolio: <FolderKanban className="w-3.5 h-3.5" />,
   share: <Briefcase className="w-3.5 h-3.5" />,
+  "coach-report": <Sparkles className="w-3.5 h-3.5" />,
 };
 
 const TYPE_COLOR: Record<string, string> = {
@@ -136,6 +137,7 @@ const TYPE_COLOR: Record<string, string> = {
   review: "text-amber-400 bg-amber-500/10 border-amber-500/20",
   portfolio: "text-teal-400 bg-teal-500/10 border-teal-500/20",
   share: "text-violet-400 bg-violet-500/10 border-violet-500/20",
+  "coach-report": "text-fuchsia-400 bg-fuchsia-500/10 border-fuchsia-500/20",
 };
 
 export default function TimelinePage() {
