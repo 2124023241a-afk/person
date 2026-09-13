@@ -1,3 +1,11 @@
+export interface TeamTraitInsight {
+  key: string;
+  labelEn: string;
+  labelZh: string;
+  labelJa: string;
+  score: number;
+}
+
 export interface TeamRoleFit {
   roleKey: string;
   nameEn: string;
@@ -5,6 +13,8 @@ export interface TeamRoleFit {
   nameJa: string;
   fitScore: number;
   coverage: number;
+  strengths?: TeamTraitInsight[];
+  gaps?: TeamTraitInsight[];
 }
 
 export interface TeamEvidence {
@@ -161,7 +171,168 @@ function csvCell(value: string | number): string {
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-export function teamToCsv(profiles: TeamCandidateProfile[]): string {
+export type TeamSortKey = "fit" | "credibility" | "evidence" | "recent" | "name";
+
+export interface TeamRoleOption {
+  roleKey: string;
+  nameEn: string;
+  nameZh: string;
+  nameJa: string;
+  candidateCount: number;
+}
+
+export interface TeamScreening {
+  focusRoleKey: string | null;
+  sortBy: TeamSortKey;
+  shortlistedOnly: boolean;
+  shortlisted: readonly string[];
+}
+
+export interface TeamFocusSummary {
+  roleKey: string;
+  nameEn: string;
+  nameZh: string;
+  nameJa: string;
+  candidateCount: number;
+  averageFit: number;
+  bestFit: number;
+  bestName: string;
+  commonGaps: TeamTraitInsight[];
+}
+
+export interface TeamCsvOptions {
+  shortlisted?: readonly string[];
+}
+
+export function candidateFitForRole(candidate: TeamCandidateProfile, roleKey: string | null): TeamRoleFit | null {
+  if (!roleKey) return candidate.topRole;
+  return candidate.roles.find((role) => role.roleKey === roleKey) ?? null;
+}
+
+export function candidateEvidenceTotal(candidate: TeamCandidateProfile): number {
+  const evidence = candidate.evidenceChain;
+  return evidence.objectiveTasks + evidence.portfolioItems + evidence.coursesDone + evidence.lessonsDone + evidence.reviews;
+}
+
+function roleFitScore(candidate: TeamCandidateProfile, focusRoleKey: string | null): number {
+  return candidateFitForRole(candidate, focusRoleKey)?.fitScore ?? -1;
+}
+
+function compareName(a: TeamCandidateProfile, b: TeamCandidateProfile): number {
+  return a.name.localeCompare(b.name, "en", { sensitivity: "base" });
+}
+
+export function listTeamRoles(candidates: readonly TeamCandidateProfile[]): TeamRoleOption[] {
+  const roles = new Map<string, TeamRoleOption>();
+  for (const candidate of candidates) {
+    for (const role of candidate.roles) {
+      const existing = roles.get(role.roleKey);
+      if (existing) {
+        existing.candidateCount += 1;
+      } else {
+        roles.set(role.roleKey, {
+          roleKey: role.roleKey,
+          nameEn: role.nameEn,
+          nameZh: role.nameZh,
+          nameJa: role.nameJa,
+          candidateCount: 1,
+        });
+      }
+    }
+  }
+  return [...roles.values()].sort(
+    (a, b) => b.candidateCount - a.candidateCount || a.nameEn.localeCompare(b.nameEn, "en")
+  );
+}
+
+export function screenTeamCandidates(
+  candidates: readonly TeamCandidateProfile[],
+  screening: TeamScreening
+): TeamCandidateProfile[] {
+  const shortlisted = new Set(screening.shortlisted);
+  const visible = candidates.filter((candidate) => {
+    if (screening.focusRoleKey && !candidate.roles.some((role) => role.roleKey === screening.focusRoleKey)) {
+      return false;
+    }
+    if (screening.shortlistedOnly && !shortlisted.has(candidate.token)) return false;
+    return true;
+  });
+
+  const list = [...visible];
+  list.sort((a, b) => {
+    switch (screening.sortBy) {
+      case "credibility":
+        return (
+          b.credibility - a.credibility ||
+          roleFitScore(b, screening.focusRoleKey) - roleFitScore(a, screening.focusRoleKey) ||
+          compareName(a, b)
+        );
+      case "evidence":
+        return (
+          candidateEvidenceTotal(b) - candidateEvidenceTotal(a) ||
+          roleFitScore(b, screening.focusRoleKey) - roleFitScore(a, screening.focusRoleKey) ||
+          compareName(a, b)
+        );
+      case "recent":
+        return (b.sharedAt || "").localeCompare(a.sharedAt || "") || compareName(a, b);
+      case "name":
+        return compareName(a, b);
+      case "fit":
+      default:
+        return (
+          roleFitScore(b, screening.focusRoleKey) - roleFitScore(a, screening.focusRoleKey) ||
+          b.credibility - a.credibility ||
+          compareName(a, b)
+        );
+    }
+  });
+  return list;
+}
+
+export function buildFocusSummary(
+  candidates: readonly TeamCandidateProfile[],
+  focusRoleKey: string | null
+): TeamFocusSummary | null {
+  if (!focusRoleKey) return null;
+  const matches = candidates
+    .map((candidate) => ({ candidate, role: candidate.roles.find((role) => role.roleKey === focusRoleKey) }))
+    .filter((entry): entry is { candidate: TeamCandidateProfile; role: TeamRoleFit } => Boolean(entry.role));
+  if (matches.length === 0) return null;
+
+  const averageFit = round1(matches.reduce((sum, entry) => sum + entry.role.fitScore, 0) / matches.length);
+  let best = matches[0];
+  for (const entry of matches) {
+    if (entry.role.fitScore > best.role.fitScore) best = entry;
+  }
+
+  const gapCounts = new Map<string, { insight: TeamTraitInsight; count: number }>();
+  for (const entry of matches) {
+    for (const gap of entry.role.gaps ?? []) {
+      const existing = gapCounts.get(gap.key);
+      if (existing) existing.count += 1;
+      else gapCounts.set(gap.key, { insight: gap, count: 1 });
+    }
+  }
+  const commonGaps = [...gapCounts.values()]
+    .sort((a, b) => b.count - a.count || a.insight.score - b.insight.score)
+    .slice(0, 3)
+    .map((entry) => entry.insight);
+
+  return {
+    roleKey: focusRoleKey,
+    nameEn: best.role.nameEn,
+    nameZh: best.role.nameZh,
+    nameJa: best.role.nameJa,
+    candidateCount: matches.length,
+    averageFit,
+    bestFit: best.role.fitScore,
+    bestName: best.candidate.name,
+    commonGaps,
+  };
+}
+
+export function teamToCsv(profiles: TeamCandidateProfile[], options: TeamCsvOptions = {}): string {
+  const shortlisted = new Set(options.shortlisted ?? []);
   const header = [
     "token",
     "name",
@@ -179,6 +350,7 @@ export function teamToCsv(profiles: TeamCandidateProfile[]): string {
     "lessonsDone",
     "reviews",
     "streak",
+    "shortlisted",
   ];
   const rows = profiles.map((p) => [
     p.token,
@@ -197,6 +369,7 @@ export function teamToCsv(profiles: TeamCandidateProfile[]): string {
     p.evidenceChain.lessonsDone,
     p.evidenceChain.reviews,
     p.evidenceChain.streak,
+    shortlisted.has(p.token) ? "yes" : "no",
   ]);
   return [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\n");
 }

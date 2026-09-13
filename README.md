@@ -125,6 +125,7 @@ npm run test:ui
 - **Cognitive Profile:** `/report/cognition` combines six objective modules into six cognitive dimensions with radar visualization, trends, percentiles, confidence ranges, and next actions.
 - **Evidence chain:** enterprise share pages link objective tasks, portfolio, completed courses, lessons, reviews, and streak into a traceable evidence chain.
 - **Recruiter team workbench:** `/enterprise/team` lets employers paste several candidate share links to build a local-first team report with average fit, role distribution, cumulative evidence, candidate list, CSV export, and print support.
+- **Candidate screening:** the team workbench can focus on a target role, rank candidates by fit, credibility, evidence, recency, or name, keep a persistent shortlist, surface the common gaps for the focus role, and export the screened view to CSV.
 - **Actionable reports:** core reports now include a reusable action panel with level interpretation, work meaning, and one-click add-to-goal actions.
 - **Playful growth layer:** the dashboard surfaces ability titles and earned badges, a daily brain fact, and a one-minute retake challenge to keep growth feeling rewarding.
 - **Jungian Cognitive Functions:** a 40-item trilingual assessment measures eight Jungian functions and reports dominant, auxiliary, and blind-spot functions with radar visualization and next actions.
