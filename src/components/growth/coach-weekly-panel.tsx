@@ -185,7 +185,7 @@ export default function CoachWeeklyPanel() {
       {current && (
         <>
           <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-500 mt-3 mb-4">
-            <span className="inline-flex items-center gap-1"><CalendarRange className="w-3 h-3 text-amber-400" />{t.weekOf} 路 {weekLabel(current.weekStart, lang)}</span>
+            <span className="inline-flex items-center gap-1"><CalendarRange className="w-3 h-3 text-amber-400" />{t.weekOf} · {weekLabel(current.weekStart, lang)}</span>
             <span className="inline-flex items-center gap-1"><History className="w-3 h-3 text-slate-500" />{t.updated} {new Date(current.updatedAt).toLocaleDateString(lang === "zh" ? "zh-CN" : lang === "ja" ? "ja-JP" : "en-US")}</span>
           </div>
 
@@ -230,7 +230,7 @@ export default function CoachWeeklyPanel() {
                   <div key={report.id} className="rounded-lg border border-white/10 bg-white/[0.02] p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                       <p className="text-[10px] text-amber-400">{weekLabel(report.weekStart, lang)}</p>
-                      <p className="text-[10px] text-slate-500">{report.stats.activeDays} {t.statsActiveDays} 路 {report.stats.goalsDone} {t.statsGoals} 路 {report.stats.lessonsDone} {t.statsLessons}</p>
+                      <p className="text-[10px] text-slate-500">{report.stats.activeDays} {t.statsActiveDays} · {report.stats.goalsDone} {t.statsGoals} · {report.stats.lessonsDone} {t.statsLessons}</p>
                     </div>
                     <p className="text-xs text-slate-400 leading-relaxed break-words"><Localized value={report.content.summary} lang={lang} /></p>
                   </div>

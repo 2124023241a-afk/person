@@ -164,7 +164,7 @@ export const MBTI_INFO: AssessmentInfo = {
 export const RESILIENCE_INFO: AssessmentInfo = {
   key: "resilience",
   name: "Growth & Resilience Profile",
-  subtitle: "Mindset 路 Learning 路 Recovery 路 Persistence",
+  subtitle: "Mindset · Learning · Recovery · Persistence",
   framework: "Growth mindset (Dweck), learning agility, psychological resilience, and grit/perseverance research (Duckworth)",
   items: "30 original items: 28 scored (7 per dimension) plus 2 embedded attention checks, 5-point agreement scale with reverse-scored items.",
   scoring: "Each dimension is the average of its items (1-5), displayed as a 0-100 score. Response quality is checked for attention, response variance, and contradictions between reversed items.",
@@ -186,7 +186,7 @@ export const RESILIENCE_INFO: AssessmentInfo = {
 export const LIFESTYLE_INFO: AssessmentInfo = {
   key: "lifestyle",
   name: "Energy & Lifestyle Profile",
-  subtitle: "Sleep 路 Activity 路 Recovery 路 Load",
+  subtitle: "Sleep · Activity · Recovery · Load",
   framework: "Energy management and lifestyle medicine: sleep duration recommendations (National Sleep Foundation), WHO physical activity guidelines (MET-minutes), recovery science, and workload sustainability.",
   items: "15 quantitative inputs covering sleep, physical activity, sedentary time, recovery habits, stress days, work hours, and screen time.",
   scoring: "Sleep, activity, recovery, and load are each scored 0-100 against public reference standards (7-9 hours of sleep, ~600 MET-minutes per week, WHO movement guidelines, sustainable workload); the Energy Index is a weighted combination of the four.",
@@ -207,7 +207,7 @@ export const LIFESTYLE_INFO: AssessmentInfo = {
 export const FINANCIAL_INFO: AssessmentInfo = {
   key: "financial",
   name: "Financial Health Profile",
-  subtitle: "Buffer 路 Cashflow 路 Protection 路 Progress",
+  subtitle: "Buffer · Cashflow · Protection · Progress",
   framework: "Financial-health benchmarks for emergency reserves, cashflow sustainability, protection coverage, and long-term wealth-building behavior",
   items: "12 quantitative inputs covering emergency savings, savings rate, debt-to-income, monthly surplus, income stability, budgeting, insurance, contingency planning, financial stress, diversification, long-term planning, and retirement planning.",
   scoring: "Each dimension is scored 0-100 against common financial-health reference ranges (for example 3-6 months of emergency savings, a 20% savings rate, and a debt-to-income ratio below 50%). The Financial Health Index is a weighted combination of the four dimensions. Response quality is checked for response variance and range.",
@@ -228,7 +228,7 @@ export const FINANCIAL_INFO: AssessmentInfo = {
 export const DECISION_INFO: AssessmentInfo = {
   key: "decision",
   name: "Decision Calibration & Time Preference",
-  subtitle: "Judgment 路 Calibration 路 Patience",
+  subtitle: "Judgment · Calibration · Patience",
   framework: "Probability calibration research and temporal (delay) discounting models",
   items: "8 general-knowledge questions with 50-100% confidence ratings, plus 7 time-preference choice pairs.",
   scoring: "Accuracy is the percentage of correct answers; calibration uses Brier-score scaling; overconfidence = average confidence minus accuracy; time preference is the share of delayed (patient) choices. Response quality is checked for uniform option selection.",
@@ -293,7 +293,7 @@ export const SJT_INFO: AssessmentInfo = {
   framework: "Situational judgment testing (SJT) used in workplace selection and development",
   items: "6 work scenarios across communication, conflict, execution, collaboration, customer handling, and delegation, each with four response options.",
   scoring: "Each scenario has a best-answer key based on expert consensus for effective workplace behavior. Overall score is the percentage of best answers; domain scores show where choices are strongest. Response quality is checked for uniform option selection.",
-  validity: "SJTs predict workplace behavior better than typical self-report scales because they ask what you would actually do in a concrete situation. Scores reflect current decision tendencies, not fixed traits or knowledge. They are educational and developmental, not a hiring verdict.",
+  validity: "SJTs are designed to assess job-relevant judgment more concretely than typical self-report scales because they ask what you would actually do in a concrete situation. Scores reflect current decision tendencies, not fixed traits or knowledge. They are educational and developmental, not a hiring verdict.",
   limitations: [
     "Best answers are consensus-based for typical work contexts; other responses can still be effective in specific organizations.",
     "Scenarios are short and cannot capture full organizational context.",
@@ -309,7 +309,7 @@ export const SJT_INFO: AssessmentInfo = {
 export const WELLBEING_INFO: AssessmentInfo = {
   key: "wellbeing",
   name: "Stress & Wellbeing Profile",
-  subtitle: "Stress 路 Satisfaction 路 Meaning 路 Emotion",
+  subtitle: "Stress · Satisfaction · Meaning · Emotion",
   framework: "Perceived Stress Scale (PSS) style items, Satisfaction With Life Scale (SWLS) style items, presence-of-meaning items, and positive/negative affect items",
   items: "30 adapted items: 10 stress, 5 life satisfaction, 5 meaning, 10 emotional affect.",
   scoring: "Each dimension is scored 0-100 with raw scores kept for reference. The Wellbeing Index is a weighted combination of stress, satisfaction, meaning, and emotional balance.",
@@ -331,7 +331,7 @@ export const WELLBEING_INFO: AssessmentInfo = {
 export const INTERPERSONAL_INFO: AssessmentInfo = {
   key: "interpersonal",
   name: "Interpersonal & Collaboration Profile",
-  subtitle: "Empathy 路 Conflict style 路 Team fit",
+  subtitle: "Empathy · Conflict style · Team fit",
   framework: "Empathy dimensions (perspective taking, empathic concern, personal distress, fantasy) and conflict-handling modes (competing, collaborating, compromising, avoiding, accommodating)",
   items: "22 adapted items: 12 empathy and 10 conflict-style statements, 5-point agreement scale with reverse-scored items.",
   scoring: "Each empathy dimension and conflict style is the average of its items, shown as a 0-100 score. The dominant conflict style is the highest style score; style balance is the gap between the top two styles.",
@@ -351,7 +351,7 @@ export const INTERPERSONAL_INFO: AssessmentInfo = {
 export const RISK_INFO: AssessmentInfo = {
   key: "risk",
   name: "Multi-Domain Risk Attitude",
-  subtitle: "Financial 路 Health 路 Recreation 路 Social 路 Ethics",
+  subtitle: "Financial · Health · Recreation · Social · Ethics",
   framework: "Domain-specific risk-taking (DOSPERT-style) model: risk attitudes are measured separately across life domains",
   items: "20 adapted likelihood items, 5 per domain across financial, health & safety, recreational, social, and ethical risk.",
   scoring: "Each domain is the average likelihood of engaging, shown as a 0-100 score. Overall risk attitude is the average of the five domains. Response quality is checked for response variance and range.",
@@ -370,7 +370,7 @@ export const RISK_INFO: AssessmentInfo = {
 export const COGNITIVE_LAB_INFO: AssessmentInfo = {
   key: "cognitive-lab",
   name: "Cognitive Lab",
-  subtitle: "Stroop 路 SART 路 Abstract reasoning",
+  subtitle: "Stroop · SART · Abstract reasoning",
   framework: "Executive control (Stroop), sustained attention (SART-style go/no-go), and abstract sequence reasoning",
   items: "12 Stroop trials, 24 SART trials, and 6 abstract reasoning items with response-time capture.",
   scoring: "Stroop score combines accuracy and speed; SART score penalizes commission and omission errors; reasoning score combines accuracy and time. The overall score weights these three tasks.",
@@ -487,7 +487,7 @@ export const N_BACK_INFO: AssessmentInfo = {
 export const PROCESSING_SPEED_INFO: AssessmentInfo = {
   key: "processing-speed",
   name: "Processing Speed & Consistency",
-  subtitle: "Perceptual Speed 路 Response Stability",
+  subtitle: "Perceptual Speed · Response Stability",
   framework: "Perceptual speed and response-consistency paradigms from cognitive-speed research, including digit/symbol cancellation and reaction-time variability methods",
   items: "3 practice trials plus 24 scored trials: a target symbol is shown first, then six symbols appear and the participant decides as fast as possible whether the target is present. Response time is captured for every trial.",
   scoring: "Score combines accuracy (50%), a speed score based on average response time (30%), and consistency based on within-task response-time variability (20%).",
@@ -507,7 +507,7 @@ export const PROCESSING_SPEED_INFO: AssessmentInfo = {
 export const TASK_SWITCHING_INFO: AssessmentInfo = {
   key: "task-switching",
   name: "Task Switching",
-  subtitle: "Cognitive Flexibility 路 Switch Cost",
+  subtitle: "Cognitive Flexibility · Switch Cost",
   framework: "Cued task-switching paradigms (Monsell, 2003; Rogers & Monsell, 1995) that measure the cost of switching between two judgment rules",
   items: "3 practice trials plus 40 scored trials alternating between color-coded parity (odd/even) and magnitude (below/above 5) judgments on single digits, with response time captured for every trial.",
   scoring: "Score combines accuracy (60%), a speed score based on average response time (20%), and switching efficiency based on switch cost (20%). Lower switch cost means more flexible rule shifting.",
@@ -518,7 +518,7 @@ export const TASK_SWITCHING_INFO: AssessmentInfo = {
     "Not suitable for clinical or formal employment decisions on its own.",
   ],
   references: [
-    "Rogers, R. D., & Monsell, S. (1995). Costs of a predictible switch between simple cognitive tasks.",
+    "Rogers, R. D., & Monsell, S. (1995). Costs of a predictable switch between simple cognitive tasks.",
     "Monsell, S. (2003). Task switching.",
   ],
   disclaimer: DISCLAIMER,
@@ -527,7 +527,7 @@ export const TASK_SWITCHING_INFO: AssessmentInfo = {
 export const JUNGIAN_INFO: AssessmentInfo = {
   key: "jungian",
   name: "Jungian Cognitive Functions",
-  subtitle: "Eight functions 路 dominant and blind spot",
+  subtitle: "Eight functions · dominant and blind spot",
   framework: "Jung's model of eight cognitive functions (Ni, Ne, Si, Se, Ti, Te, Fi, Fe) and the introverted/extraverted and perceiving/judging attitude axes",
   items: "40 original self-report items, 5 per function, on a 5-point agreement scale.",
   scoring: "Each function is the average of its items mapped to 0-100. The dominant, auxiliary, and blind-spot functions come from ranking the eight scores; attitude scores average the introverted/extraverted and perceiving/judging groups.",
@@ -693,7 +693,7 @@ export const MBTI_INFO_ZH: AssessmentInfo = {
 export const RESILIENCE_INFO_ZH: AssessmentInfo = {
   key: "resilience",
   name: "成长韧性档案",
-  subtitle: "心态 路 学习 路 恢复 路 坚持",
+  subtitle: "心态 · 学习 · 恢复 · 坚持",
   framework: "成长心态（Dweck）、学习敏捷、心理韧性与坚毅研究（Duckworth）",
   items: "30 道原创自评题（每项维度 7 题）加 2 道注意力校验，5 点同意度量表，含反向计分题。",
   scoring: "每项维度取题目平均分（1-5），换算为 0-100 分展示。系统会校验注意力题、回答方差与反向题一致性。",
@@ -715,7 +715,7 @@ export const RESILIENCE_INFO_ZH: AssessmentInfo = {
 export const LIFESTYLE_INFO_ZH: AssessmentInfo = {
   key: "lifestyle",
   name: "精力与生活方式档案",
-  subtitle: "睡眠 路 活动 路 恢复 路 负荷",
+  subtitle: "睡眠 · 活动 · 恢复 · 负荷",
   framework: "精力管理与生活方式医学：睡眠时长建议（国家睡眠基金会）、WHO 身体活动指南（MET 分钟）、恢复科学与可持续负荷。",
   items: "15 项量化输入，覆盖睡眠、身体活动、久坐时间、恢复习惯、压力天数、工作时长与屏幕时间。",
   scoring: "睡眠、活动、恢复与负荷分别按公开参考标准计为 0-100 分（睡眠 7-9 小时、每周约 600 MET 分钟、WHO 活动指南、可持续负荷）；精力指数为四项加权综合。",
@@ -736,7 +736,7 @@ export const LIFESTYLE_INFO_ZH: AssessmentInfo = {
 export const FINANCIAL_INFO_ZH: AssessmentInfo = {
   key: "financial",
   name: "财务健康画像",
-  subtitle: "应急缓冲 路 现金流 路 保障 路 长期积累",
+  subtitle: "应急缓冲 · 现金流 · 保障 · 长期积累",
   framework: "财务健康基准：应急储备、现金流可持续性、保障覆盖与长期财富积累行为",
   items: "12 项定量输入，覆盖应急储蓄、储蓄率、负债收入比、每月结余、收入稳定性、记账习惯、保险覆盖、应急计划、财务压力、投资分散、长期规划与养老规划。",
   scoring: "每个维度按常见财务健康参考值计为 0-100 分（例如 3-6 个月应急储蓄、20% 储蓄率、负债收入比低于 50%）。财务健康指数为四个维度的加权组合。系统会检查作答方差与范围，提示可能的随意作答。",
@@ -757,7 +757,7 @@ export const FINANCIAL_INFO_ZH: AssessmentInfo = {
 export const DECISION_INFO_ZH: AssessmentInfo = {
   key: "decision",
   name: "决策校准与时间偏好",
-  subtitle: "判断 路 校准 路 耐心",
+  subtitle: "判断 · 校准 · 耐心",
   framework: "概率校准研究与时间折扣（延迟贴现）模型",
   items: "8 道常识题附带 50-100% 自信度评分，另加 7 组时间偏好选择。",
   scoring: "准确率 = 答对比例；校准度基于 Brier 分数换算；过度自信 = 平均自信度 − 准确率；时间偏好 = 选择延迟回报的比例。",
@@ -782,7 +782,7 @@ export const SJT_INFO_ZH: AssessmentInfo = {
   framework: "情境判断测验（SJT），广泛用于职场选拔与发展",
   items: "6 个工作场景，覆盖沟通表达、冲突处理、执行推进、团队协作、客户应对与授权分工，每题 4 个选项。",
   scoring: "每题依据专家共识设定最佳答案，总分 = 最佳答案比例；分领域得分显示你在哪些情境下选择更有效。",
-  validity: "SJT 让受测者选择“实际会怎么做”，比普通自评量表更能预测工作行为。分数反映当前决策倾向，不是固定特质或知识水平，用于成长参考而非招聘裁决。",
+  validity: "SJT 让受测者选择“实际会怎么做”，比普通自评量表更贴近真实工作判断。分数反映当前决策倾向，不是固定特质或知识水平，用于成长参考而非招聘裁决。",
   limitations: [
     "最佳答案基于典型工作情境的专家共识，特定组织可能有更优做法。",
     "情境经过压缩，无法还原完整组织背景。",
@@ -798,7 +798,7 @@ export const SJT_INFO_ZH: AssessmentInfo = {
 export const WELLBEING_INFO_ZH: AssessmentInfo = {
   key: "wellbeing",
   name: "压力与生活质量档案",
-  subtitle: "压力 路 满意 路 意义 路 情绪",
+  subtitle: "压力 · 满意 · 意义 · 情绪",
   framework: "感知压力量表（PSS）、生活满意度量表（SWLS）、意义感量表与正负情绪量表风格的改编条目",
   items: "30 道改编条目：压力 10、生活满意度 5、意义感 5、情绪 10。",
   scoring: "每项维度计 0-100 分并保留原始分；生活质量指数为压力、满意度、意义感与情绪平衡的加权综合。",
@@ -820,7 +820,7 @@ export const WELLBEING_INFO_ZH: AssessmentInfo = {
 export const INTERPERSONAL_INFO_ZH: AssessmentInfo = {
   key: "interpersonal",
   name: "人际与协作档案",
-  subtitle: "共情 路 冲突风格 路 团队适配",
+  subtitle: "共情 · 冲突风格 · 团队适配",
   framework: "共情四维（观点采择、共情关心、个人困扰、想象卷入）与五种冲突处理模式（竞争、协作、折中、回避、迁就）",
   items: "22 道改编条目：共情 12、冲突风格 10，5 点同意度量表，含反向计分。",
   scoring: "每个共情维度与冲突风格取条目平均分，换算为 0-100；主导冲突风格为最高风格分，风格平衡度 = 前两名的差距。",
@@ -840,7 +840,7 @@ export const INTERPERSONAL_INFO_ZH: AssessmentInfo = {
 export const RISK_INFO_ZH: AssessmentInfo = {
   key: "risk",
   name: "多领域风险态度",
-  subtitle: "财务 路 健康 路 休闲 路 社交 路 道德",
+  subtitle: "财务 · 健康 · 休闲 · 社交 · 道德",
   framework: "分领域风险态度模型（DOSPERT 风格）：风险偏好按生活领域分别测量",
   items: "20 道改编可能性题，覆盖财务、健康与安全、休闲冒险、社交、道德五个领域，每领域 5 题。",
   scoring: "每个领域取参与可能性平均分，换算为 0-100；总体风险态度为五个领域的平均值。",
@@ -859,7 +859,7 @@ export const RISK_INFO_ZH: AssessmentInfo = {
 export const COGNITIVE_LAB_INFO_ZH: AssessmentInfo = {
   key: "cognitive-lab",
   name: "认知实验室",
-  subtitle: "Stroop 路 SART 路 抽象推理",
+  subtitle: "Stroop · SART · 抽象推理",
   framework: "执行控制（Stroop）、持续注意（SART 式 go/no-go）与抽象序列推理",
   items: "12 次 Stroop 试次、24 次 SART 试次、6 道抽象推理题，并记录反应时间。",
   scoring: "Stroop 分数综合准确率与速度；SART 对漏报与误报扣分；推理分数综合准确率与用时；总分对三项任务加权。",
@@ -976,7 +976,7 @@ export const N_BACK_INFO_ZH: AssessmentInfo = {
 export const PROCESSING_SPEED_INFO_ZH: AssessmentInfo = {
   key: "processing-speed",
   name: "处理速度与一致性",
-  subtitle: "知觉速度 路 反应稳定性",
+  subtitle: "知觉速度 · 反应稳定性",
   framework: "认知速度研究中的知觉速度与反应一致性范式，包括数字/符号划消与反应时间变异性方法",
   items: "3 轮练习加 24 轮正式：先显示目标符号，再显示六个符号，参与者需要尽快判断目标是否出现；每轮都记录反应时间。",
   scoring: "综合准确率（50%）、基于平均反应时间的速度分（30%）和任务内反应时间一致性的稳定性分（20%）。",
@@ -996,7 +996,7 @@ export const PROCESSING_SPEED_INFO_ZH: AssessmentInfo = {
 export const TASK_SWITCHING_INFO_ZH: AssessmentInfo = {
   key: "task-switching",
   name: "任务切换",
-  subtitle: "认知灵活性 路 切换成本",
+  subtitle: "认知灵活性 · 切换成本",
   framework: "提示式任务切换范式（Monsell, 2003；Rogers & Monsell, 1995），测量两种判断规则之间切换的成本",
   items: "3 轮练习加 40 轮正式：在颜色编码的“奇偶”和“大小”两种规则之间切换判断单个数字，每轮都记录反应时间。",
   scoring: "综合准确率（60%）、基于平均反应时间的速度分（20%）和基于切换成本的切换效率分（20%）。切换成本越低，规则切换越灵活。",
@@ -1007,7 +1007,7 @@ export const TASK_SWITCHING_INFO_ZH: AssessmentInfo = {
     "不能单独用于临床或正式招聘决策。",
   ],
   references: [
-    "Rogers, R. D., & Monsell, S. (1995). Costs of a predictible switch between simple cognitive tasks.",
+    "Rogers, R. D., & Monsell, S. (1995). Costs of a predictable switch between simple cognitive tasks.",
     "Monsell, S. (2003). Task switching.",
   ],
   disclaimer: DISCLAIMER_ZH,
@@ -1016,7 +1016,7 @@ export const TASK_SWITCHING_INFO_ZH: AssessmentInfo = {
 export const JUNGIAN_INFO_ZH: AssessmentInfo = {
   key: "jungian",
   name: "荣格认知功能测试",
-  subtitle: "八种认知功能 路 主导功能与盲点",
+  subtitle: "八种认知功能 · 主导功能与盲点",
   framework: "荣格心理类型中的八种认知功能（Ni、Ne、Si、Se、Ti、Te、Fi、Fe）以及内倾/外倾、感知/判断态度轴",
   items: "40 道原创自评题，每个功能 5 题，采用 5 点同意度量表。",
   scoring: "每个功能取题目平均分并映射为 0-100；主导、辅助和盲点功能来自八个分数的排序；态度分数来自内倾/外倾与感知/判断两组功能平均。",

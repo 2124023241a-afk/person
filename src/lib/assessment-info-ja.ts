@@ -192,7 +192,7 @@ export const LIFESTYLE_INFO_JA: AssessmentInfo = {
 export const FINANCIAL_INFO_JA: AssessmentInfo = {
   key: "financial",
   name: "ファイナンシャルヘルスプロフィール",
-  subtitle: "緊急余力 路 キャッシュフロー 路 保障 路 資産形成",
+  subtitle: "緊急余力・キャッシュフロー・保障・資産形成",
   framework: "緊急資金・キャッシュフローの持続性・保障カバレッジ・長期的な資産形成行動に関する財務健全性の基準",
   items: "緊急資金、貯蓄率、負債収入比率、毎月の余剰、収入の安定性、家計簿、保険、緊急時計画、金銭的ストレス、分散投資、長期計画、老後計画をカバーする12項目の数値入力。",
   scoring: "各指標は一般的な財務健全性の基準（緊急資金3〜6ヶ月、貯蓄率20%、負債収入比率50%未満など）に照らして0-100点で算出します。財務健全性指数は4つの指標の加重平均です。回答のばらつきと範囲も品質チェックされます。",
@@ -472,7 +472,7 @@ export const N_BACK_INFO_JA: AssessmentInfo = {
 export const PROCESSING_SPEED_INFO_JA: AssessmentInfo = {
   key: "processing-speed",
   name: "処理速度と一貫性",
-  subtitle: "知覚速度 路 反応安定性",
+  subtitle: "知覚速度・反応安定性",
   framework: "知覚速度と反応一貫性のパラダイム（数字・記号の消去課題、反応時間変動性）",
   items: "練習3試行＋本番24試行：最初に目標の記号を表示し、次に6つの記号を表示します。目標が含まれるかをできるだけ速く判断し、毎試行の反応時間を記録します。",
   scoring: "正答率（50%）、平均反応時間に基づく速度スコア（30%）、試行内の反応時間変動に基づく一貫性スコア（20%）を組み合わせます。",
@@ -492,7 +492,7 @@ export const PROCESSING_SPEED_INFO_JA: AssessmentInfo = {
 export const TASK_SWITCHING_INFO_JA: AssessmentInfo = {
   key: "task-switching",
   name: "タスク切替",
-  subtitle: "認知的柔軟性 路 切替コスト",
+  subtitle: "認知的柔軟性・切替コスト",
   framework: "キュー付きタスク切替パラダイム（Monsell, 2003；Rogers & Monsell, 1995）。2つの判断ルール間の切替コストを測定します。",
   items: "練習3試行＋本番40試行：色分けされた「偶数・奇数」と「5より小さい・以上」のルールを交互に切り替えて1桁の数字を判断し、毎試行の反応時間を記録します。",
   scoring: "正答率（60%）、平均反応時間に基づく速度スコア（20%）、切替コストに基づく効率スコア（20%）を組み合わせます。切替コストが低いほど柔軟にルールを切り替えられます。",
@@ -503,7 +503,7 @@ export const TASK_SWITCHING_INFO_JA: AssessmentInfo = {
     "単独では臨床や正式な採用判断に使用できません。",
   ],
   references: [
-    "Rogers, R. D., & Monsell, S. (1995). Costs of a predictible switch between simple cognitive tasks.",
+    "Rogers, R. D., & Monsell, S. (1995). Costs of a predictable switch between simple cognitive tasks.",
     "Monsell, S. (2003). Task switching.",
   ],
   disclaimer: DISCLAIMER_JA,
@@ -512,7 +512,7 @@ export const TASK_SWITCHING_INFO_JA: AssessmentInfo = {
 export const JUNGIAN_INFO_JA: AssessmentInfo = {
   key: "jungian",
   name: "ユング認知機能テスト",
-  subtitle: "8つの認知機能 路 主機能と盲点",
+  subtitle: "8つの認知機能・主機能と盲点",
   framework: "ユング心理学の8つの認知機能（Ni、Ne、Si、Se、Ti、Te、Fi、Fe）と、内向/外向・知覚/判断の態度軸",
   items: "オリジナル自記式40問、各機能5問、5段階同意尺度。",
   scoring: "各機能は項目平均を0-100に換算。主機能・補助機能・盲点は8つの得点順位から判定し、態度スコアは内向/外向・知覚/判断のグループ平均から算出します。",

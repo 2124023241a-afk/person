@@ -1,10 +1,18 @@
 # MindQuest Privacy Operations
 
-Last updated: 2026-08-09
+Last updated: 2026-09-13
 
 This document supports the public Privacy Policy with operational details for
 serving EU and US customers. Replace placeholder identities, domains, and
 retention values before launch.
+
+Public copy status: `/privacy`, `/terms`, and `/data` now describe storage in a
+deployment-neutral way (local SQLite when self-hosted, operator database in the
+US/EU when hosted) instead of claiming data never leaves the machine. Analytics
+consent has an explicit decline option and only fires after acceptance.
+Registration states that users must be 16 or older. Still required before
+launch: controller identity, developer location, domain, and contact email in
+the policy.
 
 ## 1. Controller
 

@@ -18,7 +18,7 @@ const zh = {
   proPeriod: "/月",
   proBadge: "推荐",
   freeFeatures: [
-    "6 项科学测评（人格 / 智能 / 价值观 / 情商 / 能力档案 / 认知）",
+    "6 项基于成熟框架的测评（人格 / 智能 / 价值观 / 情商 / 能力档案 / 认知）",
     "单项可视化报告与历史趋势",
     "作答质量校验",
     "中英日三语",
@@ -91,7 +91,7 @@ const en: typeof zh = {
   proPeriod: "/mo",
   proBadge: "Recommended",
   freeFeatures: [
-    "6 scientific assessments (personality / intelligence / values / EQ / capability / cognition)",
+    "6 assessments built on established frameworks (personality / intelligence / values / EQ / capability / cognition)",
     "Individual reports and history trends",
     "Response quality checks",
     "Trilingual UI (中文 / English / 日本語)",
@@ -164,7 +164,7 @@ const ja: typeof zh = {
   proPeriod: "/月",
   proBadge: "おすすめ",
   freeFeatures: [
-    "6つの科学的評価（性格 / 知能 / 価値観 / EQ / 能力プロフィール / 認知）",
+    "確立されたフレームワークに基づく6つの評価（性格 / 知能 / 価値観 / EQ / 能力プロフィール / 認知）",
     "個別の可視化レポートと履歴トレンド",
     "回答品質チェック",
     "3言語対応（中文 / English / 日本語）",

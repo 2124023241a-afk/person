@@ -10,7 +10,7 @@ export default function AnalyticsTracker() {
   const consent = useStorageValue(analyticsConsentStore);
 
   useEffect(() => {
-    if (!consent) return;
+    if (consent !== "accepted") return;
     fetch("/api/analytics", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -19,7 +19,7 @@ export default function AnalyticsTracker() {
   }, [pathname, consent]);
 
   useEffect(() => {
-    if (!consent) return;
+    if (consent !== "accepted") return;
     function handleClick(event: MouseEvent) {
       const el = (event.target as Element | null)?.closest?.("[data-track-event]") as HTMLElement | null;
       const eventName = el?.getAttribute("data-track-event");

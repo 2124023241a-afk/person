@@ -593,12 +593,12 @@ function buildUnits(course: Course): CourseUnit[] {
         en: [
           `This checkpoint combines the core technique, toolkit, scenario, and sprint into one realistic task.`,
           `Work through it without notes first. Then compare with the material and list exactly which parts need review.`,
-          `A checkpoint is a diagnosis, not a grade. Use the gaps to decide your next practice session.`,
+          `A checkpoint is a signal, not a grade. Use the gaps to decide your next practice session.`,
         ],
         zh: [
           `本次阶段检查把核心技术、工具箱、场景和冲刺整合为一个真实任务。`,
           `先不看笔记完成它。再对照材料，列出具体需要复习的部分。`,
-          `阶段检查是诊断，不是分数。用差距决定下一次练习内容。`,
+          `阶段检查是信号，不是评分。用差距决定下一次练习内容。`,
         ],
       },
       tasks: {

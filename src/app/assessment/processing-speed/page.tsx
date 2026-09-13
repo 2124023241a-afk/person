@@ -43,7 +43,7 @@ export default function ProcessingSpeedIntro() {
         <h1 className="text-2xl font-bold mb-3">{t.title}</h1>
         <p className="text-slate-300 mb-8 text-sm">{t.sub}</p>
         <div className="p-6 rounded-xl bg-navy-900 border border-navy-800 mb-8">
-          <div className="flex items-center gap-2 mb-3"><Gauge className="w-4 h-4 text-cyan-400" /><span className="text-sm font-semibold">Speed 路 Stability</span></div>
+          <div className="flex items-center gap-2 mb-3"><Gauge className="w-4 h-4 text-cyan-400" /><span className="text-sm font-semibold">Speed · Stability</span></div>
           <p className="text-xs text-slate-400 leading-relaxed mb-2">{t.meta1}</p>
           <p className="text-xs text-slate-400 leading-relaxed">{t.meta2}</p>
         </div>

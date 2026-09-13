@@ -23,6 +23,7 @@ const zh = {
   privacy: "隐私政策",
   terms: "服务条款",
   data: "数据处理",
+  ageNotice: "注册即表示你已满 16 岁，并同意服务条款与隐私政策。",
 };
 
 const en: typeof zh = {
@@ -41,6 +42,7 @@ const en: typeof zh = {
   privacy: "Privacy",
   terms: "Terms",
   data: "Data",
+  ageNotice: "By creating an account you confirm you are 16 or older and agree to the Terms and Privacy Policy.",
 };
 
 const ja: typeof zh = {
@@ -59,6 +61,7 @@ const ja: typeof zh = {
   privacy: "プライバシーポリシー",
   terms: "利用規約",
   data: "データの取り扱い",
+  ageNotice: "アカウント作成により、16歳以上であり、利用規約とプライバシーポリシーに同意するものとします。",
 };
 
 export default function RegisterPage() {
@@ -97,6 +100,7 @@ export default function RegisterPage() {
             </div>
             <button type="submit" disabled={loading} className="mq-primary-btn w-full py-2.5 disabled:opacity-50">{loading ? t.submitting : <><UserPlus className="w-4 h-4" />{t.submit}</>}</button>
           </form>
+          <p className="text-[10px] text-slate-500 text-center mt-4 leading-relaxed">{t.ageNotice}</p>
           <p className="text-xs text-slate-400 text-center mt-6">{t.footer} <Link href="/login" className="text-indigo-400 hover:text-indigo-300">{t.footerLink}</Link></p>
           <div className="flex justify-center gap-4 text-[10px] text-slate-600 mt-4">
             <Link href="/privacy" className="hover:text-slate-400 transition-colors">{t.privacy}</Link>

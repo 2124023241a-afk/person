@@ -151,7 +151,7 @@ export default function FinancialHistoryPage() {
                     </div>
                   ))}
                 </div>
-                <p className="text-[10px] text-slate-500 mt-3">Emergency {a.emergencyFundMonths}mo 路 Savings {a.savingsRatePercent}% 路 DTI {a.debtToIncomePercent}% 路 Surplus {a.monthlySurplusPercent}%</p>
+                <p className="text-[10px] text-slate-500 mt-3">Emergency {a.emergencyFundMonths}mo · Savings {a.savingsRatePercent}% · DTI {a.debtToIncomePercent}% · Surplus {a.monthlySurplusPercent}%</p>
               </div>
             ))}
           </div>

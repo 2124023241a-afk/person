@@ -12,9 +12,9 @@ const zh = {
   stored: "我们保存什么",
   storedDesc: "账号信息、测评答案与得分、成长目标、课程进度、连续打卡、每周复盘、分享链接状态。",
   location: "存在哪里",
-  locationDesc: "默认保存在本机 SQLite 数据库（dev.db），应用不把数据上传到外部服务器。",
+  locationDesc: "数据保存在 MindQuest 的数据库中：自行运行时是本机 SQLite 文件（dev.db），托管部署时是运营方的服务器数据库（欧美区域）。数据不会出售。",
   retention: "保留多久",
-  retentionDesc: "数据一直保留，直到你导出或删除账号；删除账号会同步清除本地相关记录。",
+  retentionDesc: "数据一直保留，直到你导出或删除账号；删除账号会同步清除已存储的相关记录。",
   export: "如何查看",
   exportDesc: "个人档案页的「导出数据」会返回一份完整 JSON，包含我们保存的全部内容。",
   exportList: "导出文件里有什么",
@@ -29,8 +29,8 @@ const zh = {
   restoreDone: "恢复完成：目标 {goals} · 课程 {courses} · 复盘 {reviews} · 打卡 {activities} · 故事 {stories}",
   restoreError: "恢复失败，请确认文件格式。",
   flowTitle: "数据流向",
-  flowDesc: "数据默认只保存在本机；只有你主动操作时才会导出或删除。",
-  flowLocal: "本机 SQLite",
+  flowDesc: "数据保存在 MindQuest 的数据库中；只有你主动操作时才会导出或删除。",
+  flowLocal: "服务数据库",
   flowExport: "导出 JSON",
   flowDelete: "删除账号",
 };
@@ -41,9 +41,9 @@ const en: typeof zh = {
   stored: "What we store",
   storedDesc: "Account info, assessment answers and scores, growth goals, course progress, streaks, weekly reviews, and share-link status.",
   location: "Where it lives",
-  locationDesc: "By default everything stays in the local SQLite database (dev.db); the app does not upload data to external servers.",
+  locationDesc: "Everything is stored in MindQuest's own database: the local SQLite file (dev.db) when you run the app yourself, or the operator's server database (US/EU) on a hosted deployment. Data is never sold.",
   retention: "How long",
-  retentionDesc: "Data is kept until you export or delete your account; deleting your account removes the local records.",
+  retentionDesc: "Data is kept until you export or delete your account; deleting your account removes the stored records.",
   export: "How to inspect",
   exportDesc: "The profile page's 'Export Data' returns a complete JSON containing everything we keep.",
   exportList: "What the export includes",
@@ -58,8 +58,8 @@ const en: typeof zh = {
   restoreDone: "Restored: goals {goals} · courses {courses} · reviews {reviews} · activities {activities} · stories {stories}",
   restoreError: "Restore failed. Check the file format.",
   flowTitle: "Data Flow",
-  flowDesc: "Data stays on this device by default; you only export or delete it when you choose to.",
-  flowLocal: "Local SQLite",
+  flowDesc: "Data stays in MindQuest's database; you only export or delete it when you choose to.",
+  flowLocal: "Service database",
   flowExport: "Export JSON",
   flowDelete: "Delete account",
 };
@@ -122,7 +122,7 @@ export default function DataPage() {
           <div className="flex items-center gap-2 mb-2"><ShieldCheck className="w-4 h-4 text-emerald-400" /><h2 className="text-sm font-semibold">{t.flowTitle}</h2></div>
           <p className="text-xs text-slate-400 mb-4">{t.flowDesc}</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3"><Database className="w-4 h-4 text-indigo-400 mb-2" /><p className="text-xs font-medium">{t.flowLocal}</p><p className="text-[10px] text-slate-500 mt-1">dev.db</p></div>
+            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3"><Database className="w-4 h-4 text-indigo-400 mb-2" /><p className="text-xs font-medium">{t.flowLocal}</p><p className="text-[10px] text-slate-500 mt-1">dev.db / server</p></div>
             <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3"><Download className="w-4 h-4 text-emerald-400 mb-2" /><p className="text-xs font-medium">{t.flowExport}</p><p className="text-[10px] text-slate-500 mt-1">JSON</p></div>
             <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3"><Trash2 className="w-4 h-4 text-red-400 mb-2" /><p className="text-xs font-medium">{t.flowDelete}</p><p className="text-[10px] text-slate-500 mt-1">permanent</p></div>
           </div>

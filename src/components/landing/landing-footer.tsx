@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 
 const zh = {
-  brand: "MindQuest · 科学心理测评",
+  brand: "MindQuest · 基于研究的心理测评",
   sample: "示例报告",
   pricing: "会员方案",
   methodology: "方法论与验证",
@@ -15,7 +15,7 @@ const zh = {
 };
 
 const en: typeof zh = {
-  brand: "MindQuest · Scientific assessments",
+  brand: "MindQuest · Research-based assessments",
   sample: "Sample report",
   pricing: "Membership",
   methodology: "Methodology & Validation",
@@ -28,7 +28,7 @@ const en: typeof zh = {
 };
 
 const ja: typeof zh = {
-  brand: "MindQuest · 科学的心理評価",
+  brand: "MindQuest · 研究に基づく心理評価",
   sample: "サンプルレポート",
   pricing: "メンバーシップ",
   methodology: "方法論と検証",

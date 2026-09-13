@@ -67,7 +67,7 @@ const en: typeof zh = {
   proTitle: "Your Pro report adds",
   proItems: [
     "Integrated six-assessment profile and action plan",
-    "AI Coach memory with weekly reports and trends",
+    "Coach memory with weekly reports and trends",
     "Career gap analysis and role comparison",
     "Employer-ready evidence chain and portfolio",
   ],
@@ -100,7 +100,7 @@ const ja: typeof zh = {
   proTitle: "Proレポートで追加される内容",
   proItems: [
     "6つのテストを統合したプロフィールと行動計画",
-    "週次レポートとトレンドを持つAIコーチの記憶",
+    "週次レポートとトレンドを持つコーチの記憶",
     "キャリアギャップ分析とロール比較",
     "企業向け証拠チェーンとポートフォリオ",
   ],

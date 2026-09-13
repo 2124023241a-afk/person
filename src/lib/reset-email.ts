@@ -49,6 +49,8 @@ export async function sendPasswordResetEmail(
       resetUrl,
       "",
       "This link expires in 30 minutes. If you did not request it, ignore this email.",
+      "",
+      "MindQuest - psychological assessments for personal development. This is a transactional email about your account.",
     ].join("\n"),
   });
   return true;

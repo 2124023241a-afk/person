@@ -19,7 +19,7 @@ import {
 
 const zh = {
   back: "返回",
-  badge: "雇主视角预览 路 示例候选人，非真实数据",
+  badge: "雇主视角预览 · 示例候选人，非真实数据",
   title: "招聘者会看到什么",
   subtitle: "候选人主动分享后，你看到的是能力证据与成长记录，而不是私人邮箱或原始答案。",
   candidate: "示例候选人",
@@ -46,7 +46,7 @@ const zh = {
 
 const en: typeof zh = {
   back: "Back",
-  badge: "Employer view preview 路 Sample candidate, not real data",
+  badge: "Employer view preview · Sample candidate, not real data",
   title: "What Employers See",
   subtitle: "After a candidate shares their profile, you see ability evidence and growth records, never private email or raw answers.",
   candidate: "Sample Candidate",
@@ -73,7 +73,7 @@ const en: typeof zh = {
 
 const ja: typeof zh = {
   back: "戻る",
-  badge: "採用担当者ビュー 路 サンプル候補者、実データではありません",
+  badge: "採用担当者ビュー・サンプル候補者、実データではありません",
   title: "採用担当者に表示される内容",
   subtitle: "候補者が共有した後は、能力の証拠と成長記録だけが表示されます。メールや生の回答は一切表示されません。",
   candidate: "サンプル候補者",

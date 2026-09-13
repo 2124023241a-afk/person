@@ -11,7 +11,7 @@ import { History, Printer, RotateCcw } from "lucide-react";
 const zh = {
   dashboard: "返回",
   title: "任务切换报告",
-  subtitle: "认知灵活性 路 切换成本",
+  subtitle: "认知灵活性 · 切换成本",
   score: "能力得分",
   accuracy: "准确率",
   speed: "速度分",
@@ -34,7 +34,7 @@ const zh = {
 const en: typeof zh = {
   dashboard: "Dashboard",
   title: "Task Switching Report",
-  subtitle: "Cognitive flexibility 路 switch cost",
+  subtitle: "Cognitive flexibility · switch cost",
   score: "Ability Score",
   accuracy: "Accuracy",
   speed: "Speed",
@@ -57,7 +57,7 @@ const en: typeof zh = {
 const ja: typeof zh = {
   dashboard: "ダッシュボード",
   title: "タスク切替レポート",
-  subtitle: "認知的柔軟性 路 切替コスト",
+  subtitle: "認知的柔軟性・切替コスト",
   score: "能力スコア",
   accuracy: "正答率",
   speed: "速度スコア",
