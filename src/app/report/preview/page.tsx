@@ -44,6 +44,11 @@ const zh = {
   sampleBadge: "示例报告 · 演示数据，非真实测评结果",
   title: "大五人格示例报告",
   subtitle: "OCEAN 模型 · 真实报告包含你的个性化数据与全部解读",
+  summaryTitle: "先看结论，再看维度",
+  summarySub: "一份有用的报告应该先回答：你是什么样的人、这会影响什么、下一步可以做什么。",
+  summaryPoint1: "用行为语言解释每个维度，而不是只给标签",
+  summaryPoint2: "把得分放到人群常模与历史变化中理解",
+  summaryPoint3: "将优势与成长空间连接到具体行动",
   profileTitle: "人格画像",
   dimensionTitle: "维度解读",
   recommendationTitle: "个性化推荐",
@@ -77,6 +82,11 @@ const en: typeof zh = {
   sampleBadge: "Sample report · Demo data, not a real assessment result",
   title: "Big Five Sample Report",
   subtitle: "OCEAN Model · Your real report includes personalized data and full interpretation",
+  summaryTitle: "Read the conclusion before the dimensions",
+  summarySub: "A useful report should answer what you are like, what it affects, and what you can do next.",
+  summaryPoint1: "Explain each dimension through behavior, not a bare label",
+  summaryPoint2: "Place scores in population norms and historical change",
+  summaryPoint3: "Connect strengths and growth areas to concrete actions",
   profileTitle: "Personality Profile",
   dimensionTitle: "Dimension Breakdown",
   recommendationTitle: "Personalized Recommendations",
@@ -110,6 +120,11 @@ const ja: typeof zh = {
   sampleBadge: "サンプルレポート · デモデータであり、実際の評価結果ではありません",
   title: "ビッグファイブサンプルレポート",
   subtitle: "OCEANモデル · 実際のレポートにはあなたのパーソナライズデータと完全な解釈が含まれます",
+  summaryTitle: "次元の前に、まず結論を",
+  summarySub: "有用なレポートは、あなたの特徴、影響、次の行動を順に答えます。",
+  summaryPoint1: "単なるラベルではなく、行動の言葉で各次元を説明",
+  summaryPoint2: "スコアを集団の常模と変化の中で理解",
+  summaryPoint3: "強みと成長領域を具体的な行動につなげる",
   profileTitle: "性格プロフィール",
   dimensionTitle: "次元の解釈",
   recommendationTitle: "パーソナライズされたおすすめ",
@@ -175,51 +190,68 @@ export default function ReportPreview() {
   const recs = getRecommendations(sampleScores, 4);
 
   return (
-    <div className="min-h-screen bg-navy-950 text-white">
-      <header className="sticky top-0 z-10 bg-navy-950/85 backdrop-blur-md border-b border-navy-800/60">
-        <div className="max-w-4xl mx-auto px-6 h-14 flex items-center justify-between">
+    <div className="min-h-screen bg-[var(--mq-bg)] text-[var(--mq-text)]">
+      <header className="sticky top-0 z-10 border-b border-[var(--mq-border)] bg-[var(--mq-header-bg)]">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-md bg-indigo-500 flex items-center justify-center text-[10px] font-bold text-white">MQ</div>
-            <span className="text-sm font-medium text-slate-300">MindQuest</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[var(--mq-primary)] text-xs font-bold text-white">MQ</div>
+            <span className="text-sm font-medium text-[var(--mq-text)]">MindQuest</span>
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             <ThemeToggle />
             <LangToggle />
-            <Link href="/pricing" className="text-xs text-slate-400 hover:text-slate-200 transition-colors">{t.pricing}</Link>
-            <Link href="/register" className="mq-primary-btn px-3 py-1.5">{t.register}</Link>
+            <Link href="/pricing" className="hidden text-sm text-[var(--mq-muted)] hover:text-[var(--mq-text)] sm:inline">{t.pricing}</Link>
+            <Link href="/register" className="mq-primary-btn whitespace-nowrap px-3 text-xs sm:px-4 sm:text-sm">{t.register}</Link>
           </div>
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-6 py-8">
-        <div className="mb-8">
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+        <div className="mb-8 max-w-3xl">
           <span className="mq-chip mb-3">{t.sampleBadge}</span>
-          <h1 className="text-2xl font-semibold mb-1">{t.title}</h1>
-          <p className="text-sm text-slate-400">{t.subtitle}</p>
+          <h1 className="mq-display text-3xl leading-tight sm:text-4xl">{t.title}</h1>
+          <p className="mt-3 text-sm leading-7 text-[var(--mq-muted)]">{t.subtitle}</p>
         </div>
 
-        <div className="mq-surface rounded-xl p-8 mb-10">
+        <section className="mb-10 grid gap-8 border-y border-[var(--mq-border)] py-7 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+          <div>
+            <h2 className="mq-display text-2xl leading-tight">{t.summaryTitle}</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--mq-muted)]">{t.summarySub}</p>
+          </div>
+          <div className="border-t border-[var(--mq-border)] pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+            {[t.summaryPoint1, t.summaryPoint2, t.summaryPoint3].map((item, index) => (
+              <div key={item} className="flex gap-3 border-b border-[var(--mq-border)] py-3 last:border-b-0">
+                <span className="mq-numeral text-xs text-[var(--mq-muted)]">0{index + 1}</span>
+                <span className="text-sm leading-6 text-[var(--mq-text)]">{item}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <div className="mq-surface mb-10 p-6 sm:p-8">
           <h2 className="text-sm font-semibold mb-6">{t.profileTitle}</h2>
           <div className="flex justify-center mb-4"><SampleRadar data={radarData} size={300} lang={jaMode ? "ja" : zhMode ? "zh" : "en"} /></div>
         </div>
 
-        <div className="space-y-4 mb-10">
+        <div className="mb-10">
           <h2 className="text-sm font-semibold">{t.dimensionTitle}</h2>
+          <div className="mt-3 border-t border-[var(--mq-border)]">
           {bigFiveDimensions.map(d => {
             const s = sampleScores[d.key];
             const pct = Math.round(s * 20);
             const lvl = level(s);
             return (
-              <div key={d.key} className="p-4 rounded-lg mq-surface">
+              <div key={d.key} className="border-b border-[var(--mq-border)] py-4">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2"><span className="text-sm font-medium">{jaMode ? d.labelJa : zhMode ? d.labelZh : d.label}</span>{!jaMode && <span className="text-xs text-slate-500">{zhMode ? d.label : d.labelZh}</span>}</div>
                   <div className="flex items-center gap-3"><span className={"text-xs font-medium " + lvl.c}>{t[lvl.l]}</span><span className="text-xs font-mono text-slate-300">{pct}%</span></div>
                 </div>
                 <div className="mq-progress w-full h-2"><div className="bg-indigo-500" style={{ width: pct + "%" }} /></div>
-                <p className="text-[11px] text-slate-500 mt-2 leading-relaxed">{jaMode ? interpretationsJa[d.key] : zhMode ? interpretationsZh[d.key] : interpretationsEn[d.key]}</p>
+                <p className="mt-2 text-sm leading-6 text-[var(--mq-muted)]">{jaMode ? interpretationsJa[d.key] : zhMode ? interpretationsZh[d.key] : interpretationsEn[d.key]}</p>
               </div>
             );
           })}
+          </div>
         </div>
 
         {recs.length > 0 && (
@@ -262,10 +294,10 @@ export default function ReportPreview() {
           </div>
         </section>
 
-        <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-8 text-center mb-10">
+        <div className="mb-10 rounded-lg border border-[var(--mq-border)] bg-[var(--mq-surface)] p-6 text-center sm:p-8">
           <h2 className="text-lg font-semibold mb-2">{t.ctaTitle}</h2>
           <p className="text-sm text-slate-400 mb-6 leading-relaxed">{t.ctaDesc}</p>
-          <div className="flex gap-3 justify-center">
+          <div className="flex flex-wrap gap-3 justify-center">
             <Link href="/register" data-track-event="sample_report_start" className="mq-primary-btn px-6 py-3">{t.ctaPrimary}</Link>
             <Link href="/report/store" data-track-event="sample_report_store" className="mq-ghost-btn px-6 py-3">{t.storeCta}</Link>
             <Link href="/pricing" data-track-event="sample_report_pricing" className="mq-ghost-btn px-6 py-3">{t.pricingCta}</Link>

@@ -68,6 +68,14 @@ try {
     (await page.locator("[data-dashboard-primary]").count()) === 1,
     "dashboard exposes one primary next action"
   );
+  await page.goto(`${base}/profile`);
+  await page.waitForLoadState("networkidle");
+  assert(
+    (await page.locator("[data-profile-empty]").count()) === 1,
+    "empty profile explains the first assessment path"
+  );
+  await page.goto(`${base}/dashboard`);
+  await page.waitForLoadState("networkidle");
   await page.click('a[href="/pricing"]');
   await page.waitForURL("**/pricing");
   await page.waitForLoadState("networkidle");

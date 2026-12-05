@@ -123,6 +123,13 @@ export const profileZh = {
   extraTitle: "补充档案",
   labTitle: "客观实验室",
   archiveTitle: "自我档案",
+  emptyTitle: "从第一份报告开始建立你的能力全景",
+  emptyDesc: "完成一项核心测评后，这里会开始显示能力分布、优势、成长空间和历史趋势。",
+  emptyExpect1: "一份可解释的维度报告",
+  emptyExpect2: "与平台常模对照的得分位置",
+  emptyExpect3: "基于结果生成的下一步行动",
+  emptyCta: "开始大五人格测评",
+  emptySample: "先看示例报告",
 };
 
 export const profileEn: typeof profileZh = {
@@ -250,6 +257,13 @@ export const profileEn: typeof profileZh = {
   extraTitle: "Complementary Profiles",
   labTitle: "Objective Lab",
   archiveTitle: "Self Profiles",
+  emptyTitle: "Start your ability map with the first report",
+  emptyDesc: "After one core assessment, this page will begin showing your ability distribution, strengths, growth areas, and trends.",
+  emptyExpect1: "An explainable dimension report",
+  emptyExpect2: "Your position against platform norms",
+  emptyExpect3: "Concrete next actions generated from your results",
+  emptyCta: "Start the Big Five assessment",
+  emptySample: "View a sample report",
 };
 
 export const profileJa: typeof profileZh = {
@@ -377,6 +391,13 @@ export const profileJa: typeof profileZh = {
   extraTitle: "補完プロフィール",
   labTitle: "客観ラボ",
   archiveTitle: "セルフプロフィール",
+  emptyTitle: "最初のレポートから能力マップを作りましょう",
+  emptyDesc: "主要評価を1つ完了すると、能力分布、強み、成長領域、変化の傾向がここに表示されます。",
+  emptyExpect1: "説明可能な次元別レポート",
+  emptyExpect2: "プラットフォーム常模との比較",
+  emptyExpect3: "結果に基づく具体的な次のアクション",
+  emptyCta: "Big Five評価を開始",
+  emptySample: "サンプルレポートを見る",
 };
 
 export type ProfileDict = typeof profileZh;
