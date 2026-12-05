@@ -313,15 +313,15 @@ export default function PricingPage() {
       ["active", "trialing", "past_due"].includes(user.creemStatus || ""));
 
   return (
-    <div className="min-h-screen bg-navy-950 text-white">
+    <div className="min-h-screen bg-[var(--mq-bg)] text-[var(--mq-text)]">
       <AppHeader />
-      <main className="relative max-w-4xl mx-auto px-6 py-16 animate-fade-in">
-        <div className="text-center mb-12">
-          <h1 className="text-3xl font-bold mb-3">{t.title}</h1>
-          <p className="text-sm text-slate-400 max-w-xl mx-auto">{t.sub}</p>
-          <p className="text-xs text-indigo-300 mt-2">{t.headline}</p>
+      <main className="relative mx-auto max-w-5xl px-4 py-12 animate-fade-in sm:px-6 lg:py-16">
+        <div className="mb-10 max-w-2xl">
+          <h1 className="mq-display text-4xl leading-tight sm:text-5xl">{t.title}</h1>
+          <p className="mt-4 max-w-xl text-base leading-7 text-[var(--mq-muted)]">{t.sub}</p>
+          <p className="mt-3 text-sm font-medium text-[var(--mq-primary)]">{t.headline}</p>
           <div className="mt-5">
-            <Link href="/report/preview" data-track-event="pricing_sample_report" className="inline-flex items-center gap-1.5 text-xs text-cyan-400 hover:text-cyan-300 transition-colors">
+            <Link href="/report/preview" data-track-event="pricing_sample_report" className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--mq-primary)] hover:underline">
               {t.sampleReport}<ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -329,17 +329,17 @@ export default function PricingPage() {
 
         {user && !loading && (
           <div className="text-center mb-6">
-            <p className="text-xs text-slate-500">
+            <p className="text-sm text-[var(--mq-muted)]">
               {t.loggedInAs.replace("{email}", user.email)} ·{" "}
-              <button onClick={logout} className="text-indigo-400 hover:text-indigo-300 transition-colors">
+              <button onClick={logout} className="font-medium text-[var(--mq-primary)] hover:underline">
                 {t.logout}
               </button>
             </p>
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-          <div className="mq-surface rounded-2xl p-6 mq-surface-hover">
+        <div className="mb-10 grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="mq-surface p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-sm font-semibold">{t.freeName}</h2>
             </div>
@@ -355,14 +355,14 @@ export default function PricingPage() {
             </Link>
           </div>
 
-          <div className="mq-surface rounded-2xl p-6 border-pink-500/30 relative mq-surface-hover">
-            <span className="absolute top-4 right-4 text-[10px] px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-400 border border-pink-500/25 font-medium">{t.proBadge}</span>
+          <div className="mq-surface relative border-[var(--mq-primary)] p-6">
+            <span className="absolute right-4 top-4 rounded border border-[var(--mq-primary)] px-2 py-1 text-xs font-semibold text-[var(--mq-primary)]">{t.proBadge}</span>
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-lg bg-pink-500/15 text-pink-400 flex items-center justify-center"><Crown className="w-4 h-4" /></div>
+              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[var(--mq-accent-soft)] text-[var(--mq-primary)]"><Crown className="w-4 h-4" /></div>
               <h2 className="text-sm font-semibold">{t.proName}</h2>
             </div>
             <div className="flex items-end gap-1 mb-6">
-              <span className="text-3xl font-bold text-pink-400">{t.proPrice}</span>
+              <span className="text-3xl font-bold text-[var(--mq-primary)]">{t.proPrice}</span>
               <span className="text-xs text-slate-500 mb-1.5">{t.proPeriod}</span>
             </div>
             <ul className="space-y-2.5 mb-8">
@@ -417,15 +417,15 @@ export default function PricingPage() {
         </div>
 
         <section className="mb-10">
-          <h2 className="text-center text-sm font-semibold mb-2">{t.valueTitle}</h2>
-          <p className="text-center text-xs text-slate-500 mb-6">{t.valueSub}</p>
+          <h2 className="text-xl font-semibold">{t.valueTitle}</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--mq-muted)]">{t.valueSub}</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mq-stagger">
             {[
               { icon: <Sparkles className="w-4 h-4" />, title: t.valueTracking, desc: t.valueTrackingDesc, accent: "text-indigo-400 bg-indigo-500/15" },
               { icon: <Check className="w-4 h-4" />, title: t.valueAction, desc: t.valueActionDesc, accent: "text-emerald-400 bg-emerald-500/15" },
               { icon: <Target className="w-4 h-4" />, title: t.valueCareer, desc: t.valueCareerDesc, accent: "text-amber-400 bg-amber-500/15" },
             ].map((c) => (
-              <div key={c.title} className="mq-surface rounded-xl p-5 mq-surface-hover">
+              <div key={c.title} className="mq-surface p-5">
                 <div className={"mq-icon-tile w-8 h-8 mb-3 " + c.accent}>{c.icon}</div>
                 <h3 className="text-sm font-semibold mb-1">{c.title}</h3>
                 <p className="text-xs text-slate-500 leading-relaxed">{c.desc}</p>
@@ -435,7 +435,7 @@ export default function PricingPage() {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-center text-sm font-semibold mb-6">{t.trustTitle}</h2>
+          <h2 className="text-xl font-semibold">{t.trustTitle}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {[
               { icon: <ShieldCheck className="w-4 h-4" />, title: t.trustMethodology, desc: t.trustMethodologyDesc, href: "/methodology", accent: "text-emerald-400 bg-emerald-500/15" },
@@ -443,7 +443,7 @@ export default function PricingPage() {
               { icon: <FileDown className="w-4 h-4" />, title: t.trustPrivacy, desc: t.trustPrivacyDesc, href: "/data", accent: "text-violet-400 bg-violet-500/15" },
               { icon: <Briefcase className="w-4 h-4" />, title: t.trustEvidence, desc: t.trustEvidenceDesc, href: "/enterprise", accent: "text-amber-400 bg-amber-500/15" },
             ].map((c) => (
-              <Link key={c.title} href={c.href} className="mq-surface rounded-xl p-5 mq-surface-hover">
+              <Link key={c.title} href={c.href} className="mq-surface p-5 transition-colors hover:border-[var(--mq-border-strong)]">
                 <div className={"mq-icon-tile w-8 h-8 mb-3 " + c.accent}>{c.icon}</div>
                 <h3 className="text-sm font-semibold mb-1">{c.title}</h3>
                 <p className="text-xs text-slate-500 leading-relaxed">{c.desc}</p>

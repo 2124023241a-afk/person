@@ -66,6 +66,14 @@ try {
   const headerText = await page.locator("header").innerText();
   assert(headerText.includes("退出登录"), "logged-in header keeps sign out on pricing");
   assert(!headerText.includes("免费开始"), "pricing header does not show sign-up CTA");
+  assert(
+    headerText.includes("仪表盘") &&
+      headerText.includes("测评中心") &&
+      headerText.includes("成长") &&
+      headerText.includes("个人档案"),
+    "logged-in header keeps the four core destinations"
+  );
+  assert(!headerText.includes("平台证据"), "logged-in header keeps secondary destinations out of the main nav");
   const cookieStillValid = await page.evaluate(() => document.cookie.includes("auth-token="));
   const meStatus = await page.evaluate(async () => (await fetch("/api/me")).status);
   assert(cookieStillValid && meStatus === 200, "session survives membership navigation");
