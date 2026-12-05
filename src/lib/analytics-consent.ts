@@ -1,8 +1,9 @@
 "use client";
 
 import { createStorageStore } from "@/lib/local-storage";
+import { parseAnalyticsConsent, type AnalyticsConsent } from "@/lib/analytics-consent-value";
 
-export const analyticsConsentStore = createStorageStore<"accepted" | "declined">(
+export const analyticsConsentStore = createStorageStore<AnalyticsConsent>(
   "mq-cookie-consent",
-  (raw) => (raw === "accepted" || raw === "declined" ? raw : null)
+  parseAnalyticsConsent
 );
