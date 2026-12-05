@@ -64,6 +64,10 @@ try {
 
   await page.goto(`${base}/dashboard`);
   await page.waitForLoadState("networkidle");
+  assert(
+    (await page.locator("[data-dashboard-primary]").count()) === 1,
+    "dashboard exposes one primary next action"
+  );
   await page.click('a[href="/pricing"]');
   await page.waitForURL("**/pricing");
   await page.waitForLoadState("networkidle");

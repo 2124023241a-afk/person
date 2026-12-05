@@ -18,12 +18,12 @@ import {
 } from "lucide-react";
 
 const pillarMeta: Record<string, { icon: React.ReactNode; titleKey: "bigFive" | "mi" | "values" | "eq" | "capability" | "cognitive"; accent: string; bar: string }> = {
-  bigFive: { icon: <UserRound className="w-4 h-4" />, titleKey: "bigFive", accent: "text-indigo-400 bg-indigo-500/15", bar: "bg-indigo-500" },
-  multipleIntelligence: { icon: <Brain className="w-4 h-4" />, titleKey: "mi", accent: "text-emerald-400 bg-emerald-500/15", bar: "bg-emerald-500" },
-  values: { icon: <Compass className="w-4 h-4" />, titleKey: "values", accent: "text-pink-400 bg-pink-500/15", bar: "bg-pink-500" },
-  eq: { icon: <HeartHandshake className="w-4 h-4" />, titleKey: "eq", accent: "text-cyan-400 bg-cyan-500/15", bar: "bg-cyan-500" },
-  capability: { icon: <Ruler className="w-4 h-4" />, titleKey: "capability", accent: "text-rose-400 bg-rose-500/15", bar: "bg-rose-500" },
-  cognitive: { icon: <Zap className="w-4 h-4" />, titleKey: "cognitive", accent: "text-amber-400 bg-amber-500/15", bar: "bg-amber-500" },
+  bigFive: { icon: <UserRound className="w-4 h-4" />, titleKey: "bigFive", accent: "text-[var(--mq-primary)] bg-transparent", bar: "bg-indigo-500" },
+  multipleIntelligence: { icon: <Brain className="w-4 h-4" />, titleKey: "mi", accent: "text-[var(--mq-primary)] bg-transparent", bar: "bg-indigo-500" },
+  values: { icon: <Compass className="w-4 h-4" />, titleKey: "values", accent: "text-[var(--mq-primary)] bg-transparent", bar: "bg-indigo-500" },
+  eq: { icon: <HeartHandshake className="w-4 h-4" />, titleKey: "eq", accent: "text-[var(--mq-primary)] bg-transparent", bar: "bg-indigo-500" },
+  capability: { icon: <Ruler className="w-4 h-4" />, titleKey: "capability", accent: "text-[var(--mq-primary)] bg-transparent", bar: "bg-indigo-500" },
+  cognitive: { icon: <Zap className="w-4 h-4" />, titleKey: "cognitive", accent: "text-[var(--mq-primary)] bg-transparent", bar: "bg-indigo-500" },
 };
 
 const introHref: Record<string, string> = {
@@ -91,17 +91,22 @@ export default function DashboardOverview({
             <p className="mq-eyebrow">{t.mainTitle}</p>
             <span className="text-[10px] text-slate-600 ml-auto">{doneCount}/6</span>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mq-stagger">
+          <div className="border-t border-[var(--mq-border)]">
             {data.assessments.map((a) => {
               const meta = pillarMeta[a.key] || pillarMeta.bigFive;
               return (
-                <Link key={a.key} href={a.done ? a.href : `${introHref[a.key]}/take`} className="mq-surface mq-surface-hover mq-hover-glow p-4 rounded-xl group flex flex-col min-h-[154px]">
-                  <div className={"w-9 h-9 rounded-xl flex items-center justify-center mb-3 " + meta.accent}>{meta.icon}</div>
-                  <p className="text-xs font-semibold mb-2 text-slate-200">{t[meta.titleKey]}</p>
-                  <div className="mq-progress mb-3 mt-auto">
-                    <span className={meta.bar} style={{ width: (a.done ? a.score : 0) + "%" }} />
-                  </div>
-                  <span className="mq-card-status" data-done={a.done}>{a.done ? Math.round(a.score) + "%" : t.notDone}</span>
+                <Link key={a.key} href={a.done ? a.href : `${introHref[a.key]}/take`} className="group grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 border-b border-[var(--mq-border)] px-1 py-4 transition-colors hover:bg-[var(--mq-surface-muted)]">
+                  <span className={"flex h-8 w-8 items-center justify-center rounded-md border border-[var(--mq-border)] " + meta.accent}>{meta.icon}</span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-[var(--mq-text)]">{t[meta.titleKey]}</span>
+                    <span className="mq-progress mt-2 block">
+                      <span className={meta.bar} style={{ width: (a.done ? a.score : 0) + "%" }} />
+                    </span>
+                  </span>
+                  <span className="flex items-center gap-2 text-xs text-[var(--mq-muted)]">
+                    {a.done ? `${Math.round(a.score)}%` : t.start}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
                 </Link>
               );
             })}
