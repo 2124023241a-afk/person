@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import AppHeader from "@/components/app-header";
 import PageSkeleton from "@/components/page-skeleton";
 import { useI18n, useLang } from "@/lib/i18n";
 import { funTypeLabel } from "@/lib/fun-labels";
+import { resolveOverviewResponse } from "@/lib/assessment-overview-state";
 import { ArrowRight, Brain, Compass, Gauge, GraduationCap, HeartHandshake, Landmark, Lightbulb, Puzzle, Ruler, Shuffle, Sparkles, Sprout, Sunrise, Target, TrendingUp, UserRound, Zap } from "lucide-react";
 
 interface OverviewData {
@@ -71,6 +73,8 @@ const zh = {
   recommendedDesc: "按主线顺序完成，先做这一项。",
   nextMissing: "完成「{label}」",
   allCoreDone: "主线已全部完成，查看综合报告",
+  loadError: "暂时无法加载测评进度。",
+  retry: "重新加载",
 };
 
 const en: typeof zh = {
@@ -111,6 +115,8 @@ const en: typeof zh = {
   recommendedDesc: "Follow the core order and start with this one.",
   nextMissing: "Complete {label}",
   allCoreDone: "All core assessments done - view the integrated report",
+  loadError: "Unable to load assessment progress.",
+  retry: "Try again",
 };
 
 const ja: typeof zh = {
@@ -151,6 +157,8 @@ const ja: typeof zh = {
   recommendedDesc: "メインの順番に沿って、まずこれから始めましょう。",
   nextMissing: "「{label}」を完了する",
   allCoreDone: "メインテスト完了 - 総合レポートを見る",
+  loadError: "評価の進捗を読み込めませんでした。",
+  retry: "再読み込み",
 };
 
 const pillarMeta: Record<string, { icon: React.ReactNode; accent: string }> = {
@@ -172,16 +180,63 @@ const introHref: Record<string, string> = {
 };
 
 export default function AssessmentsPage() {
+  const router = useRouter();
   const t = useI18n(zh, en, ja);
   const { lang } = useLang();
   const [data, setData] = useState<OverviewData | null>(null);
+  const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
 
   useEffect(() => {
-    fetch("/api/profile/overview").then((r) => r.json()).then((d) => setData(d)).catch(() => setData(null));
-  }, []);
+    let cancelled = false;
+    fetch("/api/profile/overview")
+      .then(async (response) => {
+        const nextStatus = resolveOverviewResponse(response.status, response.ok);
+        if (nextStatus === "redirect") {
+          router.push("/login");
+          return null;
+        }
+        if (nextStatus === "retry") throw new Error("overview request failed");
+        const payload = (await response.json()) as OverviewData;
+        if (!payload?.completion || !Array.isArray(payload.assessments)) {
+          throw new Error("overview payload is invalid");
+        }
+        return payload;
+      })
+      .then((payload) => {
+        if (cancelled || !payload) return;
+        setData(payload);
+        setStatus("ready");
+      })
+      .catch(() => {
+        if (!cancelled) setStatus("error");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
 
-  if (!data) {
+  if (status === "loading") {
     return <PageSkeleton backTo="/dashboard" backLabel={t.back} />;
+  }
+
+  if (status === "error" || !data) {
+    return (
+      <div className="min-h-screen bg-[var(--mq-bg)] text-[var(--mq-text)]">
+        <AppHeader showUser backTo="/dashboard" backLabel={t.back} />
+        <main className="mx-auto flex min-h-[60vh] max-w-xl items-center justify-center px-4">
+          <div className="mq-surface w-full p-6 text-center">
+            <p className="text-sm text-[var(--mq-muted)]">{t.loadError}</p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mq-primary-btn mt-5 px-5"
+            >
+              {t.retry}
+            </button>
+          </div>
+        </main>
+      </div>
+    );
   }
 
   const lab = [
@@ -247,21 +302,19 @@ export default function AssessmentsPage() {
           <span className="mq-badge bg-indigo-500/10 text-indigo-400 border-indigo-500/20">{t.progress} {data.completion.sixDone}/6</span>
         </div>
 
-        <section className="relative mb-10 overflow-hidden rounded-2xl mq-surface mq-surface-rich mq-accent-glow p-6 md:p-8">
-          <div className="pointer-events-none absolute inset-0 mq-hero-wash" />
-          <div className="pointer-events-none absolute inset-0 mq-dotgrid opacity-30" />
-          <div className="relative flex flex-wrap items-center justify-between gap-5">
+        <section className="mb-10 border-y border-[var(--mq-border)] py-7">
+          <div className="flex flex-wrap items-center justify-between gap-5">
             <div className="min-w-0">
               <div className="flex items-center gap-2 mb-2">
-                <Sparkles className="w-4 h-4 text-indigo-400" />
+                <Sparkles className="w-4 h-4 text-[var(--mq-primary)]" />
                 <h2 className="text-sm font-semibold">{t.recommendedTitle}</h2>
               </div>
-              <p className="text-xs text-slate-400 mb-3">{t.recommendedDesc}</p>
-              <p className="text-lg font-semibold text-slate-100 break-words">{actionText}</p>
+              <p className="mb-3 text-sm text-[var(--mq-muted)]">{t.recommendedDesc}</p>
+              <p className="mq-display text-3xl leading-tight text-[var(--mq-text)] break-words">{actionText}</p>
             </div>
             <div className="flex items-center gap-4 shrink-0">
               <div className="relative h-14 w-14 rounded-full" style={{ background: coreRing }}>
-                <div className="absolute rounded-full bg-navy-950 flex items-center justify-center" style={{ inset: 6 }}>
+                <div className="absolute flex items-center justify-center rounded-full bg-[var(--mq-bg)]" style={{ inset: 6 }}>
                   <span className="mq-numeral text-xs font-semibold text-slate-200">{data.completion.sixDone}<span className="text-[8px] text-slate-500 ml-0.5">/6</span></span>
                 </div>
               </div>
@@ -272,16 +325,25 @@ export default function AssessmentsPage() {
           </div>
         </section>
 
-        <section className="mb-10">
+        <section className="mb-12">
           <div className="mq-section-head"><span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" /><TrendingUp className="w-4 h-4 text-indigo-400" /><h2 className="text-sm font-semibold">{t.mainTitle}</h2><span className="mq-eyebrow">{data.completion.sixDone}/6</span></div>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mq-stagger">
-            {data.assessments.map((a) => {
+          <div className="border-t border-[var(--mq-border)]">
+            {data.assessments.map((a, index) => {
               const meta = pillarMeta[a.key] || pillarMeta.bigFive;
               return (
-                <Link key={a.key} href={a.done ? a.href : `${introHref[a.key]}/take`} className="mq-surface mq-surface-hover mq-hover-glow rounded-2xl p-4 flex flex-col min-h-[168px]">
-                  <div className={"w-8 h-8 rounded-lg flex items-center justify-center mb-3 " + meta.accent}>{meta.icon}</div>
-                  <p className="text-sm font-semibold mb-1 break-words">{lang === "zh" ? a.labelZh : lang === "ja" ? (a.labelJa || a.labelEn) : a.labelEn}</p>
-                  <p className={"text-lg font-bold mt-auto " + (a.done ? "text-slate-100" : "text-slate-600")}>{a.done ? Math.round(a.score) + "%" : t.notDone}</p>
+                <Link key={a.key} href={a.done ? a.href : `${introHref[a.key]}/take`} className="group grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-4 border-b border-[var(--mq-border)] px-1 py-5 transition-colors hover:bg-[var(--mq-surface-muted)]">
+                  <span className="mq-numeral text-sm text-[var(--mq-muted)]">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--mq-border)] text-[var(--mq-primary)]">{meta.icon}</span>
+                    <span className="min-w-0">
+                      <span className="block text-base font-semibold text-[var(--mq-text)]">{lang === "zh" ? a.labelZh : lang === "ja" ? (a.labelJa || a.labelEn) : a.labelEn}</span>
+                      <span className="mt-1 block text-xs text-[var(--mq-muted)]">{a.done ? `${Math.round(a.score)}%` : t.notDone}</span>
+                    </span>
+                  </span>
+                  <span className="flex items-center gap-2 text-sm font-medium text-[var(--mq-muted)] group-hover:text-[var(--mq-text)]">
+                    {a.done ? t.view : t.start}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
                 </Link>
               );
             })}
