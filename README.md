@@ -110,7 +110,7 @@ npm run test:ui
 - **Monthly Growth Report:** `/growth/report` turns the last 30 days into assessments, lessons, goals, reviews, active days, streak, and milestones with a weekly activity chart.
 - **Growth reminders:** the dashboard can ask the browser to remind users at 20:00 for Daily Reset, weekly review, or course continuation.
 - **Platform norms & consent:** users can opt in to contribute anonymized scores; the methodology page shows the contributor count and explains how percentiles become platform-owned.
-- **Product polish:** PWA install prompt on the dashboard, a skip-to-content link, and localized install/skip labels.
+- **Product polish:** light-first research-editorial design system with a complete dark theme, report-first public hero, single-action dashboard hierarchy, journey-style assessment center, actionable profile empty states, editorial report preview, persistent cookie consent, mobile-safe navigation, PWA install prompt, and localized install/skip labels.
 - **Assessment validation:** `/admin/validation` tracks sample size, reliability, review status, and reviewer notes per assessment; `/methodology` publishes that status publicly.
 - **Retest reliability:** repeated assessments at least 7 days apart are paired automatically; reliability and pair counts appear in the validation admin and methodology pages.
 - **Growth analytics:** `/admin/analytics` shows the signup-to-subscription funnel, 1/7/30-day active retention, and recent product events captured by the analytics tracker.
