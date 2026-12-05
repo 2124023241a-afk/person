@@ -3,10 +3,12 @@
 import { useEffectEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import AppHeader from "@/components/app-header";
 import { matrixItems, numericalItems, symbolItems, verbalItems } from "@/lib/questions/cognitive";
 import { showToast } from "@/lib/toast";
 import { LangToggle, useI18n } from "@/lib/i18n";
 import { createStorageStore, useStorageValue } from "@/lib/local-storage";
+import { cognitiveTakeEn, cognitiveTakeJa, cognitiveTakeZh } from "@/lib/cognitive-take-strings";
 import { ArrowRight, Clock } from "lucide-react";
 
 const STORAGE_KEY = "mindquest-cog-progress";
@@ -106,69 +108,9 @@ function CellShape({ code, size = 64 }: { code: number; size?: number }) {
   );
 }
 
-const zh = {
-  introTitle: "认知能力测评",
-  introDesc: "五个互动子测验，测量逻辑推理、工作记忆、加工速度、语言推理与数理推理。约需 20-25 分钟。",
-  begin: "开始测评",
-  resumeTitle: "继续上次的测评",
-  resumeDesc: "你有未完成的认知能力测评（{part} 阶段）。是否继续上次进度？",
-  resume: "继续",
-  startFresh: "重新开始",
-  exit: "退出测评",
-  back: "返回测评",
-  logic: "逻辑推理",
-  workingMemory: "工作记忆 - 数字广度",
-  processingSpeed: "加工速度",
-  verbal: "语言推理",
-  numerical: "数理推理",
-  length: "长度",
-  streak: "连错",
-  enterSequence: "输入刚才的数字序列：",
-  enterReverse: "按倒序输入刚才的数字：",
-  forward: "正向",
-  backward: "倒背",
-  submit: "提交",
-  same: "相同",
-  different: "不同",
-  submitFailed: "提交失败，请重试。",
-  retakeWait: "暂时不能重测",
-  retakeBlocked: "免费用户 30 天内不能重测认知测试，请 {n} 天后再试。升级 Pro 可无限重测。",
-  viewReport: "查看报告",
-};
-
-const en: typeof zh = {
-  introTitle: "Cognitive Assessment",
-  introDesc: "Five interactive subtests measuring reasoning, working memory, processing speed, verbal reasoning, and numerical reasoning. Approximately 20-25 minutes.",
-  begin: "Begin Test",
-  resumeTitle: "Resume Previous Session",
-  resumeDesc: "You have an unfinished Cognitive assessment ({part} stage). Continue where you left off?",
-  resume: "Resume",
-  startFresh: "Start Fresh",
-  exit: "Exit to Dashboard",
-  back: "Back to Assessment",
-  logic: "Logical Reasoning",
-  workingMemory: "Working Memory - Digit Span",
-  processingSpeed: "Processing Speed",
-  verbal: "Verbal Reasoning",
-  numerical: "Numerical Reasoning",
-  length: "Length",
-  streak: "Streak",
-  enterSequence: "Enter the sequence:",
-  enterReverse: "Enter the sequence in reverse order:",
-  forward: "Forward",
-  backward: "Backward",
-  submit: "Submit",
-  same: "SAME",
-  different: "DIFFERENT",
-  submitFailed: "Failed to submit. Please try again.",
-  retakeWait: "Retake not available yet",
-  retakeBlocked: "Free users can retake the cognitive test once every 30 days. Please try again in {n} days, or upgrade to Pro for unlimited retakes.",
-  viewReport: "View report",
-};
-
 export default function CognitiveTake() {
   const router = useRouter();
-  const t = useI18n(zh, en);
+  const t = useI18n(cognitiveTakeZh, cognitiveTakeEn, cognitiveTakeJa);
   const [phase, setPhase] = useState<Phase>("intro");
   const [matrixIdx, setMatrixIdx] = useState(0);
   const [matrixAnswers, setMatrixAnswers] = useState<number[]>([]);
@@ -549,12 +491,15 @@ export default function CognitiveTake() {
 
   if (retakeBlocked) {
     return (
-      <div className="min-h-screen bg-navy-950 flex items-center justify-center">{langToggle}
-        <div className="text-center max-w-md px-6">
-          <div className="w-12 h-12 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto mb-4"><Clock className="w-6 h-6" /></div>
-          <h2 className="text-xl font-semibold text-white mb-2">{t.retakeWait}</h2>
-          <p className="text-slate-400 text-sm mb-6">{retakeBlocked}</p>
-          <Link href="/report/cognitive/latest" className="inline-flex items-center gap-1.5 text-xs px-4 py-2 rounded-lg bg-amber-500 text-black font-semibold hover:bg-amber-400 transition-colors">{t.viewReport}<ArrowRight className="w-3.5 h-3.5" /></Link>
+      <div className="min-h-screen bg-[var(--mq-bg)] text-[var(--mq-text)]">
+        <AppHeader showUser backTo="/assessment/cognitive" backLabel={t.back} />
+        <div className="flex min-h-[60vh] items-center justify-center px-4">
+          <div className="mq-surface max-w-md p-6 text-center">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-[var(--mq-accent-soft)] text-[var(--mq-primary)]"><Clock className="w-6 h-6" /></div>
+            <h2 className="mb-2 text-xl font-semibold">{t.retakeWait}</h2>
+            <p className="mb-6 text-sm leading-6 text-[var(--mq-muted)]">{retakeBlocked}</p>
+            <Link href="/report/cognitive/latest" className="mq-primary-btn px-5">{t.viewReport}<ArrowRight className="w-3.5 h-3.5" /></Link>
+          </div>
         </div>
       </div>
     );
@@ -568,25 +513,31 @@ export default function CognitiveTake() {
     if (showResume && resumeData) {
       const part = resumeData.phase === "matrix" ? t.logic : resumeData.phase === "digitspan" ? t.workingMemory : t.processingSpeed;
       return (
-        <div className="min-h-screen bg-navy-950 flex items-center justify-center">{langToggle}
-          <div className="text-center max-w-sm">
-            <h2 className="text-lg font-semibold text-white mb-2">{t.resumeTitle}</h2>
-            <p className="text-sm text-slate-400 mb-6">{t.resumeDesc.replace("{part}", part)}</p>
-            <div className="flex gap-3 justify-center">
-              <button onClick={resumeSession} className="px-6 py-2.5 rounded-lg bg-amber-500 text-black text-sm font-semibold hover:bg-amber-400 transition-colors">{t.resume}</button>
-              <button onClick={startFresh} className="px-6 py-2.5 rounded-lg border border-slate-600 text-slate-300 text-sm hover:bg-slate-800 transition-colors">{t.startFresh}</button>
-              <button onClick={() => router.push("/dashboard")} className="px-6 py-2.5 rounded-lg border border-slate-700 text-slate-400 text-sm hover:bg-slate-800 transition-colors">{t.exit}</button>
+        <div className="min-h-screen bg-[var(--mq-bg)] text-[var(--mq-text)]">
+          <AppHeader showUser backTo="/assessment/cognitive" backLabel={t.back} />
+          <div className="flex min-h-[60vh] items-center justify-center px-4">
+            <div className="mq-surface w-full max-w-md p-6 text-center">
+              <h2 className="mb-2 text-xl font-semibold">{t.resumeTitle}</h2>
+              <p className="mb-6 text-sm leading-6 text-[var(--mq-muted)]">{t.resumeDesc.replace("{part}", part)}</p>
+              <div className="flex flex-wrap gap-3 justify-center">
+                <button onClick={resumeSession} className="mq-primary-btn px-6">{t.resume}</button>
+                <button onClick={startFresh} className="mq-ghost-btn px-6">{t.startFresh}</button>
+                <button onClick={() => router.push("/dashboard")} className="mq-ghost-btn px-6">{t.exit}</button>
+              </div>
             </div>
           </div>
         </div>
       );
     }
     return (
-      <div className="min-h-screen bg-navy-950 flex items-center justify-center">{langToggle}
-        <div className="text-center max-w-md">
-          <h1 className="text-2xl font-bold text-white mb-4">{t.introTitle}</h1>
-          <p className="text-slate-400 text-sm mb-8">{t.introDesc}</p>
-          <button onClick={startMatrix} className="inline-flex items-center gap-2 px-8 py-3 rounded-lg bg-amber-500 text-black font-semibold hover:bg-amber-400 transition-colors">{t.begin}<ArrowRight className="w-4 h-4" /></button>
+      <div className="min-h-screen bg-[var(--mq-bg)] text-[var(--mq-text)]">
+        <AppHeader showUser backTo="/assessment/cognitive" backLabel={t.back} />
+        <div className="flex min-h-[60vh] items-center justify-center px-4">
+          <div className="mq-surface w-full max-w-lg p-6 text-center sm:p-8">
+            <h1 className="mq-display mb-4 text-3xl">{t.introTitle}</h1>
+            <p className="mb-8 text-sm leading-7 text-[var(--mq-muted)]">{t.introDesc}</p>
+            <button onClick={startMatrix} className="mq-primary-btn px-8">{t.begin}<ArrowRight className="w-4 h-4" /></button>
+          </div>
         </div>
       </div>
     );
