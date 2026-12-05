@@ -1,6 +1,6 @@
 # MindQuest Presentation Redesign Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Make MindQuest visually coherent and functionally presentable across public, assessment, dashboard, and report surfaces.
 
@@ -33,7 +33,7 @@
 - Produces: `parseAnalyticsConsent(raw: string | null): "accepted" | "declined" | null`
 - Produces: `analyticsConsentStore` with persistence-compatible parsing.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```js
 import test from "node:test";
@@ -49,13 +49,13 @@ test("analytics consent accepts serialized and legacy values", () => {
 });
 ```
 
-- [ ] **Step 2: Run the test and verify it fails**
+- [x] **Step 2: Run the test and verify it fails**
 
 Run: `npm test -- tests/analytics-consent.test.mjs`
 
 Expected: FAIL because `parseAnalyticsConsent` is not exported.
 
-- [ ] **Step 3: Implement the parser**
+- [x] **Step 3: Implement the parser**
 
 ```ts
 export function parseAnalyticsConsent(raw: string | null): "accepted" | "declined" | null {
@@ -70,17 +70,17 @@ export function parseAnalyticsConsent(raw: string | null): "accepted" | "decline
 }
 ```
 
-- [ ] **Step 4: Run the test and verify it passes**
+- [x] **Step 4: Run the test and verify it passes**
 
 Run: `npm test -- tests/analytics-consent.test.mjs`
 
 Expected: PASS.
 
-- [ ] **Step 5: Refine the banner**
+- [x] **Step 5: Refine the banner**
 
 Change the fixed banner to a compact bottom bar with a labelled region, 44px action buttons, and no pointer interception outside the bar. Keep accept/decline copy and privacy link.
 
-- [ ] **Step 6: Run lint and the full test suite**
+- [x] **Step 6: Run lint and the full test suite**
 
 Run: `npm run lint && npm test`
 
@@ -99,25 +99,25 @@ Expected: PASS.
 - Produces: `--mq-*` tokens for background, surface, text, muted text, border, accent, positive, warning, danger, radius, and motion.
 - Produces: light-first default theme with stored dark preference preserved.
 
-- [ ] **Step 1: Add token tests where pure logic exists**
+- [x] **Step 1: Add token tests where pure logic exists**
 
 Add a test asserting the persisted theme parser accepts `"light"` and `"dark"` and rejects unknown values by exporting a small parser from `src/lib/theme.ts`.
 
-- [ ] **Step 2: Run the theme test and verify it fails**
+- [x] **Step 2: Run the theme test and verify it fails**
 
 Run: `npm test -- tests/theme.test.mjs`
 
 Expected: FAIL because the parser is missing.
 
-- [ ] **Step 3: Implement the theme parser and default**
+- [x] **Step 3: Implement the theme parser and default**
 
 Use light as the no-preference default. Stored `"dark"` remains dark.
 
-- [ ] **Step 4: Replace global visual tokens**
+- [x] **Step 4: Replace global visual tokens**
 
 Set cool white backgrounds, graphite text, cobalt focus and action color, 8px radii, flat borders, and accessible muted text. Remove ambient gradients and glass effects from primary surfaces.
 
-- [ ] **Step 5: Verify desktop and mobile with Playwright screenshots**
+- [x] **Step 5: Verify desktop and mobile with Playwright screenshots**
 
 Capture `/`, `/dashboard`, `/assessments`, and `/report/preview` at 1440px and 390px.
 
@@ -133,25 +133,25 @@ Capture `/`, `/dashboard`, `/assessments`, and `/report/preview` at 1440px and 3
 - Consumes: global theme tokens.
 - Produces: max-width navigation, single primary CTA, mobile-safe menu, and consistent form shell.
 
-- [ ] **Step 1: Add UI smoke assertions**
+- [x] **Step 1: Add UI smoke assertions**
 
 Extend `scripts/ui-smoke.mjs` to assert the logged-in header contains the dashboard navigation and the mobile menu button at 390px, and that no primary CTA wraps outside its container.
 
-- [ ] **Step 2: Run the smoke test and verify it fails on the new assertion**
+- [x] **Step 2: Run the smoke test and verify it fails on the new assertion**
 
 Run the app and `npm run test:ui`.
 
 Expected: FAIL on the new mobile header assertion.
 
-- [ ] **Step 3: Refactor the header**
+- [x] **Step 3: Refactor the header**
 
 Reduce desktop nav to Dashboard, Assessments, Growth, Profile. Move Plan, Talent, and Evidence into contextual or account navigation. Make mobile actions 44px.
 
-- [ ] **Step 4: Refactor login and registration**
+- [x] **Step 4: Refactor login and registration**
 
 Use a two-column public shell on desktop with a short product reminder and a clean form. On mobile, stack the form first.
 
-- [ ] **Step 5: Refactor pricing**
+- [x] **Step 5: Refactor pricing**
 
 Keep the existing plan logic, but reduce the visual weight of feature lists and make the Pro action hierarchy explicit.
 
@@ -167,25 +167,25 @@ Keep the existing plan logic, but reduce the visual weight of feature lists and 
 - Consumes: theme tokens and existing language dictionaries.
 - Produces: report-first hero and open-band section rhythm.
 
-- [ ] **Step 1: Add visual smoke assertions**
+- [x] **Step 1: Add visual smoke assertions**
 
 Assert the landing page contains one `h1`, no fixed cookie overlay after consent, and no hero element with a bounding box that intersects the headline.
 
-- [ ] **Step 2: Run the smoke test and verify it fails**
+- [x] **Step 2: Run the smoke test and verify it fails**
 
 Run: `npm run test:ui`
 
 Expected: FAIL on hero intersection.
 
-- [ ] **Step 3: Replace the hero**
+- [x] **Step 3: Replace the hero**
 
 Use a two-column layout. Left: headline, one paragraph, CTA pair, and three plain facts. Right: report preview with one score panel and one dimension list.
 
-- [ ] **Step 4: Replace the assessment card grid**
+- [x] **Step 4: Replace the assessment card grid**
 
 Use a numbered 2x3 list with dividers, not six floating cards.
 
-- [ ] **Step 5: Refactor evidence and final CTA bands**
+- [x] **Step 5: Refactor evidence and final CTA bands**
 
 Keep real platform counts, use rules and plain typography, and remove decorative gradients.
 
@@ -204,23 +204,23 @@ Keep real platform counts, use rules and plain typography, and remove decorative
 - Consumes: `OverviewData` unchanged.
 - Produces: one primary next action, secondary stats, collapsible tools.
 
-- [ ] **Step 1: Add a dashboard smoke check**
+- [x] **Step 1: Add a dashboard smoke check**
 
 Assert the first viewport contains exactly one primary-filled link with the expected next-assessment destination for a new account.
 
-- [ ] **Step 2: Run the smoke check and verify it fails**
+- [x] **Step 2: Run the smoke check and verify it fails**
 
 Expected: more than one primary CTA or duplicate destination.
 
-- [ ] **Step 3: Refactor dashboard hierarchy**
+- [x] **Step 3: Refactor dashboard hierarchy**
 
 Move goal choice and the 5-minute next action into one primary band. Demote stats to a compact rule-separated row. Keep coach secondary until core progress exists.
 
-- [ ] **Step 4: Flatten inventory cards**
+- [x] **Step 4: Flatten inventory cards**
 
 Use a list with progress and labels. Remove rainbow icon tiles.
 
-- [ ] **Step 5: Verify new and populated states**
+- [x] **Step 5: Verify new and populated states**
 
 Check a new account and a seeded/Pro account if available.
 
@@ -235,7 +235,7 @@ Check a new account and a seeded/Pro account if available.
 - Produces: `resolveOverviewResponse(status: number, ok: boolean): "redirect" | "retry" | "ready"`
 - Produces: explicit loading, unauthorized, error, and ready UI.
 
-- [ ] **Step 1: Write the failing response-state test**
+- [x] **Step 1: Write the failing response-state test**
 
 ```js
 test("assessment overview routes unauthorized users to login", () => {
@@ -243,15 +243,15 @@ test("assessment overview routes unauthorized users to login", () => {
 });
 ```
 
-- [ ] **Step 2: Run the test and verify it fails**
+- [x] **Step 2: Run the test and verify it fails**
 
 Expected: FAIL because the helper is missing.
 
-- [ ] **Step 3: Implement the helper and page states**
+- [x] **Step 3: Implement the helper and page states**
 
 401 redirects to login, non-OK responses show retry, and malformed payloads show retry.
 
-- [ ] **Step 4: Replace the card wall**
+- [x] **Step 4: Replace the card wall**
 
 Render core assessments as a journey list with a large recommended next action above it. Keep lab, profile, and fun tests as grouped rows.
 
@@ -268,19 +268,19 @@ Render core assessments as a journey list with a large recommended next action a
 - Consumes: existing assessment data and routes.
 - Produces: consistent shell, progress, error, and resume behavior.
 
-- [ ] **Step 1: Add a cognitive localization test**
+- [x] **Step 1: Add a cognitive localization test**
 
 Assert the cognitive page copy map exports zh, en, and ja dictionaries.
 
-- [ ] **Step 2: Run the test and verify it fails**
+- [x] **Step 2: Run the test and verify it fails**
 
 Expected: FAIL because the Japanese dictionary is incomplete.
 
-- [ ] **Step 3: Add Japanese copy**
+- [x] **Step 3: Add Japanese copy**
 
 Translate intro, phases, retake, submit failure, and exit copy.
 
-- [ ] **Step 4: Unify the assessment shell**
+- [x] **Step 4: Unify the assessment shell**
 
 Use `AppHeader`, a centered content column, visible progress, answer controls that are at least 44px, and clear previous/next/submit states.
 
@@ -297,19 +297,19 @@ Use `AppHeader`, a centered content column, visible progress, answer controls th
 - Consumes: existing report data.
 - Produces: editorial report hierarchy and meaningful empty states.
 
-- [ ] **Step 1: Add empty-profile smoke checks**
+- [x] **Step 1: Add empty-profile smoke checks**
 
 Assert the profile page contains a first-assessment CTA and a visible explanation when no core assessment is complete.
 
-- [ ] **Step 2: Run the check and verify it fails**
+- [x] **Step 2: Run the check and verify it fails**
 
 Expected: blank radar dominates without an actionable empty state.
 
-- [ ] **Step 3: Refactor the empty profile**
+- [x] **Step 3: Refactor the empty profile**
 
 Replace the blank radar with a structured “what will appear here” panel and a primary first-assessment CTA.
 
-- [ ] **Step 4: Refactor report preview**
+- [x] **Step 4: Refactor report preview**
 
 Put summary and next action before the chart. Use tables/lists for dimensions and make buttons wrap safely on mobile.
 
@@ -322,26 +322,26 @@ Put summary and next action before the chart. Use tables/lists for dimensions an
 **Interfaces:**
 - None.
 
-- [ ] **Step 1: Run lint and tests**
+- [x] **Step 1: Run lint and tests**
 
 Run: `npm run lint && npm test`
 
-- [ ] **Step 2: Run production build**
+- [x] **Step 2: Run production build**
 
 Run: `npm run build`
 
-- [ ] **Step 3: Run API and UI smoke tests**
+- [x] **Step 3: Run API and UI smoke tests**
 
 Start `npm run dev`, then run `npm run test:e2e && npm run test:ui`.
 
-- [ ] **Step 4: Run Playwright visual QA**
+- [x] **Step 4: Run Playwright visual QA**
 
 Capture desktop and mobile screenshots for landing, dashboard, assessments, report preview, login, pricing, and profile.
 
-- [ ] **Step 5: Write the fidelity ledger**
+- [x] **Step 5: Write the fidelity ledger**
 
 Compare against the design spec on typography, palette, spacing, container model, first-viewport hierarchy, mobile behavior, and interaction states.
 
-- [ ] **Step 6: Update product documentation**
+- [x] **Step 6: Update product documentation**
 
 Record the presentation redesign and functional fixes in `README.md` and `VISION.md`.
