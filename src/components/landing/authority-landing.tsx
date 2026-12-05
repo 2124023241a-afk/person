@@ -5,7 +5,7 @@ import AppHeader from "@/components/app-header";
 import SampleRadar from "@/components/sample-radar";
 import LandingFooter from "@/components/landing/landing-footer";
 import PlatformEvidenceBand from "@/components/landing/platform-evidence-band";
-import { CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { useI18n, useLang } from "@/lib/i18n";
 import { sampleRadarData, assessmentsFor, trustPointsFor, reportFeaturesFor } from "@/components/landing/landing-data";
 
@@ -70,113 +70,169 @@ export default function AuthorityLanding() {
   const reportFeatures = reportFeaturesFor(lang);
 
   return (
-    <div className="min-h-screen bg-navy-950 text-white">
+    <div className="min-h-screen bg-[var(--mq-bg)] text-[var(--mq-text)]">
       <AppHeader />
       <main>
-        <section className="relative overflow-hidden">
-          <div className="pointer-events-none absolute inset-0 mq-hero-wash" />
-          <div className="pointer-events-none absolute inset-0 mq-hero-grid opacity-25" />
-          <div className="pointer-events-none absolute inset-0 mq-dotgrid opacity-30" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center overflow-hidden">
-            <div className="mq-hero-radar w-[min(92vw,760px)] h-[min(92vw,760px)] translate-y-[18%]">
-              <SampleRadar data={sampleRadarData} lang={lang} />
+        <section data-landing-hero className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(360px,0.92fr)] lg:gap-16 lg:pb-24 lg:pt-20">
+          <div className="animate-fade-up">
+            <h1 className="mq-display max-w-3xl text-4xl leading-[1.1] text-[var(--mq-text)] sm:text-6xl">
+              {t.heroTitleA} <span className="whitespace-nowrap text-[var(--mq-primary)]">{t.heroTitleB}</span> {t.heroTitleC}
+            </h1>
+            <p className="mt-6 max-w-2xl text-base leading-8 text-[var(--mq-muted)] sm:text-lg">{t.heroSub}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/register" data-track-event="landing_start_free" data-track-label="hero" className="mq-primary-btn px-6">{t.ctaPrimary}</Link>
+              <Link href="/report/preview" data-track-event="landing_sample_report" data-track-label="hero" className="mq-ghost-btn px-6">{t.ctaSecondary}</Link>
+              <Link href="/demo" data-track-event="landing_demo" data-track-label="hero" className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-medium text-[var(--mq-muted)] hover:text-[var(--mq-text)]">
+                {t.ctaDemo}<ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
+            <dl className="mt-10 grid max-w-2xl grid-cols-2 gap-x-8 gap-y-5 border-t border-[var(--mq-border)] pt-6 sm:grid-cols-4">
+              {[
+                [t.stat1a, t.stat1b],
+                [t.stat2a, t.stat2b],
+                [t.stat3a, t.stat3b],
+                [t.stat4a, t.stat4b],
+              ].map(([value, label]) => (
+                <div key={label}>
+                  <dt className="mq-numeral text-lg font-semibold text-[var(--mq-text)]">{value}</dt>
+                  <dd className="mt-1 text-xs leading-5 text-[var(--mq-muted)]">{label}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-36">
-            <div className="max-w-2xl animate-fade-up">
-              <div className="mq-chip mb-6">
-                <span className="mq-pulse-dot w-1.5 h-1.5 rounded-full bg-indigo-400" />
-                {t.badge}
-              </div>
-              <h1 className="text-4xl sm:text-6xl font-bold leading-[1.08] mb-6">
-                {t.heroTitleA} <span className="mq-gradient-text">{t.heroTitleB}</span> {t.heroTitleC}
-              </h1>
-              <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl mb-8">{t.heroSub}</p>
-              <div className="flex flex-wrap gap-4 mb-10">
-                <Link href="/register" data-track-event="landing_start_free" data-track-label="hero" className="mq-primary-btn px-5 sm:px-8 py-3.5">{t.ctaPrimary}</Link>
-                <Link href="/report/preview" data-track-event="landing_sample_report" data-track-label="hero" className="mq-ghost-btn px-5 sm:px-8 py-3.5">{t.ctaSecondary}</Link>
-                <Link href="/demo" data-track-event="landing_demo" data-track-label="hero" className="mq-ghost-btn px-5 sm:px-8 py-3.5">{t.ctaDemo}</Link>
-              </div>
-              <div className="flex flex-wrap gap-x-8 gap-y-3 text-xs text-slate-400 mb-8">
-                <span><strong className="mq-numeral text-slate-200 font-semibold">{t.stat1a}</strong> {t.stat1b}</span>
-                <span><strong className="mq-numeral text-slate-200 font-semibold">{t.stat2a}</strong> {t.stat2b}</span>
-                <span><strong className="mq-numeral text-slate-200 font-semibold">{t.stat3a}</strong> {t.stat3b}</span>
-                <span><strong className="mq-numeral text-slate-200 font-semibold">{t.stat4a}</strong> {t.stat4b}</span>
-              </div>
-              <p className="text-xs text-slate-500 mb-3">{t.previewLabel} · {t.previewTitle}</p>
-              <div className="flex flex-wrap gap-2">
-                <div className="mq-chip"><span>{zhMode ? "经验开放性" : "Openness"}</span><span className="mq-numeral text-indigo-400">72%</span></div>
-                <div className="mq-chip"><span>{zhMode ? "宜人性" : "Agreeableness"}</span><span className="mq-numeral text-indigo-400">80%</span></div>
-                <div className="mq-chip"><span>{zhMode ? "外向性" : "Extraversion"}</span><span className="mq-numeral text-indigo-400">48%</span></div>
-              </div>
-            </div>
-          </div>
-        </section>
 
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-24">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
-            <h2 className="text-2xl md:text-3xl font-bold">{t.matrixTitle}</h2>
-          </div>
-          <p className="text-sm text-slate-400 mb-12">{t.matrixSub}</p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mq-stagger">
-            {assessments.map(a => (
-              <div key={a.key} className={"mq-surface mq-surface-hover p-6 rounded-xl " + a.border + " flex flex-col group"}>
-                <div className={"inline-flex self-start text-[10px] px-2 py-0.5 rounded-full font-medium mb-4 " + a.bg + " " + a.color}>{a.tag}</div>
-                <h3 className="font-semibold text-sm mb-2">{a.title}</h3>
-                <p className="text-xs text-slate-400 leading-relaxed flex-1 mb-5">{a.desc}</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-slate-500">{a.time}</span>
-                  <Link href={a.href} className={"text-xs font-medium hover:opacity-80 " + a.color}>{t.go}</Link>
+          <article data-landing-report-preview className="mq-surface overflow-hidden">
+            <div className="flex items-center justify-between border-b border-[var(--mq-border)] px-5 py-4">
+              <div>
+                <p className="text-sm font-semibold text-[var(--mq-text)]">{t.previewTitle}</p>
+                <p className="mt-0.5 text-xs text-[var(--mq-muted)]">{t.previewLabel}</p>
+              </div>
+              <span className="rounded border border-[var(--mq-border)] px-2 py-1 text-xs text-[var(--mq-muted)]">
+                {zhMode ? "示例" : "Sample"}
+              </span>
+            </div>
+            <div className="grid gap-5 p-5 sm:grid-cols-[minmax(0,1fr)_170px] sm:items-center">
+              <div>
+                <div className="flex items-end justify-between border-b border-[var(--mq-border)] pb-4">
+                  <div>
+                    <p className="text-xs font-medium uppercase text-[var(--mq-muted)]">{zhMode ? "综合画像" : "Profile score"}</p>
+                    <p className="mt-1 text-4xl font-semibold text-[var(--mq-text)]">72</p>
+                  </div>
+                  <p className="max-w-24 text-right text-xs leading-5 text-[var(--mq-muted)]">{zhMode ? "高于平台中位数" : "Above platform median"}</p>
+                </div>
+                <div className="mt-4 space-y-4">
+                  {[
+                    [zhMode ? "经验开放性" : "Openness", 72],
+                    [zhMode ? "宜人性" : "Agreeableness", 80],
+                    [zhMode ? "外向性" : "Extraversion", 48],
+                  ].map(([label, value]) => (
+                    <div key={String(label)}>
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-[var(--mq-text)]">{label}</span>
+                        <span className="mq-numeral text-[var(--mq-muted)]">{value}%</span>
+                      </div>
+                      <div className="mt-2 h-1.5 rounded-sm bg-[var(--mq-surface-muted)]">
+                        <div className="h-full rounded-sm bg-[var(--mq-primary)]" style={{ width: `${value}%` }} />
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
-            ))}
+              <div className="flex justify-center border-t border-[var(--mq-border)] pt-4 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                <SampleRadar data={sampleRadarData} lang={lang} size={220} />
+              </div>
+            </div>
+            <div className="border-t border-[var(--mq-border)] bg-[var(--mq-surface-muted)] px-5 py-3 text-xs leading-5 text-[var(--mq-muted)]">
+              {t.badge}
+            </div>
+          </article>
+        </section>
+
+        <section className="border-y border-[var(--mq-border)] bg-[var(--mq-bg-elevated)]">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+            <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16">
+              <div>
+                <h2 className="mq-display text-3xl leading-tight sm:text-4xl">{t.matrixTitle}</h2>
+                <p className="mt-4 text-sm leading-7 text-[var(--mq-muted)]">{t.matrixSub}</p>
+              </div>
+              <div className="border-t border-[var(--mq-border)]">
+                {assessments.map((a, index) => (
+                  <Link key={a.key} href={a.href} className="group grid gap-3 border-b border-[var(--mq-border)] py-5 transition-colors hover:bg-[var(--mq-surface-muted)] sm:grid-cols-[42px_100px_minmax(0,1fr)_auto] sm:items-start sm:px-3">
+                    <span className="mq-numeral text-sm text-[var(--mq-muted)]">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="w-fit rounded border border-[var(--mq-border)] px-2 py-1 text-xs font-medium text-[var(--mq-muted)]">{a.tag}</span>
+                    <span>
+                      <span className="block text-base font-semibold text-[var(--mq-text)]">{a.title}</span>
+                      <span className="mt-1.5 block max-w-2xl text-sm leading-6 text-[var(--mq-muted)]">{a.desc}</span>
+                    </span>
+                    <span className="flex items-center gap-2 text-xs text-[var(--mq-muted)]">
+                      {a.time}
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
-        <section className="border-y border-navy-800/60 bg-navy-900/40">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-24">
-            <div className="flex items-center gap-3 mb-3">
-              <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
-              <h2 className="text-2xl md:text-3xl font-bold">{t.reportTitle}</h2>
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
+            <div>
+              <h2 className="mq-display text-3xl leading-tight sm:text-4xl">{t.reportTitle}</h2>
+              <p className="mt-4 max-w-md text-sm leading-7 text-[var(--mq-muted)]">{t.reportSub}</p>
+              <Link href="/report/preview" className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[var(--mq-primary)] hover:underline">
+                {t.ctaSecondary}<ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
-            <p className="text-sm text-slate-400 mb-12">{t.reportSub}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mq-stagger">
-              {reportFeatures.map(f => (
-                <div key={f.title} className="mq-surface mq-surface-hover p-5 rounded-xl">
-                  <h3 className="text-sm font-semibold mb-2">{f.title}</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">{f.desc}</p>
+            <div className="border-t border-[var(--mq-border)]">
+              {reportFeatures.map((f, index) => (
+                <div key={f.title} className="grid grid-cols-[42px_minmax(0,1fr)] gap-3 border-b border-[var(--mq-border)] py-5">
+                  <span className="mq-numeral text-sm text-[var(--mq-muted)]">{String(index + 1).padStart(2, "0")}</span>
+                  <div>
+                    <h3 className="text-base font-semibold">{f.title}</h3>
+                    <p className="mt-1.5 text-sm leading-6 text-[var(--mq-muted)]">{f.desc}</p>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-24">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-teal-400/80 shrink-0" />
-            <h2 className="text-2xl md:text-3xl font-bold">{t.trustTitle}</h2>
-          </div>
-          <p className="text-sm text-slate-400 mb-12">{t.trustSub}</p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mq-stagger">
-            {trustPoints.map(tp => (
-              <div key={tp.title} className="mq-surface mq-surface-hover p-6 rounded-xl">
-                <h3 className="text-sm font-semibold text-teal-400 mb-2 flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5" />{tp.title}</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">{tp.desc}</p>
-              </div>
-            ))}
+        <section className="border-y border-[var(--mq-border)] bg-[var(--mq-bg-elevated)]">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+            <div className="max-w-2xl">
+              <h2 className="mq-display text-3xl leading-tight sm:text-4xl">{t.trustTitle}</h2>
+              <p className="mt-4 text-sm leading-7 text-[var(--mq-muted)]">{t.trustSub}</p>
+            </div>
+            <div className="mt-10 grid gap-0 border-y border-[var(--mq-border)] md:grid-cols-3">
+              {trustPoints.map((tp, index) => (
+                <article key={tp.title} className="border-b border-[var(--mq-border)] py-6 last:border-b-0 md:border-b-0 md:border-r md:px-6 md:py-7 md:last:border-r-0">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-[var(--mq-primary)]" />
+                    <span className="mq-numeral text-xs text-[var(--mq-muted)]">{String(index + 1).padStart(2, "0")}</span>
+                  </div>
+                  <h3 className="mt-4 text-base font-semibold">{tp.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[var(--mq-muted)]">{tp.desc}</p>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
         <PlatformEvidenceBand />
 
-        <section className="max-w-3xl mx-auto px-4 pb-28 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">{t.finalTitle}</h2>
-          <p className="text-sm text-slate-400 mb-10">{t.finalSub}</p>
-          <div className="flex gap-4 justify-center">
-            <Link href="/register" className="mq-primary-btn px-5 sm:px-8 py-3.5">{t.ctaPrimary}</Link>
-            <Link href="/report/preview" className="mq-ghost-btn px-5 sm:px-8 py-3.5">{t.ctaSecondary}</Link>
-            <Link href="/demo" className="mq-ghost-btn px-5 sm:px-8 py-3.5">{t.ctaDemo}</Link>
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+          <div className="border-y border-[var(--mq-border)] py-10 sm:py-12">
+            <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+              <div>
+                <h2 className="mq-display text-3xl leading-tight sm:text-4xl">{t.finalTitle}</h2>
+                <p className="mt-3 text-sm text-[var(--mq-muted)]">{t.finalSub}</p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link href="/register" className="mq-primary-btn px-6">{t.ctaPrimary}</Link>
+                <Link href="/report/preview" className="mq-ghost-btn px-6">{t.ctaSecondary}</Link>
+              </div>
+            </div>
           </div>
         </section>
       </main>

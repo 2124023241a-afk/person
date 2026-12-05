@@ -57,6 +57,11 @@ try {
   });
   const page = await context.newPage();
 
+  await page.goto(`${base}/`);
+  await page.waitForLoadState("networkidle");
+  assert((await page.locator("h1").count()) === 1, "landing page has one primary heading");
+  assert((await page.locator("[data-landing-report-preview]").count()) === 1, "landing hero includes the report preview");
+
   await page.goto(`${base}/dashboard`);
   await page.waitForLoadState("networkidle");
   await page.click('a[href="/pricing"]');

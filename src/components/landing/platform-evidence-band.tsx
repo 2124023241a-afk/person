@@ -56,28 +56,28 @@ export default function PlatformEvidenceBand() {
   const retestPairs = items.reduce((sum, item) => sum + (item.retest?.pairs || 0), 0);
 
   return (
-    <section className="border-y border-navy-800/60 bg-navy-900/40">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+    <section className="bg-[var(--mq-bg)]">
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--mq-border)] pb-6">
           <div>
-            <h2 className="text-2xl md:text-3xl font-bold mb-2">{t.title}</h2>
-            <p className="text-sm text-slate-400 max-w-2xl">{t.desc}</p>
+            <h2 className="mq-display text-3xl leading-tight">{t.title}</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--mq-muted)]">{t.desc}</p>
           </div>
-          <Link href="/evidence" className="inline-flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300 transition-colors">
+          <Link href="/evidence" className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--mq-primary)] hover:underline">
             {t.link}<ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 border-y border-[var(--mq-border)] sm:grid-cols-4">
           {[
-            { label: t.samples, value: totalSamples, icon: <Database className="w-4 h-4" />, accent: "text-cyan-400 bg-cyan-500/10" },
-            { label: t.reviewed, value: reviewed, icon: <ShieldCheck className="w-4 h-4" />, accent: "text-emerald-400 bg-emerald-500/10" },
-            { label: t.retest, value: retestPairs, icon: <Repeat className="w-4 h-4" />, accent: "text-violet-400 bg-violet-500/10" },
-            { label: t.contributors, value: contributors, icon: <Users className="w-4 h-4" />, accent: "text-pink-400 bg-pink-500/10" },
+            { label: t.samples, value: totalSamples, icon: <Database className="h-4 w-4" /> },
+            { label: t.reviewed, value: reviewed, icon: <ShieldCheck className="h-4 w-4" /> },
+            { label: t.retest, value: retestPairs, icon: <Repeat className="h-4 w-4" /> },
+            { label: t.contributors, value: contributors, icon: <Users className="h-4 w-4" /> },
           ].map((stat) => (
-            <div key={stat.label} className="mq-surface rounded-xl p-4">
-              <div className={"w-8 h-8 rounded-lg flex items-center justify-center mb-3 " + stat.accent}>{stat.icon}</div>
-              <p className="text-xl font-semibold mq-numeral">{stat.value}</p>
-              <p className="text-[10px] text-slate-500 mt-1">{stat.label}</p>
+            <div key={stat.label} className="border-b border-[var(--mq-border)] px-1 py-5 last:border-b-0 sm:border-b-0 sm:border-r sm:px-5 sm:last:border-r-0">
+              <span className="text-[var(--mq-muted)]">{stat.icon}</span>
+              <p className="mq-numeral mt-3 text-2xl font-semibold text-[var(--mq-text)]">{stat.value}</p>
+              <p className="mt-1 text-xs text-[var(--mq-muted)]">{stat.label}</p>
             </div>
           ))}
         </div>
