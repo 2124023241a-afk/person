@@ -6,7 +6,21 @@ import { usePathname, useRouter } from "next/navigation";
 import { useLang, LangToggle } from "@/lib/i18n";
 import ThemeToggle from "@/components/theme-toggle";
 import { useAuth } from "@/components/providers";
-import { ArrowLeft, ArrowRight, Briefcase, FolderKanban, LayoutGrid, LogOut, Menu, ShieldCheck, Sparkles, TrendingUp, UserRound, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Briefcase,
+  ChevronDown,
+  FolderKanban,
+  LayoutGrid,
+  LogOut,
+  Menu,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
+  UserRound,
+  X,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 interface Props {
@@ -28,12 +42,16 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
 
   const nav = [
     { href: "/dashboard", label: lang === "ja" ? "ダッシュボード" : zh ? "仪表盘" : "Dashboard", icon: <LayoutGrid className="w-3.5 h-3.5" /> },
-    { href: "/plan", label: lang === "ja" ? "マイプラン" : zh ? "我的计划" : "My Plan", icon: <Sparkles className="w-3.5 h-3.5" /> },
     { href: "/assessments", label: lang === "ja" ? "テストセンター" : zh ? "测评中心" : "Assessments", icon: <LayoutGrid className="w-3.5 h-3.5" /> },
     { href: "/growth", label: lang === "ja" ? "成長" : zh ? "成长" : "Growth", icon: <TrendingUp className="w-3.5 h-3.5" /> },
-    { href: "/report/talent", label: lang === "ja" ? "タレント" : zh ? "人才档案" : "Talent", icon: <Briefcase className="w-3.5 h-3.5" /> },
     { href: "/profile", label: lang === "ja" ? "プロフィール" : zh ? "个人档案" : "Profile", icon: <UserRound className="w-3.5 h-3.5" /> },
-    { href: "/evidence", label: lang === "ja" ? "エビデンス" : zh ? "平台证据" : "Evidence", icon: <ShieldCheck className="w-3.5 h-3.5" /> },
+  ];
+
+  const secondaryNav = [
+    { href: "/plan", label: lang === "ja" ? "マイプラン" : zh ? "我的计划" : "My Plan", icon: <Sparkles className="w-4 h-4" /> },
+    { href: "/report/talent", label: lang === "ja" ? "タレント" : zh ? "人才档案" : "Talent profile", icon: <Briefcase className="w-4 h-4" /> },
+    { href: "/portfolio", label: lang === "ja" ? "ポートフォリオ" : zh ? "作品集" : "Portfolio", icon: <FolderKanban className="w-4 h-4" /> },
+    { href: "/evidence", label: lang === "ja" ? "エビデンス" : zh ? "平台证据" : "Evidence", icon: <ShieldCheck className="w-4 h-4" /> },
   ];
 
   async function handleLogout() {
@@ -42,15 +60,14 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
   }
 
   return (
-    <header className="sticky top-0 z-40 bg-navy-950/40 backdrop-blur-[28px] backdrop-saturate-[1.8] border-b border-white/10">
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-indigo-400/50 to-transparent" />
+    <header className="sticky top-0 z-40 border-b border-[var(--mq-border)] bg-[var(--mq-header-bg)]">
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Link href={effectiveShowUser ? "/dashboard" : "/"} className="flex items-center gap-2.5 group rounded-lg -ml-2 px-2 py-1.5 transition-colors hover:bg-slate-500/10">
-            <span className="mq-brand-pop w-9 h-9 rounded-[10px] bg-indigo-500 text-white flex items-center justify-center text-[11px] font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-2">
+          <Link href={effectiveShowUser ? "/dashboard" : "/"} className="-ml-2 flex items-center gap-2.5 rounded-md px-2 py-1.5 transition-colors hover:bg-[var(--mq-surface-muted)]">
+            <span className="mq-brand-pop flex h-9 w-9 items-center justify-center rounded-md bg-[var(--mq-primary)] text-[11px] font-bold text-white">
               MQ
             </span>
-            <span className="text-[15px] font-semibold text-slate-200 group-hover:text-white transition-colors tracking-tight">MindQuest</span>
+            <span className="text-[15px] font-semibold text-[var(--mq-text)]">MindQuest</span>
           </Link>
           {backTo && (
             <Link href={backTo} className="mq-nav-link ml-1 whitespace-nowrap">
@@ -69,7 +86,7 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
             ))}
           </nav>
         )}
-        <div className="flex items-center gap-2 sm:gap-5">
+        <div className="flex items-center gap-1.5 sm:gap-3">
           <span className="lg:hidden">
             <button
               onClick={() => setMenuOpen((v) => !v)}
@@ -84,16 +101,29 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
           <ThemeToggle />
           <LangToggle />
           {effectiveShowUser && displayName && (
-            <span className="hidden sm:flex items-center gap-2 text-xs max-w-40">
-              <span className="w-6 h-6 rounded-full bg-slate-600 text-white text-[10px] font-bold flex items-center justify-center ring-1 ring-white/15">{displayName.slice(0, 1).toUpperCase()}</span>
-              <span className="text-slate-400 truncate">{displayName}</span>
-            </span>
+            <details className="relative hidden lg:block">
+              <summary className="mq-nav-link cursor-pointer list-none pr-3">
+                <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--mq-surface-muted)] text-[11px] font-semibold text-[var(--mq-text)]">
+                  {displayName.slice(0, 1).toUpperCase()}
+                </span>
+                <span className="max-w-32 truncate text-[var(--mq-text)]">{displayName}</span>
+                <ChevronDown className="h-3.5 w-3.5" />
+              </summary>
+              <div className="absolute right-0 top-[calc(100%+0.5rem)] w-56 rounded-lg border border-[var(--mq-border)] bg-[var(--mq-bg-elevated)] p-1.5 shadow-[0_18px_50px_-24px_rgba(23,32,42,0.35)]">
+                {secondaryNav.map((item) => (
+                  <Link key={item.href} href={item.href} className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm text-[var(--mq-muted)] hover:bg-[var(--mq-surface-muted)] hover:text-[var(--mq-text)]">
+                    {item.icon}
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </details>
           )}
           {effectiveShowUser ? (
-            <span className="hidden sm:inline-flex">
-              <button onClick={handleLogout} className="mq-nav-link whitespace-nowrap">
+            <span className="hidden lg:inline-flex">
+              <button onClick={handleLogout} className="mq-nav-link whitespace-nowrap" aria-label={lang === "ja" ? "ログアウト" : zh ? "退出登录" : "Sign out"}>
                 <LogOut className="w-3.5 h-3.5" />
-                {lang === "ja" ? "ログアウト" : zh ? "退出登录" : "Sign out"}
+                <span className="hidden xl:inline">{lang === "ja" ? "ログアウト" : zh ? "退出登录" : "Sign out"}</span>
               </button>
             </span>
           ) : (
@@ -118,7 +148,7 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
           animate={{ opacity: 1, height: "auto" }}
           exit={{ opacity: 0, height: 0 }}
           transition={{ duration: 0.22, ease: "easeOut" }}
-          className="lg:hidden overflow-hidden border-t border-white/10 bg-navy-950/95 backdrop-blur-xl px-4 py-4"
+          className="lg:hidden overflow-hidden border-t border-[var(--mq-border)] bg-[var(--mq-bg-elevated)] px-4 py-4"
         >
           {effectiveShowUser ? (
             <nav className="grid gap-1.5" aria-label="Mobile navigation">
@@ -128,10 +158,14 @@ export default function AppHeader({ userName, showUser, backTo, backLabel }: Pro
                   {item.label}
                 </Link>
               ))}
-              <Link href="/portfolio" onClick={() => setMenuOpen(false)} className="mq-nav-link">
-                <FolderKanban className="w-3.5 h-3.5" />
-                {lang === "ja" ? "ポートフォリオ" : zh ? "作品集" : "Portfolio"}
-              </Link>
+              <div className="my-2 border-t border-[var(--mq-border)]" />
+              {secondaryNav.map((item) => (
+                <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="mq-nav-link">
+                  {item.icon}
+                  {item.label}
+                </Link>
+              ))}
+              <div className="my-2 border-t border-[var(--mq-border)]" />
               <button
                 onClick={() => {
                   setMenuOpen(false);

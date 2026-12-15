@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     default: "MindQuest - Discover Your Potential",
     template: "%s | MindQuest",
   },
-  description: "Scientifically-grounded personality and intelligence assessments with personalized growth insights.",
+  description: "Personality and ability assessments grounded in established frameworks, with honest reports and personalized growth insights.",
   applicationName: "MindQuest",
   appleWebApp: {
     capable: true,
@@ -43,12 +43,12 @@ export const metadata: Metadata = {
     locale: "en_US",
     siteName: "MindQuest",
     title: "MindQuest - Discover Your Potential",
-    description: "Six scientific assessments, one actionable growth plan, and an AI coach that remembers your progress.",
+    description: "Six research-based assessments, one actionable growth plan, and a growth coach that remembers your progress.",
   },
   twitter: {
     card: "summary_large_image",
     title: "MindQuest - Discover Your Potential",
-    description: "Six scientific assessments, one actionable growth plan, and an AI coach that remembers your progress.",
+    description: "Six research-based assessments, one actionable growth plan, and a growth coach that remembers your progress.",
   },
   robots: {
     index: true,
@@ -62,20 +62,20 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   colorScheme: "dark light",
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0d0e12" },
-    { media: "(prefers-color-scheme: light)", color: "#f6f5f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#111315" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f6f8" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning className={`h-full antialiased ${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" data-theme="light" data-scroll-behavior="smooth" suppressHydrationWarning className={`h-full antialiased ${geistSans.variable} ${geistMono.variable}`}>
       <body className="min-h-full flex flex-col">
         <Script
           id="mq-theme-init"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t}}catch(e){}})()`,
+            __html: `(function(){try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t}else{document.documentElement.setAttribute("data-theme","light");document.documentElement.style.colorScheme="light"}}catch(e){}})()`,
           }}
         />
         <SkipLink />
@@ -88,7 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "@type": "WebApplication",
               name: "MindQuest",
               url: siteUrl,
-              description: "Six scientific assessments, one actionable growth plan, and an AI coach that remembers your progress.",
+              description: "Six research-based assessments, one actionable growth plan, and a growth coach that remembers your progress.",
               applicationCategory: "SelfDevelopmentApplication",
               operatingSystem: "Any",
               offers: {
@@ -102,8 +102,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           {children}
           <AnalyticsTracker />
+          <CookieConsent />
         </Providers>
-        <CookieConsent />
       </body>
     </html>
   );

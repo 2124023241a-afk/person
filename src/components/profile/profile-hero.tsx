@@ -49,12 +49,12 @@ const assessmentIcons: Record<string, React.ReactNode> = {
 };
 
 const assessmentColors: Record<string, { chip: string }> = {
-  bigFive: { chip: "text-indigo-400 border-indigo-500/25 bg-indigo-500/10" },
-  multipleIntelligence: { chip: "text-emerald-400 border-emerald-500/25 bg-emerald-500/10" },
-  values: { chip: "text-pink-400 border-pink-500/25 bg-pink-500/10" },
-  eq: { chip: "text-cyan-400 border-cyan-500/25 bg-cyan-500/10" },
-  capability: { chip: "text-rose-400 border-rose-500/25 bg-rose-500/10" },
-  cognitive: { chip: "text-amber-400 border-amber-500/25 bg-amber-500/10" },
+  bigFive: { chip: "text-[var(--mq-primary)] border-[var(--mq-border)] bg-transparent" },
+  multipleIntelligence: { chip: "text-[var(--mq-primary)] border-[var(--mq-border)] bg-transparent" },
+  values: { chip: "text-[var(--mq-primary)] border-[var(--mq-border)] bg-transparent" },
+  eq: { chip: "text-[var(--mq-primary)] border-[var(--mq-border)] bg-transparent" },
+  capability: { chip: "text-[var(--mq-primary)] border-[var(--mq-border)] bg-transparent" },
+  cognitive: { chip: "text-[var(--mq-primary)] border-[var(--mq-border)] bg-transparent" },
 };
 
 export default function ProfileHero({ data, now }: { data: OverviewData; now: number }) {
@@ -90,7 +90,7 @@ export default function ProfileHero({ data, now }: { data: OverviewData; now: nu
       <section className="relative overflow-hidden rounded-2xl mq-surface mq-surface-rich mq-accent-glow p-6 md:p-8 mb-8">
         <div className="pointer-events-none absolute inset-0 mq-hero-wash" />
         <div className="relative flex flex-wrap sm:flex-nowrap items-start gap-6">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center text-xl font-bold text-white shrink-0">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-md bg-[var(--mq-primary)] text-xl font-bold text-white">
             {initials}
           </div>
           <div className="min-w-0 flex-1">
@@ -107,8 +107,8 @@ export default function ProfileHero({ data, now }: { data: OverviewData; now: nu
               {data.shareActive && <span className="mq-badge bg-emerald-500/10 border-emerald-500/20 text-emerald-400">{t.shareNote}</span>}
             </div>
           </div>
-          <div className="ml-auto flex items-center gap-4 shrink-0">
-            <ProfileScoreRing value={data.overallScore} color="#43c9bc" />
+          <div className="ml-auto hidden items-center gap-4 shrink-0 sm:flex">
+            <ProfileScoreRing value={data.overallScore} color="#2457d6" />
             <div className="hidden sm:block w-[180px] shrink-0">
               <p className="text-xs text-slate-400 whitespace-nowrap">{t.overall}</p>
               <p className="text-[10px] text-slate-500 mt-1 leading-snug break-words">{t.overallSub}</p>
@@ -117,6 +117,26 @@ export default function ProfileHero({ data, now }: { data: OverviewData; now: nu
         </div>
       </section>
 
+      {coreDone === 0 ? (
+        <section data-profile-empty className="mb-8 grid gap-8 border-y border-[var(--mq-border)] py-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-center">
+          <div>
+            <h2 className="mq-display max-w-2xl text-3xl leading-tight text-[var(--mq-text)]">{t.emptyTitle}</h2>
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--mq-muted)]">{t.emptyDesc}</p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link href="/assessment/big-five/take" className="mq-primary-btn px-5">{t.emptyCta}</Link>
+              <Link href="/report/preview" className="mq-ghost-btn px-5">{t.emptySample}</Link>
+            </div>
+          </div>
+          <div className="border-t border-[var(--mq-border)] pt-5 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
+            {[t.emptyExpect1, t.emptyExpect2, t.emptyExpect3].map((item, index) => (
+              <div key={item} className="flex items-start gap-3 border-b border-[var(--mq-border)] py-3 last:border-b-0">
+                <span className="mq-numeral text-xs text-[var(--mq-muted)]">0{index + 1}</span>
+                <span className="text-sm leading-6 text-[var(--mq-text)]">{item}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : (
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
         <div className="lg:col-span-2 mq-surface rounded-2xl p-6">
           <div className="mq-section-head">
@@ -127,17 +147,17 @@ export default function ProfileHero({ data, now }: { data: OverviewData; now: nu
           </div>
           <ResponsiveContainer width="100%" height={320}>
             <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="72%" margin={{ top: 40, right: 40, bottom: 40, left: 40 }}>
-              <PolarGrid stroke="#24252a" />
-              <PolarAngleAxis dataKey="dimension" tick={{ fill: "#9b9ca1", fontSize: 11 }} />
+              <PolarGrid stroke="var(--mq-border)" />
+              <PolarAngleAxis dataKey="dimension" tick={{ fill: "var(--mq-muted)", fontSize: 12 }} />
               <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-              <Radar name="score" dataKey="score" stroke="#43c9bc" fill="#43c9bc" fillOpacity={0.28} />
+              <Radar name="score" dataKey="score" stroke="var(--mq-primary)" fill="var(--mq-primary)" fillOpacity={0.18} />
             </RadarChart>
           </ResponsiveContainer>
           <p className="text-[11px] text-slate-500 mt-3">{t.radarNote}</p>
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 to-transparent p-5">
+          <div className="rounded-lg border border-[var(--mq-border)] bg-[var(--mq-surface)] p-5">
             <div className="flex items-center gap-2 mb-3">
               <TrendingUp className="w-4 h-4 text-emerald-400" />
               <h2 className="text-sm font-semibold">{t.strengthsTitle}</h2>
@@ -157,7 +177,7 @@ export default function ProfileHero({ data, now }: { data: OverviewData; now: nu
               </div>
             ) : <p className="text-xs text-slate-500">{t.noAbilityData}</p>}
           </div>
-          <div className="rounded-2xl border border-amber-500/20 bg-gradient-to-br from-amber-500/10 to-transparent p-5">
+          <div className="rounded-lg border border-[var(--mq-border)] bg-[var(--mq-surface)] p-5">
             <div className="flex items-center gap-2 mb-3">
               <TrendingDown className="w-4 h-4 text-amber-400" />
               <h2 className="text-sm font-semibold">{t.gapsTitle}</h2>
@@ -179,6 +199,7 @@ export default function ProfileHero({ data, now }: { data: OverviewData; now: nu
           </div>
         </div>
       </section>
+      )}
 
       <section className="mb-8">
         <div className="mq-section-head">

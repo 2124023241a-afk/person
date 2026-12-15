@@ -11,7 +11,7 @@ import { History, Printer, RotateCcw } from "lucide-react";
 const zh = {
   dashboard: "返回",
   title: "处理速度与一致性报告",
-  subtitle: "知觉速度 路 反应稳定性",
+  subtitle: "知觉速度 · 反应稳定性",
   score: "能力得分",
   accuracy: "准确率",
   speed: "速度分",
@@ -31,7 +31,7 @@ const zh = {
 const en: typeof zh = {
   dashboard: "Dashboard",
   title: "Processing Speed & Consistency Report",
-  subtitle: "Perceptual speed 路 response stability",
+  subtitle: "Perceptual speed · response stability",
   score: "Ability Score",
   accuracy: "Accuracy",
   speed: "Speed",
@@ -51,7 +51,7 @@ const en: typeof zh = {
 const ja: typeof zh = {
   dashboard: "ダッシュボード",
   title: "処理速度と一貫性レポート",
-  subtitle: "知覚速度 路 反応安定性",
+  subtitle: "知覚速度・反応安定性",
   score: "能力スコア",
   accuracy: "正答率",
   speed: "速度スコア",

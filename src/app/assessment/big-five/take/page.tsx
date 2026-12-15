@@ -151,14 +151,17 @@ export default function BigFiveTake() {
 
   if (showResume) {
     return (
-      <div className="min-h-screen bg-navy-950 flex items-center justify-center">
-        <div className="text-center max-w-sm">
-          <h2 className="text-lg font-semibold text-white mb-2">{t.resumeTitle}</h2>
-          <p className="text-sm text-slate-400 mb-6">{t.resumeDesc.replace("{n}", String(Object.keys(resumeData?.answers || {}).length)).replace("{total}", String(bigFiveQuestions.length))}</p>
-          <div className="flex gap-3 justify-center">
-            <button onClick={resumeSession} className="px-6 py-2.5 rounded-lg bg-indigo-500 text-white text-sm font-semibold hover:bg-indigo-400 transition-colors">{t.resume}</button>
-            <button onClick={startFresh} className="px-6 py-2.5 rounded-lg border border-slate-600 text-slate-300 text-sm hover:bg-slate-800 transition-colors">{t.startFresh}</button>
-            <button onClick={() => router.push("/dashboard")} className="px-6 py-2.5 rounded-lg border border-slate-700 text-slate-400 text-sm hover:bg-slate-800 transition-colors">{t.exit}</button>
+      <div className="min-h-screen bg-[var(--mq-bg)] text-[var(--mq-text)]">
+        <AppHeader showUser backTo="/assessment/big-five" backLabel={t.back} />
+        <div className="flex min-h-[60vh] items-center justify-center px-4">
+          <div className="mq-surface w-full max-w-md p-6 text-center">
+            <h2 className="text-xl font-semibold mb-2">{t.resumeTitle}</h2>
+            <p className="text-sm leading-6 text-[var(--mq-muted)] mb-6">{t.resumeDesc.replace("{n}", String(Object.keys(resumeData?.answers || {}).length)).replace("{total}", String(bigFiveQuestions.length))}</p>
+            <div className="flex flex-wrap gap-3 justify-center">
+              <button onClick={resumeSession} className="mq-primary-btn px-6">{t.resume}</button>
+              <button onClick={startFresh} className="mq-ghost-btn px-6">{t.startFresh}</button>
+              <button onClick={() => router.push("/dashboard")} className="mq-ghost-btn px-6">{t.exit}</button>
+            </div>
           </div>
         </div>
       </div>
@@ -170,16 +173,16 @@ export default function BigFiveTake() {
       <AppHeader showUser backTo="/assessment/big-five" backLabel={t.back} />
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-2 text-xs text-slate-500"><span>{t.title}</span><span>{current + 1} / {bigFiveQuestions.length}</span></div>
-        <div className="w-full h-1.5 bg-navy-850/50 rounded-full mb-8"><div className="h-full bg-indigo-500 rounded-full transition-all" style={{ width: progress + "%" }} /></div>
+        <div className="w-full h-1.5 bg-navy-850/50 rounded-full mb-8" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Number(progress)}><div className="h-full bg-indigo-500 rounded-full transition-all" style={{ width: progress + "%" }} /></div>
         {question.attentionCheck ? (
           <div className="mb-3"><span className="inline-block text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wider">{t.attentionCheck}</span></div>
         ) : (
           <div className="mb-2 text-[10px] text-slate-500 uppercase tracking-wider">{jaMode ? dimJa[question.dimension] || question.dimension : zhMode ? dimZh[question.dimension] || question.dimension : question.dimension}</div>
         )}
         <h2 className="text-xl font-medium mb-10 leading-relaxed">{jaMode ? bigFiveQuestionsJa[question.id] || question.text : zhMode ? bigFiveQuestionsZh[question.id] || question.text : question.text}</h2>
-        <div className="space-y-2 mb-8">
+        <div className="space-y-2 mb-8" role="radiogroup" aria-label={t.title}>
           {[1, 2, 3, 4, 5].map(score => (
-            <button key={score} onClick={() => selectAnswer(score)} className={"w-full text-left px-4 py-3 rounded-lg border transition-colors text-sm " + (answers[question.id] === score ? "border-indigo-500 bg-indigo-500/10 text-white" : "border-slate-600 bg-navy-900 text-slate-400 hover:border-slate-500")}>
+            <button key={score} role="radio" aria-checked={answers[question.id] === score} onClick={() => selectAnswer(score)} className={"w-full min-h-12 text-left px-4 py-3 rounded-md border transition-colors text-sm " + (answers[question.id] === score ? "border-[var(--mq-primary)] bg-[var(--mq-accent-soft)] text-[var(--mq-text)]" : "border-[var(--mq-border)] bg-[var(--mq-surface)] text-[var(--mq-muted)] hover:border-[var(--mq-border-strong)]")}>
               <span className="font-medium mr-3">{score}</span>{scaleLabels[score - 1]}
             </button>
           ))}
@@ -187,9 +190,9 @@ export default function BigFiveTake() {
         <div className="flex justify-between">
           <button onClick={prev} disabled={current === 0} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs text-slate-500 hover:text-slate-300 disabled:opacity-30 transition-colors"><ArrowLeft className="w-3.5 h-3.5" />{t.previous}</button>
           {current < bigFiveQuestions.length - 1 ? (
-            <button onClick={next} disabled={answers[question.id] === undefined} className="inline-flex items-center gap-1.5 px-6 py-2 rounded-lg bg-indigo-500 text-white text-xs font-semibold hover:bg-indigo-400 disabled:opacity-30 transition-colors">{t.next}<ArrowRight className="w-3.5 h-3.5" /></button>
+            <button onClick={next} disabled={answers[question.id] === undefined} className="mq-primary-btn px-6 disabled:opacity-30">{t.next}<ArrowRight className="w-3.5 h-3.5" /></button>
           ) : (
-            <button onClick={handleSubmit} disabled={Object.keys(answers).length < bigFiveQuestions.length || submitting} className="inline-flex items-center gap-1.5 px-6 py-2 rounded-lg bg-emerald-500 text-white text-xs font-semibold hover:bg-emerald-400 disabled:opacity-30 transition-colors">{submitting ? t.submitting : t.submit}<ArrowRight className="w-3.5 h-3.5" /></button>
+            <button onClick={handleSubmit} disabled={Object.keys(answers).length < bigFiveQuestions.length || submitting} className="mq-primary-btn px-6 disabled:opacity-30">{submitting ? t.submitting : t.submit}<ArrowRight className="w-3.5 h-3.5" /></button>
           )}
         </div>
       </div>

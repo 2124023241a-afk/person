@@ -2,21 +2,22 @@
 
 import { createStorageStore, useStorageValue } from "@/lib/local-storage";
 import { THEME_KEY } from "@/lib/theme-key";
+import { parseTheme, type Theme } from "@/lib/theme-value";
 
-export type Theme = "light" | "dark";
+export type { Theme } from "@/lib/theme-value";
 
 export const themeStore = createStorageStore<Theme>(
   THEME_KEY,
-  (raw) => (raw === "light" || raw === "dark" ? raw : null)
+  parseTheme
 );
 
 export function useTheme(): Theme {
-  return useStorageValue(themeStore) ?? "dark";
+  return useStorageValue(themeStore) ?? "light";
 }
 
 export function setTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#0d0e12" : "#f7f8fa");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#111315" : "#f4f6f8");
   themeStore.write(theme);
 }

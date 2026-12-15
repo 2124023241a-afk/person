@@ -3,7 +3,7 @@
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import AppHeader from "@/components/app-header";
+import AuthShell from "@/components/auth-shell";
 import { useI18n } from "@/lib/i18n";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 
@@ -25,6 +25,11 @@ const zh = {
   privacy: "隐私政策",
   terms: "服务条款",
   data: "数据处理",
+  asideTitle: "回到你的成长档案，继续看清下一步。",
+  asideSub: "测评结果、历史趋势和行动建议保存在同一个地方。登录后可以从上次停下的位置继续。",
+  asidePoint1: "六项核心测评与补充档案集中管理",
+  asidePoint2: "报告支持复测对比、历史趋势与导出",
+  asidePoint3: "中英日界面与完整隐私控制",
 };
 
 const en: typeof zh = {
@@ -45,6 +50,11 @@ const en: typeof zh = {
   privacy: "Privacy",
   terms: "Terms",
   data: "Data",
+  asideTitle: "Return to your growth record and see the next step clearly.",
+  asideSub: "Assessment results, trends, and recommendations stay together. Sign in to continue where you left off.",
+  asidePoint1: "Six core assessments and supporting profiles in one place",
+  asidePoint2: "Reports with retake comparisons, trends, and export",
+  asidePoint3: "Chinese, English, and Japanese with clear privacy controls",
 };
 
 const ja: typeof zh = {
@@ -65,19 +75,25 @@ const ja: typeof zh = {
   privacy: "プライバシーポリシー",
   terms: "利用規約",
   data: "データの取り扱い",
+  asideTitle: "成長記録に戻り、次の一歩を明確にしましょう。",
+  asideSub: "評価結果、変化、おすすめを同じ場所で管理します。前回の続きから再開できます。",
+  asidePoint1: "6つの主要評価と補助プロフィールを一元管理",
+  asidePoint2: "再受験の比較、履歴、書き出しに対応したレポート",
+  asidePoint3: "中国語・英語・日本語と明確なプライバシー管理",
 };
 
 export default function LoginPage() {
   const t = useI18n(zh, en, ja);
   return (
-    <div className="min-h-screen bg-navy-950 text-white">
-      <AppHeader />
-      <div className="relative flex items-center justify-center px-4 overflow-hidden" style={{ minHeight: "calc(100vh - 56px)" }}>
-        <Suspense fallback={<div className="text-sm text-slate-400">{t.loading}</div>}>
-          <LoginContent />
-        </Suspense>
-      </div>
-    </div>
+    <AuthShell
+      title={t.asideTitle}
+      subtitle={t.asideSub}
+      points={[t.asidePoint1, t.asidePoint2, t.asidePoint3]}
+    >
+      <Suspense fallback={<div className="text-sm text-[var(--mq-muted)]">{t.loading}</div>}>
+        <LoginContent />
+      </Suspense>
+    </AuthShell>
   );
 }
 
@@ -100,30 +116,35 @@ function LoginContent() {
   }
 
   return (
-    <div className="relative w-full max-w-sm mq-surface rounded-2xl p-6 sm:p-8 animate-fade-up">
-      <h1 className="text-xl font-semibold text-center mb-1">{t.title}</h1>
-      <p className="text-sm text-slate-400 text-center mb-8">{t.sub}</p>
-      {registered && <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-4 py-2.5 rounded-lg mb-4 text-xs">{t.registered}</div>}
-      {error && <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-2.5 rounded-lg mb-4 text-xs">{error}</div>}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <input name="email" type="email" placeholder={t.emailPlaceholder} aria-label={t.emailPlaceholder} autoComplete="email" required className="mq-input" />
-        <div className="relative">
-          <input name="password" type={showPassword ? "text" : "password"} placeholder={t.passwordPlaceholder} aria-label={t.passwordPlaceholder} autoComplete="current-password" required className="mq-input pr-11" />
-          <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? t.hidePassword : t.showPassword} className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-500 hover:text-slate-300 transition-colors">
-            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          </button>
-        </div>
-        <button type="submit" disabled={loading} className="mq-primary-btn w-full py-2.5 disabled:opacity-50">{loading ? t.submitting : <><LogIn className="w-4 h-4" />{t.submit}</>}</button>
+    <div className="mq-surface animate-fade-up p-6 sm:p-8">
+      <h1 className="text-2xl font-semibold text-[var(--mq-text)]">{t.title}</h1>
+      <p className="mb-8 mt-2 text-sm leading-6 text-[var(--mq-muted)]">{t.sub}</p>
+      {registered && <div className="mb-4 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700">{t.registered}</div>}
+      {error && <div className="mb-4 rounded-md border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm text-red-700">{error}</div>}
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium text-[var(--mq-text)]">{t.emailPlaceholder}</span>
+          <input name="email" type="email" placeholder="name@example.com" autoComplete="email" required className="mq-input" />
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium text-[var(--mq-text)]">{t.passwordPlaceholder}</span>
+          <span className="relative block">
+            <input name="password" type={showPassword ? "text" : "password"} placeholder={t.passwordPlaceholder} autoComplete="current-password" required className="mq-input pr-12" />
+            <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? t.hidePassword : t.showPassword} className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-[var(--mq-muted)] hover:bg-[var(--mq-surface-muted)] hover:text-[var(--mq-text)]">
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </span>
+        </label>
+        <button type="submit" disabled={loading} className="mq-primary-btn w-full disabled:opacity-50">{loading ? t.submitting : <><LogIn className="w-4 h-4" />{t.submit}</>}</button>
       </form>
-      <div className="flex items-center justify-center gap-3 text-xs text-slate-400 mt-6">
-        <span>{t.footer} <Link href="/register" className="text-indigo-400 hover:text-indigo-300">{t.footerLink}</Link></span>
-        <span className="text-slate-600">·</span>
-        <Link href="/forgot-password" className="text-slate-500 hover:text-slate-300 transition-colors">{t.forgot}</Link>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--mq-border)] pt-5 text-sm text-[var(--mq-muted)]">
+        <span>{t.footer} <Link href="/register" className="font-medium text-[var(--mq-primary)] hover:underline">{t.footerLink}</Link></span>
+        <Link href="/forgot-password" className="text-[var(--mq-muted)] hover:text-[var(--mq-text)]">{t.forgot}</Link>
       </div>
-      <div className="flex justify-center gap-4 text-[10px] text-slate-600 mt-4">
-        <Link href="/privacy" className="hover:text-slate-400 transition-colors">{t.privacy}</Link>
-        <Link href="/terms" className="hover:text-slate-400 transition-colors">{t.terms}</Link>
-        <Link href="/data" className="hover:text-slate-400 transition-colors">{t.data}</Link>
+      <div className="mt-4 flex flex-wrap justify-center gap-4 text-xs text-[var(--mq-subtle)]">
+        <Link href="/privacy" className="hover:text-[var(--mq-text)]">{t.privacy}</Link>
+        <Link href="/terms" className="hover:text-[var(--mq-text)]">{t.terms}</Link>
+        <Link href="/data" className="hover:text-[var(--mq-text)]">{t.data}</Link>
       </div>
     </div>
   );

@@ -56,7 +56,7 @@ export default function TaskSwitchingHistory() {
               const r = a as Record<string, number>;
               return (
                 <div key={String(a.id)} className="mq-surface rounded-xl p-4 flex items-center justify-between">
-                  <div><p className="text-xs text-slate-400">{new Date(String(a.createdAt)).toLocaleString()}</p><p className="text-sm mt-1">{t.score} {Math.round(r.score)} 路 {t.accuracy} {Math.round(r.accuracy * 100)}% 路 {t.switchCost} {Math.round(r.switchCost)}ms</p></div>
+                  <div><p className="text-xs text-slate-400">{new Date(String(a.createdAt)).toLocaleString()}</p><p className="text-sm mt-1">{t.score} {Math.round(r.score)} · {t.accuracy} {Math.round(r.accuracy * 100)}% · {t.switchCost} {Math.round(r.switchCost)}ms</p></div>
                   <Link href="/report/task-switching/latest" className="text-xs text-violet-400">{t.latest}</Link>
                 </div>
               );

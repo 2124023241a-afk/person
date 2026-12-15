@@ -49,7 +49,7 @@ export const talentZh = {
   print: "打印 / 保存 PDF",
   printDesc: "也可以直接打印本页作为个人能力摘要。",
   methodology: "使用说明",
-  methodologyDesc: "岗位匹配基于最近一次测评结果的加权模型，用于职业探索与招聘参考，不构成临床诊断或唯一职业建议。",
+  methodologyDesc: "岗位匹配基于最近一次测评结果的加权模型，用于职业探索与招聘讨论参考，不构成临床诊断或唯一录用结论。",
   loadError: "无法加载人才档案",
   retry: "重试",
 };
@@ -105,7 +105,7 @@ export const talentEn: typeof talentZh = {
   print: "Print / Save PDF",
   printDesc: "You can also print this page as a personal capability summary.",
   methodology: "How to use this report",
-  methodologyDesc: "Role fit is a weighted model built from your latest assessment results. It supports career exploration and hiring reference, not clinical diagnosis or a single career verdict.",
+  methodologyDesc: "Role fit is a weighted model built from your latest assessment results. It supports career exploration and hiring conversations; it is not a clinical diagnosis or a single hiring verdict.",
   loadError: "Unable to load your talent profile",
   retry: "Retry",
 };

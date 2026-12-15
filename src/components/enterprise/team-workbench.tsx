@@ -7,11 +7,17 @@ import { useI18n, useLang } from "@/lib/i18n";
 import { createStorageStore, useStorageValue } from "@/lib/local-storage";
 import { teamEn, teamJa, teamZh } from "@/lib/enterprise-team-strings";
 import {
+  buildFocusSummary,
   buildTeamSummary,
+  candidateFitForRole,
+  listTeamRoles,
   parseShareInput,
+  screenTeamCandidates,
   teamToCsv,
   type TeamCandidateProfile,
   type TeamRoleFit,
+  type TeamSortKey,
+  type TeamTraitInsight,
 } from "@/lib/team-report";
 import {
   Download,
@@ -20,16 +26,27 @@ import {
   Printer,
   RefreshCw,
   ShieldCheck,
+  Star,
   Trash2,
   UserRound,
   Users,
   X,
 } from "lucide-react";
 
+interface ApiTraitInsight {
+  key: string;
+  labelEn: string;
+  labelZh: string;
+  labelJa: string;
+  score: number;
+}
+
 interface ApiRole {
   role: { key: string; nameEn: string; nameZh: string; nameJa: string };
   fitScore: number;
   coverage: number;
+  strengths?: ApiTraitInsight[];
+  gaps?: ApiTraitInsight[];
 }
 
 interface ApiShareData {
@@ -50,19 +67,30 @@ interface ApiShareData {
 }
 
 const STORAGE_KEY = "mq-team-candidate-tokens-v1";
+const SHORTLIST_KEY = "mq-team-shortlist-v1";
 
-const tokenStore = createStorageStore<string[]>(
-  STORAGE_KEY,
-  (raw) => {
-    if (!raw) return null;
-    try {
-      const parsed = JSON.parse(raw) as unknown;
-      return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : null;
-    } catch {
-      return null;
-    }
+function parseTokenList(raw: string | null): string[] | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : null;
+  } catch {
+    return null;
   }
-);
+}
+
+const tokenStore = createStorageStore<string[]>(STORAGE_KEY, parseTokenList);
+const shortlistStore = createStorageStore<string[]>(SHORTLIST_KEY, parseTokenList);
+
+function mapInsight(insight: ApiTraitInsight): TeamTraitInsight {
+  return {
+    key: insight.key,
+    labelEn: insight.labelEn,
+    labelZh: insight.labelZh,
+    labelJa: insight.labelJa,
+    score: Number(insight.score) || 0,
+  };
+}
 
 function mapRole(role: ApiRole): TeamRoleFit {
   return {
@@ -72,6 +100,8 @@ function mapRole(role: ApiRole): TeamRoleFit {
     nameJa: role.role.nameJa,
     fitScore: Number(role.fitScore) || 0,
     coverage: Number(role.coverage) || 0,
+    strengths: Array.isArray(role.strengths) ? role.strengths.map(mapInsight) : [],
+    gaps: Array.isArray(role.gaps) ? role.gaps.map(mapInsight) : [],
   };
 }
 
@@ -107,6 +137,11 @@ export default function TeamWorkbench() {
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
   const loadIdRef = useRef(0);
+  const shortlistValue = useStorageValue(shortlistStore);
+  const shortlisted = useMemo(() => shortlistValue ?? [], [shortlistValue]);
+  const [sortBy, setSortBy] = useState<TeamSortKey>("fit");
+  const [focusRoleKey, setFocusRoleKey] = useState("");
+  const [shortlistOnly, setShortlistOnly] = useState(false);
 
   useEffect(() => {
     const runId = ++loadIdRef.current;
@@ -141,11 +176,45 @@ export default function TeamWorkbench() {
   }, [tokens, refreshKey]);
 
   const summary = useMemo(() => buildTeamSummary(candidates), [candidates]);
+  const roles = useMemo(() => listTeamRoles(candidates), [candidates]);
+  const effectiveFocusRole = useMemo(
+    () => (focusRoleKey && roles.some((role) => role.roleKey === focusRoleKey) ? focusRoleKey : null),
+    [focusRoleKey, roles]
+  );
+  const visibleCandidates = useMemo(
+    () =>
+      screenTeamCandidates(candidates, {
+        focusRoleKey: effectiveFocusRole,
+        sortBy,
+        shortlistedOnly: shortlistOnly,
+        shortlisted,
+      }),
+    [candidates, effectiveFocusRole, sortBy, shortlistOnly, shortlisted]
+  );
+  const focusSummary = useMemo(() => buildFocusSummary(candidates, effectiveFocusRole), [candidates, effectiveFocusRole]);
   const zhMode = t === teamZh;
 
   function roleName(role: { nameEn: string; nameZh: string; nameJa: string } | null | undefined) {
     if (!role) return "-";
     return lang === "ja" ? role.nameJa : zhMode ? role.nameZh : role.nameEn;
+  }
+
+  function gapLabel(role: TeamRoleFit | null): string {
+    const gap = role?.gaps?.[0];
+    if (!gap) return "-";
+    return lang === "ja" ? gap.labelJa : zhMode ? gap.labelZh : gap.labelEn;
+  }
+
+  function toggleShortlist(token: string) {
+    shortlistStore.write(
+      shortlisted.includes(token) ? shortlisted.filter((item) => item !== token) : [...shortlisted, token]
+    );
+  }
+
+  function resetScreening() {
+    setFocusRoleKey("");
+    setShortlistOnly(false);
+    setSortBy("fit");
   }
 
   function handleAdd(event: FormEvent<HTMLFormElement>) {
@@ -162,14 +231,19 @@ export default function TeamWorkbench() {
 
   function handleRemove(token: string) {
     tokenStore.write(tokens.filter((item) => item !== token));
+    if (shortlisted.includes(token)) {
+      shortlistStore.write(shortlisted.filter((item) => item !== token));
+    }
     setLoading(true);
   }
 
   function handleClear() {
     tokenStore.write([]);
+    if (shortlisted.length > 0) shortlistStore.write([]);
     setCandidates([]);
     setInvalid([]);
     setDuplicateCount(0);
+    resetScreening();
     setLoading(true);
   }
 
@@ -179,7 +253,7 @@ export default function TeamWorkbench() {
   }
 
   function exportCsv() {
-    const blob = new Blob(["\uFEFF" + teamToCsv(candidates)], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob(["\uFEFF" + teamToCsv(visibleCandidates, { shortlisted })], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -260,6 +334,40 @@ export default function TeamWorkbench() {
                   </button>
                 </div>
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                <label className="block">
+                  <span className="block text-[10px] text-slate-500 mb-1">{t.focusRole}</span>
+                  <select value={focusRoleKey} onChange={(event) => setFocusRoleKey(event.target.value)} className="mq-input w-full text-xs">
+                    <option value="">{t.allRoles}</option>
+                    {roles.map((role) => (
+                      <option key={role.roleKey} value={role.roleKey}>
+                        {roleName(role)} ({role.candidateCount})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="block text-[10px] text-slate-500 mb-1">{t.sortLabel}</span>
+                  <select value={sortBy} onChange={(event) => setSortBy(event.target.value as TeamSortKey)} className="mq-input w-full text-xs">
+                    <option value="fit">{t.sortFit}</option>
+                    <option value="credibility">{t.sortCredibility}</option>
+                    <option value="evidence">{t.sortEvidence}</option>
+                    <option value="recent">{t.sortRecent}</option>
+                    <option value="name">{t.sortName}</option>
+                  </select>
+                </label>
+                <div className="flex items-end">
+                  <button
+                    type="button"
+                    onClick={() => setShortlistOnly((value) => !value)}
+                    aria-pressed={shortlistOnly}
+                    className={"mq-ghost-btn w-full px-3 py-2 text-xs justify-center" + (shortlistOnly ? " text-amber-300" : "")}
+                  >
+                    <Star className={"w-3.5 h-3.5" + (shortlistOnly ? " fill-current" : "")} />
+                    {t.shortlistOnly} ({shortlisted.length})
+                  </button>
+                </div>
+              </div>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
                 <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
                   <p className="text-2xl font-semibold mq-numeral">{summary.candidateCount}</p>
@@ -278,6 +386,19 @@ export default function TeamWorkbench() {
                   <p className="text-[10px] text-slate-500 mt-1">{t.avgCredibility}</p>
                 </div>
               </div>
+              {focusSummary && (
+                <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.06] px-4 py-3 mb-5">
+                  <p className="text-xs font-semibold text-indigo-300 mb-1.5">{t.focusSummaryTitle}</p>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    {roleName(focusSummary)} ・ {focusSummary.candidateCount} {t.candidates} ・ {t.averageFit} {focusSummary.averageFit}% ・ {t.bestFit}: {focusSummary.bestName} {focusSummary.bestFit}%
+                  </p>
+                  {focusSummary.commonGaps.length > 0 && (
+                    <p className="text-[10px] text-slate-500 mt-1.5">
+                      {t.commonGaps}: {focusSummary.commonGaps.map((gap) => (lang === "ja" ? gap.labelJa : zhMode ? gap.labelZh : gap.labelEn)).join(" , ")}
+                    </p>
+                  )}
+                </div>
+              )}
               <div className="mb-5">
                 <div className="flex items-center gap-2 mb-3">
                   <FileText className="w-4 h-4 text-cyan-400" />
@@ -320,7 +441,7 @@ export default function TeamWorkbench() {
                   <Users className="w-4 h-4 text-emerald-400" />
                   <h2 className="text-sm font-semibold">{t.tableTitle}</h2>
                 </div>
-                <span className="text-[10px] text-slate-500">{t.candidates}: {candidates.length}</span>
+                <span className="text-[10px] text-slate-500">{t.candidates}: {visibleCandidates.length}/{candidates.length}</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs min-w-[900px]">
@@ -329,6 +450,7 @@ export default function TeamWorkbench() {
                       <th className="px-5 py-3 font-medium">{t.name}</th>
                       <th className="px-3 py-3 font-medium">{t.topRole}</th>
                       <th className="px-3 py-3 font-medium">{t.fit}</th>
+                      {effectiveFocusRole && <th className="px-3 py-3 font-medium">{t.gap}</th>}
                       <th className="px-3 py-3 font-medium">{t.evidence}</th>
                       <th className="px-3 py-3 font-medium">{t.credibility}</th>
                       <th className="px-3 py-3 font-medium">{t.shared}</th>
@@ -336,40 +458,68 @@ export default function TeamWorkbench() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/10">
-                    {candidates.map((candidate) => (
-                      <tr key={candidate.token} className="hover:bg-white/[0.03] transition-colors">
-                        <td className="px-5 py-3 font-medium text-slate-200 whitespace-nowrap">{candidate.name}</td>
-                        <td className="px-3 py-3 text-slate-300 whitespace-nowrap">{roleName(candidate.topRole)}</td>
-                        <td className="px-3 py-3 text-indigo-400 mq-numeral whitespace-nowrap">{candidate.topRole?.fitScore ?? "-"}%</td>
-                        <td className="px-3 py-3 text-slate-400 whitespace-nowrap">
-                          {candidate.evidenceChain.objectiveTasks} ・ {candidate.evidenceChain.portfolioItems} ・ {candidate.evidenceChain.coursesDone}
-                        </td>
-                        <td className="px-3 py-3 text-slate-300 mq-numeral whitespace-nowrap">{candidate.credibility}/100</td>
-                        <td className="px-3 py-3 text-slate-500 whitespace-nowrap">
-                          {candidate.sharedAt
-                            ? new Date(candidate.sharedAt).toLocaleDateString(lang === "ja" ? "ja-JP" : zhMode ? "zh-CN" : "en-US", { year: "numeric", month: "short", day: "numeric" })
-                            : "-"}
-                        </td>
-                        <td className="px-5 py-3">
-                          <div className="flex items-center justify-end gap-2">
-                            <Link
-                              href={`/share/${candidate.token}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="mq-nav-link whitespace-nowrap"
-                              data-track-event="team_candidate_open"
-                            >
-                              {t.open}
-                              <ExternalLink className="w-3 h-3" />
-                            </Link>
-                            <button type="button" onClick={() => handleRemove(candidate.token)} className="mq-nav-link whitespace-nowrap">
-                              <Trash2 className="w-3.5 h-3.5" />
-                              <span className="sr-only">{t.remove}</span>
-                            </button>
-                          </div>
+                    {visibleCandidates.length === 0 ? (
+                      <tr>
+                        <td colSpan={effectiveFocusRole ? 8 : 7} className="px-5 py-10 text-center">
+                          <p className="text-xs text-slate-500 mb-3">{t.shortlistedEmpty}</p>
+                          <button type="button" onClick={resetScreening} className="mq-ghost-btn px-3 py-1.5 text-xs">
+                            {t.clearFilters}
+                          </button>
                         </td>
                       </tr>
-                    ))}
+                    ) : (
+                      visibleCandidates.map((candidate) => {
+                        const focusRole = candidateFitForRole(candidate, effectiveFocusRole);
+                        const isShortlisted = shortlisted.includes(candidate.token);
+                        return (
+                          <tr key={candidate.token} className="hover:bg-white/[0.03] transition-colors">
+                            <td className="px-5 py-3 font-medium text-slate-200 whitespace-nowrap">{candidate.name}</td>
+                            <td className="px-3 py-3 text-slate-300 whitespace-nowrap">{roleName(candidate.topRole)}</td>
+                            <td className="px-3 py-3 text-indigo-400 mq-numeral whitespace-nowrap">{focusRole ? `${focusRole.fitScore}%` : "-"}</td>
+                            {effectiveFocusRole && (
+                              <td className="px-3 py-3 text-slate-400 whitespace-nowrap">{gapLabel(focusRole)}</td>
+                            )}
+                            <td className="px-3 py-3 text-slate-400 whitespace-nowrap">
+                              {candidate.evidenceChain.objectiveTasks} ・ {candidate.evidenceChain.portfolioItems} ・ {candidate.evidenceChain.coursesDone}
+                            </td>
+                            <td className="px-3 py-3 text-slate-300 mq-numeral whitespace-nowrap">{candidate.credibility}/100</td>
+                            <td className="px-3 py-3 text-slate-500 whitespace-nowrap">
+                              {candidate.sharedAt
+                                ? new Date(candidate.sharedAt).toLocaleDateString(lang === "ja" ? "ja-JP" : zhMode ? "zh-CN" : "en-US", { year: "numeric", month: "short", day: "numeric" })
+                                : "-"}
+                            </td>
+                            <td className="px-5 py-3">
+                              <div className="flex items-center justify-end gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => toggleShortlist(candidate.token)}
+                                  aria-pressed={isShortlisted}
+                                  title={isShortlisted ? t.shortlistRemove : t.shortlistAdd}
+                                  className="mq-nav-link whitespace-nowrap"
+                                >
+                                  <Star className={"w-3.5 h-3.5" + (isShortlisted ? " fill-current text-amber-300" : "")} />
+                                  <span className="sr-only">{isShortlisted ? t.shortlistRemove : t.shortlistAdd}</span>
+                                </button>
+                                <Link
+                                  href={`/share/${candidate.token}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="mq-nav-link whitespace-nowrap"
+                                  data-track-event="team_candidate_open"
+                                >
+                                  {t.open}
+                                  <ExternalLink className="w-3 h-3" />
+                                </Link>
+                                <button type="button" onClick={() => handleRemove(candidate.token)} className="mq-nav-link whitespace-nowrap">
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span className="sr-only">{t.remove}</span>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
                   </tbody>
                 </table>
               </div>

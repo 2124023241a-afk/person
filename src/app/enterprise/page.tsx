@@ -7,12 +7,12 @@ import { ArrowRight, Building2, Check, ClipboardCheck, Link2, Mail, ShieldCheck,
 
 const zh = {
   previewCta: "查看雇主视角",
-  howTitle: "招聘流程",
-  howDesc: "从分享链接到招聘决定，只需要三步。",
+  howTitle: "团队如何使用",
+  howDesc: "从分享链接到更公平的招聘对话，只需要三步。",
   howSteps: [
     "候选人完成测评并分享链接",
     "团队查看客观证据与作品集",
-    "对比画像，做出更公平的决定",
+    "对比画像，进行更公平的招聘讨论",
   ],
   evidenceLink: "查看平台证据",
   teamCta: "打开团队工作台",
@@ -46,17 +46,17 @@ const zh = {
   ctaDesc: "预约一次 20 分钟演示，我们帮你判断 MindQuest 企业版是否适合你的招聘流程。",
   ctaButton: "预约演示",
   contactEmail: "sales@mindquest.local",
-  privacyNote: "企业版只展示候选人主动分享的信息，不包含邮箱、原始答案或未授权数据。",
+  privacyNote: "企业版只展示候选人主动分享的信息，不包含邮箱、原始答案或未授权数据。MindQuest 用于支持招聘讨论，是参考信息之一，不应作为招聘决定的唯一依据。",
 };
 
 const en: typeof zh = {
   previewCta: "See the employer view",
-  howTitle: "How Hiring Works",
-  howDesc: "From share link to hiring decision in three steps.",
+  howTitle: "How Teams Use It",
+  howDesc: "From share link to a fairer hiring conversation in three steps.",
   howSteps: [
     "Candidate completes assessments and shares a link",
     "Team reviews objective evidence and portfolio",
-    "Compare profiles and make a fairer decision",
+    "Compare profiles and have a fairer conversation",
   ],
   evidenceLink: "See platform evidence",
   teamCta: "Open Team Workbench",
@@ -90,17 +90,17 @@ const en: typeof zh = {
   ctaDesc: "Book a 20-minute demo and we will help you decide whether MindQuest Enterprise fits your hiring flow.",
   ctaButton: "Book a Demo",
   contactEmail: "sales@mindquest.local",
-  privacyNote: "Enterprise shows only what a candidate shares. Email, raw answers, and unauthorized data are never exposed.",
+  privacyNote: "Enterprise shows only what a candidate shares. Email, raw answers, and unauthorized data are never exposed. MindQuest supports hiring conversations; it is one input, not the sole basis for a hiring decision.",
 };
 
 const ja: typeof zh = {
   previewCta: "採用担当者ビューを見る",
-  howTitle: "採用の流れ",
-  howDesc: "共有リンクから採用判断まで、3つのステップで完了します。",
+  howTitle: "チームでの使い方",
+  howDesc: "共有リンクから、より公平な採用対話まで3つのステップです。",
   howSteps: [
     "候補者がテストを受け、リンクを共有",
     "チームが客観的証拠とポートフォリオを確認",
-    "プロフィールを比較し、より公平な判断",
+    "プロフィールを比較し、より公平な採用対話へ",
   ],
   evidenceLink: "プラットフォームの証拠を見る",
   teamCta: "チームワークベンチを開く",
@@ -134,7 +134,7 @@ const ja: typeof zh = {
   ctaDesc: "20分のデモを予約し、MindQuestエンタープライズが採用フローに合うかをご確認ください。",
   ctaButton: "デモを予約",
   contactEmail: "sales@mindquest.local",
-  privacyNote: "エンタープライズは候補者が共有した情報のみを表示します。メールや生の回答、未承認データは公開されません。",
+  privacyNote: "エンタープライズは候補者が共有した情報のみを表示します。メールや生の回答、未承認データは公開されません。MindQuestは採用対話を支援するものであり、採用判断の唯一の根拠ではありません。",
 };
 
 export default function EnterprisePage() {
